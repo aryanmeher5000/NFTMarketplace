@@ -1,12 +1,21 @@
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 interface InputProps {
   title: string;
+  description?: string;
   DialogTriggerButton: React.ReactElement;
   Component: React.ReactElement;
   Buttons?: React.ReactElement;
 }
 
-function ReusableDialogBox({ title, DialogTriggerButton, Component, Buttons }: InputProps) {
+function ReusableDialogBox({ title, description, DialogTriggerButton, Component, Buttons }: InputProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>{DialogTriggerButton}</DialogTrigger>
@@ -14,6 +23,8 @@ function ReusableDialogBox({ title, DialogTriggerButton, Component, Buttons }: I
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
+
+        <DialogDescription>{description}</DialogDescription>
 
         {Component}
 

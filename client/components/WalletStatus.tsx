@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import useWallet from "@/useWallet";
-import { Dialog, DialogHeader, DialogTitle, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogHeader, DialogTitle, DialogContent, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { GrConnect } from "react-icons/gr";
 import { AiOutlineDisconnect } from "react-icons/ai";
 import { toast } from "sonner";
@@ -41,6 +41,9 @@ const WalletStatus = ({ trigger }: { trigger?: React.ReactElement }) => {
         <DialogHeader>
           <DialogTitle className="text-lg font-bold">Wallet Status</DialogTitle>
         </DialogHeader>
+
+        <DialogDescription></DialogDescription>
+
         {!hasEthereum ? (
           <p className="p-4 text-center text-lg">
             Please install a Web3 wallet like MetaMask to shop or list on this marketplace.

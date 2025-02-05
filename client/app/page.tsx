@@ -5,6 +5,7 @@ import img1 from "@/public/hpImg1.svg";
 import img2 from "@/public/hpImg2.svg";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 30 },
@@ -42,6 +43,8 @@ export default function Home() {
     "⚡ Fair & Fast Auctions – Automated NFT bidding system ensures fairness.",
     "🌍 Community-Driven – Join a vibrant community of NFT lovers & creators.",
   ];
+
+  const { push } = useRouter();
 
   return (
     <div className="space-y-12 p-6">
@@ -108,9 +111,15 @@ export default function Home() {
           Get Started Today
         </motion.p>
         <motion.div className="flex gap-4" initial="hidden" animate="visible" variants={staggerContainer}>
-          {["Buy NFT", "Bid on NFT", "Sell NFT"].map((text) => (
-            <motion.div key={text} variants={fadeInUp}>
-              <Button className="text-md font-semibold transition-all">{text}</Button>
+          {[
+            { text: "Buy NFT", linkTo: "listings" },
+            { text: "Bid on NFT", linkTo: "auctions" },
+            { text: "Sell NFT", linkTo: "create" },
+          ].map((opt) => (
+            <motion.div key={opt.text} variants={fadeInUp}>
+              <Button className="text-md font-semibold transition-all" onClick={() => push(opt.linkTo)}>
+                {opt.text}
+              </Button>
             </motion.div>
           ))}
         </motion.div>
