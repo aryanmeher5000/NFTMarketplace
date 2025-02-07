@@ -138,7 +138,7 @@ const Navbar: FC = () => {
         <p className="text-2xl font-bold">ArtOcean</p>
       </div>
 
-      <div className="hidden md:flex space-x-4 font-semibold">
+      <div className="hidden md:flex gap-8 font-semibold">
         {NAV_OPTIONS.map(({ name, href }) => (
           <Link className="hover:opacity-85 transition-opacity" href={href} key={name}>
             {name}

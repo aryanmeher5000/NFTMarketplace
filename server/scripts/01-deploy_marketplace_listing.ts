@@ -11,3 +11,5 @@ export async function deploy_marketplace_listing() {
 
   return marketplaceListing;
 }
+
+deploy_marketplace_listing();

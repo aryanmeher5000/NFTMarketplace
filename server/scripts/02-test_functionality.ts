@@ -93,22 +93,23 @@ export async function deploy_mint_list() {
   const buyerConnectListing = nftMarketplaceListing.connect(buyer);
 
   // Minting an NFT
-  const tokenId = (await sellerConnectERC.mint(sellerAddress)).value;
+  await sellerConnectERC.mint(sellerAddress);
+  // const tokenId = (await sellerConnectERC.mint(sellerAddress)).value;
 
   // Listing the minted NFT
-  const listItemTx = await sellerConnectListing.listItem(erc721Address, tokenId, ethers.parseEther("2"));
-  await listItemTx.wait();
+  // const listItemTx = await sellerConnectListing.listItem(erc721Address, tokenId, ethers.parseEther("2"));
+  // await listItemTx.wait();
 
   //Approving the marketplace
-  await sellerConnectERC.approve(nftMarketplaceListingAddress, tokenId);
+  // await sellerConnectERC.approve(nftMarketplaceListingAddress, tokenId);
 
   //Updating NFT price
   // const updateItemTx = await sellerConnectListing.updateListingPrice(erc721Address, tokenId, ethers.parseEther("3"));
   // await updateItemTx.wait();
 
   //Buying the NFT
-  const buyItemTx = await buyerConnectListing.buyItem(erc721Address, tokenId, { value: ethers.parseEther("4") });
-  await buyItemTx.wait();
+  // const buyItemTx = await buyerConnectListing.buyItem(erc721Address, tokenId, { value: ethers.parseEther("4") });
+  // await buyItemTx.wait();
 
   //Delisting NFT
   // await sellerConnectListing.delistItem(erc721, tokenId);
