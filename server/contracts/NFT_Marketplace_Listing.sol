@@ -6,27 +6,21 @@ import "@openzeppelin/contracts/interfaces/IERC2981.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "./NFT_Marketplace.sol";
 
-error ListingPriceInvalid(uint256 price);
-error ItemDelistedOrDoesNotExist(address nftAddress, uint256 tokenId);
-error ListingAlreadyExists(address nftAddress, uint256 tokenId);
-error NotEnoughETHSent(
-    address nftAddress,
-    uint256 tokenId,
-    uint256 amountSent,
-    uint256 amountRequired
-);
-error RefundForRemainingETHFailed(
-    address nftAddress,
-    uint256 tokenId,
-    address sender
-);
-error MarketplaceNotApproved();
-error NFTTransferFailed(bytes reason);
-error RefundFailed();
-error ETHRefundFailed(address sender);
-
 contract NFT_Marketplace_Listings is NFT_Marketplace {
-    using Address for address payable;
+    error ItemDelistedOrDoesNotExist(address nftAddress, uint256 tokenId);
+    error ListingAlreadyExists(address nftAddress, uint256 tokenId);
+    error NotEnoughETHSent(
+        address nftAddress,
+        uint256 tokenId,
+        uint256 amountSent,
+        uint256 amountRequired
+    );
+    error NFTTransferFailed(bytes reason);
+    error UnauthorizedPriceUpdation(
+        address nftAddress,
+        uint256 tokenId,
+        address sender
+    );
 
     /*----- Custom Data Types -----*/
     struct NFT_Listing {
@@ -44,8 +38,7 @@ contract NFT_Marketplace_Listings is NFT_Marketplace {
         address indexed nftAddress,
         uint256 indexed tokenId,
         address indexed seller,
-        uint96 price,
-        uint256 royaltyPercentage
+        uint96 price
     );
     event ListingPriceUpdated(
         address indexed nftAddress,
@@ -56,7 +49,9 @@ contract NFT_Marketplace_Listings is NFT_Marketplace {
     event ItemSold(
         address indexed nftAddress,
         uint256 indexed tokenId,
-        address indexed soldTo,
+        address indexed seller,
+        address owner,
+        address buyer,
         uint96 price,
         uint256 platformFee,
         uint256 royaltyAmount
@@ -69,15 +64,17 @@ contract NFT_Marketplace_Listings is NFT_Marketplace {
     }
 
     /*----- Modifiers -----*/
-    modifier checkPrice(uint96 price) {
-        if (price == 0 || price > MAX_PRICE) revert ListingPriceInvalid(price);
-        _;
-    }
-
     modifier checkListingExists(address nftAddress, uint256 tokenId) {
         if (!s_nftListings[nftAddress][tokenId].isActive) {
             revert ItemDelistedOrDoesNotExist(nftAddress, tokenId);
         }
+        _;
+    }
+
+    modifier isSeller(address nftAddress, uint256 tokenId) {
+        if (s_nftListings[nftAddress][tokenId].seller != msg.sender)
+            revert UnauthorizedPriceUpdation(nftAddress, tokenId, msg.sender);
+
         _;
     }
 
@@ -88,30 +85,19 @@ contract NFT_Marketplace_Listings is NFT_Marketplace {
         uint96 price
     )
         external
-        validNFTAddress(nftAddress)
-        checkOwnerOrApproved(nftAddress, tokenId, msg.sender)
+        nftValidation(nftAddress, tokenId, msg.sender)
+        checkPrice(price)
     {
-        if (price == 0 || price > MAX_PRICE) revert ListingPriceInvalid(price);
-
         if (s_nftListings[nftAddress][tokenId].isActive)
             revert ListingAlreadyExists(nftAddress, tokenId);
 
-        address nftOwner = IERC721(nftAddress).ownerOf(tokenId);
-        s_nftListings[nftAddress][tokenId] = NFT_Listing(nftOwner, price, true);
-
-        uint256 royaltyPercentage = calcRoyaltyPercentage(
-            nftAddress,
-            tokenId,
-            price
-        );
-
-        emit ItemListed(
-            nftAddress,
-            tokenId,
-            nftOwner,
+        s_nftListings[nftAddress][tokenId] = NFT_Listing(
+            msg.sender,
             price,
-            royaltyPercentage
+            true
         );
+
+        emit ItemListed(nftAddress, tokenId, msg.sender, price);
     }
 
     function updateListingPrice(
@@ -120,12 +106,10 @@ contract NFT_Marketplace_Listings is NFT_Marketplace {
         uint96 newPrice
     )
         external
-        checkOwnerOrApproved(nftAddress, tokenId, msg.sender)
         checkListingExists(nftAddress, tokenId)
+        isSeller(nftAddress, tokenId)
+        checkPrice(newPrice)
     {
-        if (newPrice == 0 || newPrice > MAX_PRICE)
-            revert ListingPriceInvalid(newPrice);
-
         s_nftListings[nftAddress][tokenId].price = newPrice;
         emit ListingPriceUpdated(nftAddress, tokenId, newPrice);
     }
@@ -135,8 +119,8 @@ contract NFT_Marketplace_Listings is NFT_Marketplace {
         uint256 tokenId
     )
         external
-        checkOwnerOrApproved(nftAddress, tokenId, msg.sender)
         checkListingExists(nftAddress, tokenId)
+        isSeller(nftAddress, tokenId)
     {
         delete s_nftListings[nftAddress][tokenId];
 
@@ -153,40 +137,47 @@ contract NFT_Marketplace_Listings is NFT_Marketplace {
         if (msg.value < nft.price)
             revert NotEnoughETHSent(nftAddress, tokenId, msg.value, nft.price);
 
-        (address royaltyReceiver, uint256 royaltyAmount) = getRoyaltyInfo(
-            nftAddress,
-            tokenId,
-            nft.price
-        );
-
-        uint256 platformFee = (s_platformListingFeePercentage * nft.price) /
-            PERCENTAGE_BASIS;
-        uint256 sellerAmount = nft.price - royaltyAmount - platformFee;
-        address seller = nft.seller;
-
         // Check approval before proceeding
-        if (IERC721(nftAddress).getApproved(tokenId) != address(this))
-            revert MarketplaceNotApproved();
+        address nftOwner = IERC721(nftAddress).ownerOf(tokenId);
+        if (!_hasApproval(nftOwner, nftAddress, tokenId))
+            revert MarketplaceNotApproved(nftAddress, tokenId);
 
-        // Transfer NFT before modifying state
-        IERC721(nftAddress).safeTransferFrom(seller, msg.sender, tokenId);
-
-        // Update balances safely
-        s_balances[owner()] += platformFee;
-        s_balances[seller] += sellerAmount;
-        if (royaltyReceiver != address(0) && royaltyAmount > 0)
-            s_balances[royaltyReceiver] += royaltyAmount;
-
-        // Delete listing only after successful transfer
-        delete s_nftListings[nftAddress][tokenId];
+        (
+            uint256 platformFee,
+            uint256 royaltyAmount,
+            address royaltyReciever
+        ) = _calculateFees(
+                nftAddress,
+                tokenId,
+                nft.price,
+                s_platformListingFeePercentage
+            );
 
         // Refund excess ETH safely
         uint256 excess = msg.value - nft.price;
-        if (excess > 0) payable(msg.sender).sendValue(excess);
+        if (excess > 0) s_balances[msg.sender] += excess;
+
+        // Update balances safely
+        _distributePayments(
+            nft.price,
+            nftOwner,
+            platformFee,
+            royaltyAmount,
+            royaltyReciever
+        );
+
+        //Transfer NFT
+        IERC721(nftAddress).safeTransferFrom(nftOwner, msg.sender, tokenId);
+
+        // Delete listing only after successful transfer
+        address seller = nft.seller;
+        delete s_nftListings[nftAddress][tokenId];
 
         emit ItemSold(
             nftAddress,
             tokenId,
+            seller,
+            nftOwner,
             msg.sender,
             nft.price,
             platformFee,
@@ -206,15 +197,28 @@ contract NFT_Marketplace_Listings is NFT_Marketplace {
         return s_platformListingFeePercentage;
     }
 
-    function getListing(
+    function getListingInfo(
         address nftAddress,
         uint256 tokenId
-    ) public view validNFTAddress(nftAddress) returns (NFT_Listing memory) {
+    )
+        public
+        view
+        returns (
+            address nftListingAddress,
+            uint256 listingTokenId,
+            address seller,
+            uint96 price,
+            bool isActive
+        )
+    {
         NFT_Listing memory listing = s_nftListings[nftAddress][tokenId];
 
-        if (!listing.isActive)
-            revert ItemDelistedOrDoesNotExist(nftAddress, tokenId);
-
-        return listing;
+        return (
+            nftAddress,
+            tokenId,
+            listing.seller,
+            listing.price,
+            listing.isActive
+        );
     }
 }

@@ -1,255 +1,437 @@
-// // SPDX-License-Identifier: MIT
-// pragma solidity ^0.8.0;
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
 
-// import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
-// import "@openzeppelin/contracts/access/Ownable.sol";
-// import "@openzeppelin/contracts/interfaces/IERC721.sol";
-// import "@openzeppelin/contracts/interfaces/IERC2981.sol";
-// import "./NFT_Marketplace.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/interfaces/IERC721.sol";
+import "@openzeppelin/contracts/interfaces/IERC2981.sol";
+import {AutomationCompatibleInterface} from "@chainlink/contracts/src/v0.8/automation/AutomationCompatible.sol";
+import "./NFT_Marketplace.sol";
 
-// error InvalidAuctionTime(uint256 startDate, uint256 endDate);
-// error MinimumAuctionPriceInvalid(uint96 minAuctionPrice);
-// error AuctionAlreadyExists(address nftAddress, uint256 tokenId, address sender);
-// error AuctionEndedOrNotFound(address nftAddress, uint256 tokenId);
-// error BiddingAmountCannotBeZero(address sender);
-// error BiddingAmountTooLow(uint256 currentHighestBid, uint256 newBid);
-// error AuctionHasEndedCannotBid(
-//     address nftAddress,
-//     uint256 tokenId,
-//     address sender
-// );
+contract NFT_Marketplace_Auctions is
+    NFT_Marketplace,
+    AutomationCompatibleInterface
+{
+    /*----- ERRORS -----*/
+    error InvalidAuctionTime(uint256 startDate, uint256 endDate);
+    error MinimumAuctionPriceInvalid(uint96 minAuctionPrice);
+    error AuctionAlreadyExists(
+        address nftAddress,
+        uint256 tokenId,
+        address sender
+    );
+    error AuctionEndedOrNotFound(address nftAddress, uint256 tokenId);
+    error BiddingAmountCannotBeZero(address sender);
+    error BiddingAmountTooLow(uint256 currentHighestBid, uint256 newBid);
+    error AuctionHasEndedCannotBid(
+        address nftAddress,
+        uint256 tokenId,
+        address sender
+    );
+    error InvalidBidder();
+    error OnlyOwnerCanSetFees();
+    error AuctionNotEndedYet();
+    error UnauthorizedCancellation();
+    error CannotCancelWithBids();
+    error InvalidMaxAuctionInterval();
+    error InvalidMinBidIncrement();
 
-// contract NFT_Marketplace_Auctions is NFT_Marketplace {
-//     /*----- Custom Data Types -----*/
-//     struct NFT_Auction {
-//         address seller;
-//         uint96 minimumPrice;
-//         bool isActive;
-//         uint256 endsAt;
-//         address highestBidder;
-//         uint96 highestBid;
-//     }
+    /*-----  DATA STRUCTURES -----*/
+    struct NFT_Auction {
+        address nftAddress;
+        uint256 tokenId;
+        address seller;
+        uint96 minimumPrice;
+        bool isActive;
+        uint256 endsAt;
+        address highestBidder;
+        uint96 highestBid;
+    }
 
-//     /*----- Marketplace Variables -----*/
-//     uint256 public immutable s_maxAuctionTime;
-//     uint256 public immutable s_minBidIncrement; // Minimum bid increase percentage (in basis points)
+    /*----- STATE VARIABLES -----*/
+    uint256 public immutable s_maxAuctionTime;
+    uint256 public immutable s_minBidIncrement;
+    uint256 private s_platformAuctionFee;
+    uint256 private s_lastCleanup;
+    uint256 private s_automationInterval;
+    uint256 private constant MAX_AUCTION_INTERVAL = 518400; //6 months
 
-//     mapping(address => mapping(uint256 => NFT_Auction))
-//         private s_nftAuctionListings;
+    mapping(bytes32 => NFT_Auction) private s_nftAuctions;
+    mapping(uint256 => bytes32[]) private s_timeBuckets;
 
-//     /*----- Events -----*/
-//     event AuctionStarted(
-//         address indexed nftAddress,
-//         uint256 indexed tokenId,
-//         address indexed seller,
-//         uint96 minimumPrice,
-//         uint256 startTime,
-//         uint256 endTime
-//     );
-//     event AuctionCanceled(
-//         address indexed nftAddress,
-//         uint256 indexed tokenId,
-//         address indexed canceledBy
-//     );
-//     event AuctionEnded(
-//         address indexed nftAddress,
-//         uint256 indexed tokenId,
-//         uint256 soldFor,
-//         address indexed buyer,
-//         address seller
-//     );
-//     event NewBidMade(
-//         address indexed nftAddress,
-//         uint256 indexed tokenId,
-//         address indexed bidder,
-//         uint96 biddingAmount
-//     );
+    /*----- EVENTS -----*/
+    event AuctionStarted(
+        address indexed nftAddress,
+        uint256 indexed tokenId,
+        address indexed seller,
+        uint96 minimumPrice,
+        uint256 endTime
+    );
+    event AuctionCanceled(address indexed nftAddress, uint256 indexed tokenId);
+    event AuctionEnded(
+        address indexed nftAddress,
+        uint256 indexed tokenId,
+        address indexed seller,
+        uint256 minAskedPrice
+    );
+    event NewBidMade(
+        address indexed nftAddress,
+        uint256 indexed tokenId,
+        address bidder,
+        uint96 biddingAmount
+    );
+    event NFTAuctioned(
+        address indexed nftAddress,
+        uint256 indexed tokenId,
+        address indexed seller,
+        address owner,
+        address buyer,
+        uint96 price,
+        uint256 royaltyAmount,
+        uint256 platformFee
+    );
+    event PlatformFeeUpdated(uint256 newFee);
 
-//     constructor(
-//         uint256 maxAuctionTime,
-//         uint256 minBidIncrement
-//     ) NFT_Marketplace() {
-//         require(maxAuctionTime > 0, "Max auction time must be positive");
-//         require(
-//             minBidIncrement > 0 && minBidIncrement <= 5000,
-//             "Invalid min bid increment"
-//         ); // Max 50% increase
-//         s_maxAuctionTime = maxAuctionTime;
-//         s_minBidIncrement = minBidIncrement;
-//     }
+    /*----- MODIFIERS -----*/
+    modifier validTimeBucket(uint256 auctionEndsAt) {
+        if (
+            auctionEndsAt <= block.timestamp ||
+            auctionEndsAt - block.timestamp > s_maxAuctionTime
+        ) revert InvalidAuctionTime(block.timestamp, auctionEndsAt);
+        _;
+    }
 
-//     /*----- Auction Related Functions -----*/
-//     function auctionItem(
-//         address nftAddress,
-//         uint256 tokenId,
-//         uint256 auctionEndsAt,
-//         uint96 minAuctionPrice
-//     )
-//         external
-//         validNFTAddress(nftAddress)
-//         checkOwnerOrApproved(nftAddress, tokenId, msg.sender)
-//         nonReentrant
-//     {
-//         if (s_nftAuctionListings[nftAddress][tokenId].isActive)
-//             revert AuctionAlreadyExists(nftAddress, tokenId, msg.sender);
+    modifier validBidder() {
+        if (msg.sender == address(0)) revert InvalidBidder();
+        _;
+    }
 
-//         if (minAuctionPrice > MAX_PRICE)
-//             revert MinimumAuctionPriceInvalid(minAuctionPrice);
+    modifier isSeller(bytes32 auctionId) {
+        if (msg.sender != s_nftAuctions[auctionId].seller)
+            revert UnauthorizedCancellation();
+        _;
+    }
 
-//         uint256 currentTime = block.timestamp;
-//         if (
-//             auctionEndsAt <= currentTime ||
-//             auctionEndsAt - currentTime > s_maxAuctionTime
-//         ) revert InvalidAuctionTime(currentTime, auctionEndsAt);
+    modifier auctionExists(address nftAddress, uint256 tokenId) {
+        NFT_Auction memory auction = s_nftAuctions[
+            _generateUniqueId(nftAddress, tokenId)
+        ];
+        if (!auction.isActive || block.timestamp >= auction.endsAt)
+            revert AuctionEndedOrNotFound(nftAddress, tokenId);
 
-//         // Approve NFT to contract
-//         IERC721(nftAddress).approve(address(this), tokenId);
+        _;
+    }
 
-//         NFT_Auction memory newAuction = NFT_Auction({
-//             seller: msg.sender,
-//             minimumPrice: minAuctionPrice,
-//             isActive: true,
-//             endsAt: auctionEndsAt,
-//             highestBidder: address(0),
-//             highestBid: 0
-//         });
+    /*----- CONSTRUCTOR -----*/
+    constructor(
+        uint256 maxAuctionTime,
+        uint256 minBidIncrement,
+        uint256 platformAuctionFee,
+        uint256 automationInterval
+    ) NFT_Marketplace() {
+        if (maxAuctionTime == 0 || maxAuctionTime > MAX_AUCTION_INTERVAL)
+            revert InvalidMaxAuctionInterval();
+        if (minBidIncrement >= 5000) revert InvalidMinBidIncrement();
+        if (platformAuctionFee >= 1000) revert PlatformFeeTooHigh();
 
-//         s_nftAuctionListings[nftAddress][tokenId] = newAuction;
+        s_maxAuctionTime = maxAuctionTime;
+        s_minBidIncrement = minBidIncrement;
+        s_platformAuctionFee = platformAuctionFee;
+        s_automationInterval = automationInterval;
+        s_lastCleanup = _getNearestTimeBucket(block.timestamp);
+    }
 
-//         emit AuctionStarted(
-//             nftAddress,
-//             tokenId,
-//             msg.sender,
-//             minAuctionPrice,
-//             currentTime,
-//             auctionEndsAt
-//         );
-//     }
+    /*----- CORE FUNCTIONS -----*/
+    function auctionItem(
+        address nftAddress,
+        uint256 tokenId,
+        uint256 auctionEndsAt,
+        uint96 minAuctionPrice
+    )
+        external
+        nftValidation(nftAddress, tokenId, msg.sender)
+        checkPrice(minAuctionPrice)
+        validTimeBucket(auctionEndsAt)
+    {
+        bytes32 uniqueId = _generateUniqueId(nftAddress, tokenId);
+        if (s_nftAuctions[uniqueId].isActive)
+            revert AuctionAlreadyExists(nftAddress, tokenId, msg.sender);
 
-//     function cancelAuction(
-//         address nftAddress,
-//         uint256 tokenId
-//     ) public checkOwnerOrApproved(nftAddress, tokenId, msg.sender) {
-//         NFT_Auction storage auction = s_nftAuctionListings[nftAddress][tokenId];
-//         if (!auction.isActive)
-//             revert AuctionEndedOrNotFound(nftAddress, tokenId);
+        uint256 timeBucket = _getNearestTimeBucket(auctionEndsAt);
+        s_nftAuctions[uniqueId] = NFT_Auction(
+            nftAddress,
+            tokenId,
+            msg.sender,
+            minAuctionPrice,
+            true,
+            auctionEndsAt,
+            address(0),
+            0
+        );
+        s_timeBuckets[timeBucket].push(uniqueId);
 
-//         //Remburse highest bidder and remove listing
-//         s_balances[auction.highestBidder] += auction.highestBid;
-//         delete (s_nftAuctionListings[nftAddress][tokenId]);
+        emit AuctionStarted(
+            nftAddress,
+            tokenId,
+            msg.sender,
+            minAuctionPrice,
+            auctionEndsAt
+        );
+    }
 
-//         emit AuctionCanceled(nftAddress, tokenId, auction.seller);
-//     }
+    function bid(
+        address nftAddress,
+        uint256 tokenId
+    )
+        external
+        payable
+        nonReentrant
+        auctionExists(nftAddress, tokenId)
+        validBidder
+    {
+        bytes32 uniqueId = _generateUniqueId(nftAddress, tokenId);
+        NFT_Auction storage auction = s_nftAuctions[uniqueId];
 
-//     /*----- Bidding Related Functions -----*/
-//     function bid(
-//         address nftAddress,
-//         uint256 tokenId
-//     ) external payable nonReentrant {
-//         if (msg.value == 0) revert BiddingAmountCannotBeZero(msg.sender);
+        uint256 minBidRequired = _calculateMinimumBid(auction);
+        if (msg.value < minBidRequired)
+            revert BiddingAmountTooLow(minBidRequired, msg.value);
 
-//         NFT_Auction storage auction = s_nftAuctionListings[nftAddress][tokenId];
+        if (auction.highestBidder != address(0))
+            s_balances[auction.highestBidder] += auction.highestBid;
 
-//         if (!auction.isActive || block.timestamp >= auction.endsAt)
-//             revert AuctionHasEndedCannotBid(nftAddress, tokenId, msg.sender);
+        // Update auction state
+        auction.highestBidder = msg.sender;
+        auction.highestBid = uint96(msg.value);
 
-//         if (msg.value < auction.minimumPrice)
-//             revert BiddingAmountTooLow(auction.minimumPrice, msg.value);
+        emit NewBidMade(nftAddress, tokenId, msg.sender, uint96(msg.value));
+    }
 
-//         if (auction.highestBid > 0) {
-//             uint256 minBidRequired = auction.highestBid +
-//                 (auction.highestBid * s_minBidIncrement) /
-//                 PERCENTAGE_BASIS;
-//             if (msg.value < minBidRequired)
-//                 revert BiddingAmountTooLow(minBidRequired, msg.value);
+    function cancelAuction(
+        address nftAddress,
+        uint256 tokenId
+    )
+        external
+        auctionExists(nftAddress, tokenId)
+        isSeller(_generateUniqueId(nftAddress, tokenId))
+    {
+        bytes32 uniqueId = _generateUniqueId(nftAddress, tokenId);
+        NFT_Auction storage auction = s_nftAuctions[uniqueId];
 
-//             // Return previous highest bid
-//             s_balances[auction.highestBidder] += auction.highestBid;
-//         }
+        if (!auction.isActive)
+            revert AuctionEndedOrNotFound(nftAddress, tokenId);
+        if (auction.highestBid != 0) revert CannotCancelWithBids();
 
-//         // Update auction state
-//         auction.highestBidder = msg.sender;
-//         auction.highestBid = uint96(msg.value);
+        delete auction.isActive;
+        emit AuctionCanceled(nftAddress, tokenId);
+    }
 
-//         emit NewBidMade(nftAddress, tokenId, msg.sender, uint96(msg.value));
-//     }
+    function settleAuction(bytes32 uniqueId) public nonReentrant {
+        NFT_Auction storage auction = s_nftAuctions[uniqueId];
+        if (!auction.isActive) return;
 
-//     function finalizeAuction(
-//         address nftAddress,
-//         uint256 tokenId
-//     ) private nonReentrant {
-//         NFT_Auction storage auction = s_nftAuctionListings[nftAddress][tokenId];
-//         auction.isActive = false;
+        address nftOwner = IERC721(auction.nftAddress).ownerOf(auction.tokenId);
+        if (_hasApproval(nftOwner, auction.nftAddress, auction.tokenId)) {
+            _handleFailedSettlement(auction);
+            return;
+        }
 
-//         (address royaltyReceiver, uint256 royaltyAmount) = getRoyaltyInfo(
-//             nftAddress,
-//             tokenId,
-//             auction.highestBid
-//         );
-//         uint256 platformFee = (uint256(s_platformFeePercentage) *
-//             uint256(auction.highestBid)) / PERCENTAGE_BASIS;
+        if (auction.highestBidder == address(0)) {
+            _handleNoBidsSettlement(auction);
+            return;
+        }
 
-//         s_balances[owner()] += platformFee;
-//         s_balances[royaltyReceiver] += royaltyAmount;
-//         s_balances[auction.seller] +=
-//             auction.highestBid -
-//             royaltyAmount -
-//             platformFee;
+        _processSuccessfulAuction(auction, nftOwner);
+    }
 
-//         delete (s_nftAuctionListings[nftAddress][tokenId]);
-//         IERC721 nftInfo = IERC721(nftAddress);
-//         address ogOwner = nftInfo.ownerOf(tokenId);
-//         nftInfo.safeTransferFrom(ogOwner, auction.highestBidder, tokenId);
+    /*-----  CHAINLINK AUTOMATION -----*/
+    function checkUpkeep(
+        bytes calldata /* checkData */
+    )
+        external
+        view
+        override
+        returns (bool upkeepNeeded, bytes memory /*performData - Not Needed*/)
+    {
+        upkeepNeeded =
+            (block.timestamp - s_lastCleanup) >= s_automationInterval;
+        return (upkeepNeeded, "");
+    }
 
-//         emit AuctionEnded(
-//             nftAddress,
-//             tokenId,
-//             auction.highestBid,
-//             auction.highestBidder,
-//             auction.seller
-//         );
-//     }
+    function performUpkeep(
+        bytes calldata /* performData - Not Needed*/
+    ) external override {
+        uint256 timeBucket = _getNearestTimeBucket(block.timestamp);
 
-//     /*----- View Functions -----*/
-//     function getAuction(
-//         address nftAddress,
-//         uint256 tokenId
-//     )
-//         external
-//         view
-//         returns (
-//             address seller,
-//             uint96 minimumPrice,
-//             bool isActive,
-//             uint256 endsAt,
-//             address highestBidder,
-//             uint96 highestBid
-//         )
-//     {
-//         NFT_Auction memory auction = s_nftAuctionListings[nftAddress][tokenId];
-//         return (
-//             auction.seller,
-//             auction.minimumPrice,
-//             auction.isActive,
-//             auction.endsAt,
-//             auction.highestBidder,
-//             auction.highestBid
-//         );
-//     }
+        for (
+            uint256 bucket = s_lastCleanup;
+            bucket <= timeBucket;
+            bucket += s_automationInterval
+        ) {
+            bytes32[] storage auctionBucket = s_timeBuckets[bucket];
+            for (uint256 i = 0; i < auctionBucket.length; i++) {
+                if (!s_nftAuctions[auctionBucket[i]].isActive)
+                    settleAuction(auctionBucket[i]);
+            }
+        }
 
-//     function getMinimumBidAmount(
-//         address nftAddress,
-//         uint256 tokenId
-//     ) external view returns (uint256) {
-//         NFT_Auction memory auction = s_nftAuctionListings[nftAddress][tokenId];
+        s_lastCleanup = timeBucket;
+    }
 
-//         if (auction.highestBid > 0) {
-//             return
-//                 auction.highestBid +
-//                 (auction.highestBid * s_minBidIncrement) /
-//                 PERCENTAGE_BASIS;
-//         }
+    /*-----  VIEW FUNCTIONS -----*/
+    function getAuctionInfo(
+        address nftAddress,
+        uint256 tokenId
+    )
+        external
+        view
+        auctionExists(nftAddress, tokenId)
+        returns (
+            address auctionNftAddress,
+            uint256 auctionTokenId,
+            uint256 minimumPrice,
+            address seller,
+            uint256 endsAt,
+            bool hasEnded
+        )
+    {
+        NFT_Auction memory auction = s_nftAuctions[
+            _generateUniqueId(nftAddress, tokenId)
+        ];
+        return (
+            nftAddress,
+            tokenId,
+            auction.minimumPrice,
+            auction.seller,
+            auction.endsAt,
+            auction.isActive
+        );
+    }
 
-//         return auction.minimumPrice;
-//     }
-// }
+    function getMinimumBidAmount(
+        address nftAddress,
+        uint256 tokenId
+    ) external view auctionExists(nftAddress, tokenId) returns (uint256) {
+        NFT_Auction memory auction = s_nftAuctions[
+            _generateUniqueId(nftAddress, tokenId)
+        ];
+
+        return _calculateMinimumBid(auction);
+    }
+
+    function getMinBidIncrementPercentage() public view returns (uint256) {
+        return s_minBidIncrement;
+    }
+
+    function getMaxAuctionTime() public view returns (uint256) {
+        return s_maxAuctionTime;
+    }
+
+    function getPlatformAuctionFee() public view returns (uint256) {
+        return s_platformAuctionFee;
+    }
+
+    function getCurrentAutomationInterval() public view returns (uint256) {
+        return s_automationInterval;
+    }
+
+    /*----- OWNER FUNCTIONS -----*/
+    function setPlatformFee(uint256 newFee) external onlyOwner {
+        if (newFee >= 1000) revert PlatformFeeTooHigh();
+
+        s_platformAuctionFee = newFee;
+        emit PlatformFeeUpdated(newFee);
+    }
+
+    function setAutomationInterval(uint256 newInterval) external onlyOwner {
+        if (newInterval == 0 || newInterval > MAX_AUCTION_INTERVAL)
+            revert InvalidMaxAuctionInterval();
+        s_automationInterval = newInterval;
+    }
+
+    /*-----  INTERNAL FUNCTIONS -----*/
+    function _generateUniqueId(
+        address nftAddress,
+        uint256 tokenId
+    ) internal pure returns (bytes32) {
+        return keccak256(abi.encodePacked(nftAddress, tokenId));
+    }
+
+    function _getNearestTimeBucket(
+        uint256 timestamp
+    ) internal view returns (uint256) {
+        return timestamp - (timestamp % s_automationInterval);
+    }
+
+    function _handleFailedSettlement(NFT_Auction storage auction) internal {
+        if (auction.highestBidder != address(0))
+            s_balances[auction.highestBidder] += auction.highestBid;
+
+        auction.isActive = false;
+    }
+
+    function _handleNoBidsSettlement(NFT_Auction storage auction) internal {
+        auction.isActive = false;
+
+        emit AuctionEnded(
+            auction.nftAddress,
+            auction.tokenId,
+            auction.seller,
+            auction.minimumPrice
+        );
+    }
+
+    function _processSuccessfulAuction(
+        NFT_Auction storage auction,
+        address nftOwner
+    ) internal {
+        // Calculate fees
+        (
+            uint256 platformFee,
+            uint256 royaltyAmount,
+            address royaltyReceiver
+        ) = _calculateFees(
+                auction.nftAddress,
+                auction.tokenId,
+                auction.highestBid,
+                s_platformAuctionFee
+            );
+
+        // Transfer NFT
+        IERC721(auction.nftAddress).safeTransferFrom(
+            nftOwner,
+            auction.highestBidder,
+            auction.tokenId
+        );
+
+        // Distribute payments
+        _distributePayments(
+            auction.highestBid,
+            nftOwner,
+            platformFee,
+            royaltyAmount,
+            royaltyReceiver
+        );
+
+        auction.isActive = false;
+
+        emit NFTAuctioned(
+            auction.nftAddress,
+            auction.tokenId,
+            auction.seller,
+            nftOwner,
+            auction.highestBidder,
+            auction.highestBid,
+            royaltyAmount,
+            platformFee
+        );
+    }
+
+    function _calculateMinimumBid(
+        NFT_Auction memory auction
+    ) internal view returns (uint256) {}
+
+    /*----- RECEIVE FUNCTION -----*/
+    receive() external payable {
+        s_balances[owner()] += msg.value;
+    }
+}

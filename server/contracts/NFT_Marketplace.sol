@@ -5,20 +5,22 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/interfaces/IERC721.sol";
 import "@openzeppelin/contracts/interfaces/IERC2981.sol";
+import "@openzeppelin/contracts/interfaces/IERC165.sol";
 import "@openzeppelin/contracts/utils/Address.sol";
-
-error WithdrawalFailed();
-error NoBalanceToWithdraw();
-error SellerNeitherOwnerNorApproved(
-    address nftAddress,
-    uint256 tokenId,
-    address sender
-);
-error PlatformFeeTooHigh();
-error InvalidNFTAddress(address nftAddress);
 
 contract NFT_Marketplace is Ownable, ReentrancyGuard {
     using Address for address payable;
+    error NoBalanceToWithdraw();
+    error SellerNeitherOwnerNorApproved(
+        address nftAddress,
+        uint256 tokenId,
+        address sender
+    );
+    error PlatformFeeTooHigh();
+    error InvalidNFTAddress(address nftAddress);
+    error PriceShouldBeGreaterThanZeroAndSmallerThanMaxETHSupply();
+    error MarketplaceNotApproved(address nftAddress, uint256 tokenId);
+    error SellerAmountAfterDeductionLessThanZero();
 
     /*----- Constants -----*/
     uint256 internal constant PERCENTAGE_BASIS = 10000;
@@ -33,36 +35,42 @@ contract NFT_Marketplace is Ownable, ReentrancyGuard {
 
     constructor() Ownable(msg.sender) {}
 
-    modifier checkOwnerOrApproved(
+    /*----- Modifiers -----*/
+    modifier nftValidation(
         address nftAddress,
         uint256 tokenId,
         address toBeVerified
     ) {
+        if (!IERC165(nftAddress).supportsInterface(type(IERC721).interfaceId))
+            revert InvalidNFTAddress(nftAddress);
+
         IERC721 nft = IERC721(nftAddress);
         address owner = nft.ownerOf(tokenId);
 
-        bool isOwner = owner == toBeVerified;
-        bool isApproved = nft.getApproved(tokenId) == toBeVerified;
-        bool isApprovedForAll = nft.isApprovedForAll(owner, toBeVerified);
-
-        if (!isOwner && !isApproved && !isApprovedForAll) {
+        if (
+            owner != toBeVerified &&
+            nft.getApproved(tokenId) != toBeVerified &&
+            !nft.isApprovedForAll(owner, toBeVerified)
+        )
             revert SellerNeitherOwnerNorApproved(
                 nftAddress,
                 tokenId,
                 toBeVerified
             );
-        }
+
+        if (!_hasApproval(owner, nftAddress, tokenId))
+            revert MarketplaceNotApproved(nftAddress, tokenId);
+
         _;
     }
 
-    modifier validNFTAddress(address nftAddress) {
-        if (nftAddress.code.length == 0) revert InvalidNFTAddress(nftAddress);
-        if (!IERC165(nftAddress).supportsInterface(type(IERC721).interfaceId)) {
-            revert InvalidNFTAddress(nftAddress);
-        }
+    modifier checkPrice(uint96 price) {
+        if (price == 0 || price > MAX_PRICE)
+            revert PriceShouldBeGreaterThanZeroAndSmallerThanMaxETHSupply();
         _;
     }
 
+    /*----- Contract Functions -----*/
     function withdrawBalance() external nonReentrant {
         uint256 balance = s_balances[msg.sender];
         if (balance == 0) revert NoBalanceToWithdraw();
@@ -77,7 +85,7 @@ contract NFT_Marketplace is Ownable, ReentrancyGuard {
     }
 
     /*----- Helper Functions -----*/
-    function getRoyaltyInfo(
+    function _getRoyaltyInfo(
         address nftAddress,
         uint256 tokenId,
         uint256 salePrice
@@ -92,21 +100,60 @@ contract NFT_Marketplace is Ownable, ReentrancyGuard {
         }
     }
 
-    function _revokeApproval(address nftAddress, uint256 tokenId) internal {
-        IERC721 nft = IERC721(nftAddress);
-        if (nft.getApproved(tokenId) == address(this)) {
-            nft.approve(address(0), tokenId);
-        }
-    }
-
-    function calcRoyaltyPercentage(
+    function _calculateFees(
         address nftAddress,
         uint256 tokenId,
-        uint96 price
-    ) internal view returns (uint256) {
-        (, uint256 royaltyAmount) = getRoyaltyInfo(nftAddress, tokenId, price);
-        uint256 royaltyPercentage = (royaltyAmount / price) * PERCENTAGE_BASIS;
-        return royaltyPercentage;
+        uint96 price,
+        uint256 feePercentage
+    )
+        internal
+        view
+        returns (
+            uint256 platformFee,
+            uint256 royaltyAmount,
+            address royaltyReceiver
+        )
+    {
+        platformFee = (price * feePercentage) / PERCENTAGE_BASIS;
+
+        (royaltyReceiver, royaltyAmount) = _getRoyaltyInfo(
+            nftAddress,
+            tokenId,
+            price
+        );
+
+        return (platformFee, royaltyAmount, royaltyReceiver);
+    }
+
+    function _distributePayments(
+        uint96 sellingPrice,
+        address nftOwner,
+        uint256 platformFee,
+        uint256 royaltyAmount,
+        address royaltyReceiver
+    ) internal {
+        // Platform fee
+        s_balances[owner()] += platformFee;
+
+        // Royalty payment
+        if (royaltyAmount > 0 && royaltyReceiver != address(0))
+            payable(royaltyReceiver).sendValue(royaltyAmount);
+
+        // Seller payment
+        if (sellingPrice >= platformFee + royaltyAmount)
+            revert SellerAmountAfterDeductionLessThanZero();
+        payable(nftOwner).sendValue(sellingPrice - platformFee - royaltyAmount);
+    }
+
+    function _hasApproval(
+        address nftOwner,
+        address nftAddress,
+        uint256 tokenId
+    ) internal view returns (bool) {
+        IERC721 nft = IERC721(nftAddress);
+        return
+            nft.getApproved(tokenId) == address(this) ||
+            nft.isApprovedForAll(nftOwner, address(this));
     }
 
     /*----- Getter Functions -----*/
@@ -116,5 +163,9 @@ contract NFT_Marketplace is Ownable, ReentrancyGuard {
 
     function getMarketplaceOwner() public view returns (address) {
         return owner();
+    }
+
+    function getMaximumPlatformFeePercentage() public pure returns (uint256) {
+        return MAX_PLATFORM_FEE;
     }
 }
