@@ -36,7 +36,7 @@ contract NFT_Marketplace is Ownable, ReentrancyGuard {
     constructor() Ownable(msg.sender) {}
 
     /*----- Modifiers -----*/
-    modifier nftValidation(
+    modifier checkValidation(
         address nftAddress,
         uint256 tokenId,
         address toBeVerified

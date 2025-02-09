@@ -71,7 +71,7 @@ contract NFT_Marketplace_Listings is NFT_Marketplace {
         _;
     }
 
-    modifier isSeller(address nftAddress, uint256 tokenId) {
+    modifier checkIsSeller(address nftAddress, uint256 tokenId) {
         if (s_nftListings[nftAddress][tokenId].seller != msg.sender)
             revert UnauthorizedPriceUpdation(nftAddress, tokenId, msg.sender);
 
@@ -85,7 +85,7 @@ contract NFT_Marketplace_Listings is NFT_Marketplace {
         uint96 price
     )
         external
-        nftValidation(nftAddress, tokenId, msg.sender)
+        checkValidation(nftAddress, tokenId, msg.sender)
         checkPrice(price)
     {
         if (s_nftListings[nftAddress][tokenId].isActive)
@@ -107,7 +107,7 @@ contract NFT_Marketplace_Listings is NFT_Marketplace {
     )
         external
         checkListingExists(nftAddress, tokenId)
-        isSeller(nftAddress, tokenId)
+        checkIsSeller(nftAddress, tokenId)
         checkPrice(newPrice)
     {
         s_nftListings[nftAddress][tokenId].price = newPrice;
@@ -120,7 +120,7 @@ contract NFT_Marketplace_Listings is NFT_Marketplace {
     )
         external
         checkListingExists(nftAddress, tokenId)
-        isSeller(nftAddress, tokenId)
+        checkIsSeller(nftAddress, tokenId)
     {
         delete s_nftListings[nftAddress][tokenId];
 

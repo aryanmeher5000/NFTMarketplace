@@ -93,7 +93,7 @@ contract NFT_Marketplace_Auctions is
     event PlatformFeeUpdated(uint256 newFee);
 
     /*----- MODIFIERS -----*/
-    modifier validTimeBucket(uint256 auctionEndsAt) {
+    modifier checkValidEndTime(uint256 auctionEndsAt) {
         if (
             auctionEndsAt <= block.timestamp ||
             auctionEndsAt - block.timestamp > s_maxAuctionTime
@@ -101,18 +101,18 @@ contract NFT_Marketplace_Auctions is
         _;
     }
 
-    modifier validBidder() {
+    modifier checkIsValidBidder() {
         if (msg.sender == address(0)) revert InvalidBidder();
         _;
     }
 
-    modifier isSeller(bytes32 auctionId) {
+    modifier checkIsSeller(bytes32 auctionId) {
         if (msg.sender != s_nftAuctions[auctionId].seller)
             revert UnauthorizedCancellation();
         _;
     }
 
-    modifier auctionExists(address nftAddress, uint256 tokenId) {
+    modifier checkAuctionExists(address nftAddress, uint256 tokenId) {
         NFT_Auction memory auction = s_nftAuctions[
             _generateUniqueId(nftAddress, tokenId)
         ];
@@ -149,9 +149,9 @@ contract NFT_Marketplace_Auctions is
         uint96 minAuctionPrice
     )
         external
-        nftValidation(nftAddress, tokenId, msg.sender)
+        checkValidation(nftAddress, tokenId, msg.sender)
         checkPrice(minAuctionPrice)
-        validTimeBucket(auctionEndsAt)
+        checkValidEndTime(auctionEndsAt)
     {
         bytes32 uniqueId = _generateUniqueId(nftAddress, tokenId);
         if (s_nftAuctions[uniqueId].isActive)
@@ -186,8 +186,8 @@ contract NFT_Marketplace_Auctions is
         external
         payable
         nonReentrant
-        auctionExists(nftAddress, tokenId)
-        validBidder
+        checkAuctionExists(nftAddress, tokenId)
+        checkIsValidBidder
     {
         bytes32 uniqueId = _generateUniqueId(nftAddress, tokenId);
         NFT_Auction storage auction = s_nftAuctions[uniqueId];
@@ -211,8 +211,8 @@ contract NFT_Marketplace_Auctions is
         uint256 tokenId
     )
         external
-        auctionExists(nftAddress, tokenId)
-        isSeller(_generateUniqueId(nftAddress, tokenId))
+        checkAuctionExists(nftAddress, tokenId)
+        checkIsSeller(_generateUniqueId(nftAddress, tokenId))
     {
         bytes32 uniqueId = _generateUniqueId(nftAddress, tokenId);
         NFT_Auction storage auction = s_nftAuctions[uniqueId];
@@ -284,7 +284,7 @@ contract NFT_Marketplace_Auctions is
     )
         external
         view
-        auctionExists(nftAddress, tokenId)
+        checkAuctionExists(nftAddress, tokenId)
         returns (
             address auctionNftAddress,
             uint256 auctionTokenId,
@@ -310,7 +310,7 @@ contract NFT_Marketplace_Auctions is
     function getMinimumBidAmount(
         address nftAddress,
         uint256 tokenId
-    ) external view auctionExists(nftAddress, tokenId) returns (uint256) {
+    ) external view checkAuctionExists(nftAddress, tokenId) returns (uint256) {
         NFT_Auction memory auction = s_nftAuctions[
             _generateUniqueId(nftAddress, tokenId)
         ];
