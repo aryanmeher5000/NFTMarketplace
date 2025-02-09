@@ -7,7 +7,7 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "./NFT_Marketplace.sol";
 
 contract NFT_Marketplace_Listings is NFT_Marketplace {
-    error ItemDelistedOrDoesNotExist(address nftAddress, uint256 tokenId);
+    error ItemDelistedOrNotFound(address nftAddress, uint256 tokenId);
     error ListingAlreadyExists(address nftAddress, uint256 tokenId);
     error NotEnoughETHSent(
         address nftAddress,
@@ -16,7 +16,7 @@ contract NFT_Marketplace_Listings is NFT_Marketplace {
         uint256 amountRequired
     );
     error NFTTransferFailed(bytes reason);
-    error UnauthorizedPriceUpdation(
+    error NotAuthorizedToPerformThisAction(
         address nftAddress,
         uint256 tokenId,
         address sender
@@ -66,14 +66,18 @@ contract NFT_Marketplace_Listings is NFT_Marketplace {
     /*----- Modifiers -----*/
     modifier checkListingExists(address nftAddress, uint256 tokenId) {
         if (!s_nftListings[nftAddress][tokenId].isActive) {
-            revert ItemDelistedOrDoesNotExist(nftAddress, tokenId);
+            revert ItemDelistedOrNotFound(nftAddress, tokenId);
         }
         _;
     }
 
     modifier checkIsSeller(address nftAddress, uint256 tokenId) {
         if (s_nftListings[nftAddress][tokenId].seller != msg.sender)
-            revert UnauthorizedPriceUpdation(nftAddress, tokenId, msg.sender);
+            revert NotAuthorizedToPerformThisAction(
+                nftAddress,
+                tokenId,
+                msg.sender
+            );
 
         _;
     }

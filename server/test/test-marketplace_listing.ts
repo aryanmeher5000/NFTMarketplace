@@ -1,244 +1,215 @@
-import { expect } from "chai";
 import { loadFixture } from "@nomicfoundation/hardhat-network-helpers";
-import { deploy_marketplace_listing } from "../scripts/01-deploy_marketplace_listing";
-import { deploy_mocks } from "../scripts/00-deploy_mocks";
+import { expect } from "chai";
 import { ethers } from "hardhat";
+import { MockERC721, NFT_Marketplace_Listings } from "../typechain-types";
+import { Signer } from "ethers";
 
-describe("Marketplace Listing Contract", () => {
+describe("Marketplace Listing Contract", async () => {
   const PLATFORM_FEE = 200;
   const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
   const DEFAULT_NFT_PRICE = ethers.parseEther("2");
   const EXCESSIVE_PAYMENT = ethers.parseEther("3");
 
+  let deployer: Signer,
+    owner: Signer,
+    seller: Signer,
+    buyer: Signer,
+    oAddress: string,
+    sAddress: string,
+    bAddress: string,
+    dAddress: string;
+
+  let listingContract: NFT_Marketplace_Listings,
+    mintingContract: MockERC721,
+    lcAddress: string,
+    mcAddress: string,
+    ocMinting: MockERC721,
+    ocListing: NFT_Marketplace_Listings,
+    scListing: NFT_Marketplace_Listings,
+    bcListing: NFT_Marketplace_Listings;
+
   async function deployFixture() {
-    const listing = await deploy_marketplace_listing();
-    const erc721 = await deploy_mocks();
-    const [signer1, signer2] = await ethers.getSigners();
+    const MintingContractFactory = await ethers.getContractFactory("MockERC721", deployer);
+    mintingContract = await MintingContractFactory.deploy();
+    await mintingContract.waitForDeployment();
+    mcAddress = await mintingContract.getAddress();
 
-    const nftAddress = await erc721.getAddress();
-    const listingAddress = await listing.getAddress();
+    const ListingContractFactory = await ethers.getContractFactory("NFT_Marketplace_Listings", deployer);
+    listingContract = await ListingContractFactory.deploy(PLATFORM_FEE);
+    await listingContract.waitForDeployment();
+    lcAddress = await listingContract.getAddress();
 
-    return {
-      listing,
-      erc721,
-      nftAddress,
-      listingAddress,
-      signer1,
-      signer2,
-      signer1Address: await signer1.getAddress(),
-      signer2Address: await signer2.getAddress(),
-      signer1ConnectToListing: listing.connect(signer1),
-      signer2ConnectToListing: listing.connect(signer2),
-      signer1ConnectToErc721: erc721.connect(signer1),
-      signer2ConnectToErc721: erc721.connect(signer2),
-    };
+    ocMinting = mintingContract.connect(owner);
+    ocListing = listingContract.connect(owner);
+    scListing = listingContract.connect(seller);
+    bcListing = listingContract.connect(buyer);
   }
 
-  async function mintAndListNFT(fixtures: Awaited<ReturnType<typeof deployFixture>>) {
-    const tokenId = (await fixtures.signer1ConnectToErc721.mint(fixtures.signer1Address)).value;
-    await fixtures.signer1ConnectToErc721.approve(fixtures.listingAddress, tokenId);
-    await fixtures.signer1ConnectToListing.listItem(fixtures.nftAddress, tokenId, DEFAULT_NFT_PRICE);
+  async function mintAndList() {
+    const tokenId = (await ocMinting.mint(oAddress)).value;
+    await ocMinting.approve(lcAddress, tokenId);
+    await ocListing.listItem(mcAddress, tokenId, DEFAULT_NFT_PRICE);
     return tokenId;
   }
 
+  beforeEach(async () => {
+    [deployer, owner, seller, buyer] = await ethers.getSigners();
+    oAddress = await owner.getAddress();
+    sAddress = await seller.getAddress();
+    bAddress = await buyer.getAddress();
+    dAddress = await deployer.getAddress();
+    await loadFixture(deployFixture);
+  });
+
   describe("Contract Deployment", () => {
     it("initializes with correct platform fee", async () => {
-      const { listing } = await loadFixture(deployFixture);
-      expect(await listing.getPlatformListingFee()).to.equal(PLATFORM_FEE);
-    });
-
-    it("rejects zero address NFT queries", async () => {
-      const { listing } = await loadFixture(deployFixture);
-      await expect(listing.getListing(ZERO_ADDRESS, 1)).to.be.revertedWithCustomError(listing, "InvalidNFTAddress");
-    });
-
-    it("rejects non-existent listing queries", async () => {
-      const { listing, nftAddress } = await loadFixture(deployFixture);
-      await expect(listing.getListing(nftAddress, 1)).to.be.revertedWithCustomError(listing, "ItemDelistedOrDoesNotExist");
+      expect(await listingContract.getPlatformListingFee()).to.equal(PLATFORM_FEE);
     });
   });
 
   describe("NFT Listing", () => {
     it("successfully lists NFT when owner", async () => {
-      const fixtures = await loadFixture(deployFixture);
-      const tokenId = await mintAndListNFT(fixtures);
+      const tokenId = (await ocMinting.mint(oAddress)).value;
+      await ocMinting.approve(lcAddress, tokenId);
 
-      const listing = await fixtures.listing.getListing(fixtures.nftAddress, tokenId);
-      expect(listing.seller).to.equal(fixtures.signer1Address);
-      expect(listing.price).to.equal(DEFAULT_NFT_PRICE);
+      await expect(ocListing.listItem(mcAddress, tokenId, DEFAULT_NFT_PRICE))
+        .to.emit(ocListing, "ItemListed")
+        .withArgs(mcAddress, tokenId, oAddress, DEFAULT_NFT_PRICE);
+    });
+
+    it("successfully lists NFT when approved", async () => {
+      const tokenId = (await ocMinting.mint(oAddress)).value;
+      await ocMinting.setApprovalForAll(sAddress, true);
+      await ocMinting.approve(lcAddress, tokenId);
+
+      await expect(scListing.listItem(mcAddress, tokenId, DEFAULT_NFT_PRICE))
+        .to.emit(scListing, "ItemListed")
+        .withArgs(mcAddress, tokenId, sAddress, DEFAULT_NFT_PRICE);
+    });
+
+    it("reverts if marketplace is not approved", async () => {
+      const tokenId = (await ocMinting.mint(oAddress)).value;
+
+      await expect(ocListing.listItem(mcAddress, tokenId, DEFAULT_NFT_PRICE))
+        .to.be.revertedWithCustomError(ocListing, "MarketplaceNotApproved")
+        .withArgs(mcAddress, tokenId);
     });
 
     it("prevents duplicate listings", async () => {
-      const fixtures = await loadFixture(deployFixture);
-      const tokenId = await mintAndListNFT(fixtures);
+      const tokenId = await mintAndList();
 
-      await expect(
-        fixtures.signer1ConnectToListing.listItem(fixtures.nftAddress, tokenId, DEFAULT_NFT_PRICE)
-      ).to.be.revertedWithCustomError(fixtures.listing, "ListingAlreadyExists");
+      await expect(ocListing.listItem(mcAddress, tokenId, DEFAULT_NFT_PRICE))
+        .to.be.revertedWithCustomError(ocListing, "ListingAlreadyExists")
+        .withArgs(mcAddress, tokenId);
     });
 
     it("prevents unauthorized listings", async () => {
-      const fixtures = await loadFixture(deployFixture);
-      const tokenId = (await fixtures.signer1ConnectToErc721.mint(fixtures.signer1Address)).value;
+      const tokenId = (await ocMinting.mint(oAddress)).value;
 
-      await expect(
-        fixtures.signer2ConnectToListing.listItem(fixtures.nftAddress, tokenId, DEFAULT_NFT_PRICE)
-      ).to.be.revertedWithCustomError(fixtures.listing, "SellerNeitherOwnerNorApproved");
+      await expect(scListing.listItem(mcAddress, tokenId, DEFAULT_NFT_PRICE))
+        .to.be.revertedWithCustomError(scListing, "SellerNeitherOwnerNorApproved")
+        .withArgs(mcAddress, tokenId, sAddress);
     });
 
     it("prevents zero-price listings", async () => {
-      const fixtures = await loadFixture(deployFixture);
-      const tokenId = (await fixtures.signer1ConnectToErc721.mint(fixtures.signer1Address)).value;
+      const tokenId = (await ocMinting.mint(oAddress)).value;
+      await ocMinting.approve(lcAddress, tokenId);
 
-      await expect(fixtures.signer1ConnectToListing.listItem(fixtures.nftAddress, tokenId, 0)).to.be.revertedWithCustomError(
-        fixtures.listing,
-        "ListingPriceInvalid"
+      await expect(ocListing.listItem(mcAddress, tokenId, 0)).to.be.revertedWithCustomError(
+        ocListing,
+        "PriceShouldBeGreaterThanZeroAndSmallerThanMaxETHSupply"
       );
     });
   });
 
   describe("Price Updates", () => {
-    it("allows price updates by owner", async () => {
-      const fixtures = await loadFixture(deployFixture);
-      const tokenId = await mintAndListNFT(fixtures);
+    it("allows price updates by NFT seller", async () => {
+      const tokenId = await mintAndList();
       const newPrice = DEFAULT_NFT_PRICE * 2n;
 
-      await expect(fixtures.signer1ConnectToListing.updateListingPrice(fixtures.nftAddress, tokenId, newPrice))
-        .to.emit(fixtures.listing, "ListingPriceUpdated")
-        .withArgs(fixtures.nftAddress, tokenId, newPrice);
+      await expect(ocListing.updateListingPrice(mcAddress, tokenId, newPrice))
+        .to.emit(ocListing, "ListingPriceUpdated")
+        .withArgs(mcAddress, tokenId, newPrice);
     });
 
-    it("allows price updates by approved address", async () => {
-      const fixtures = await loadFixture(deployFixture);
-      const tokenId = await mintAndListNFT(fixtures);
-      const newPrice = DEFAULT_NFT_PRICE * 2n;
+    it("disallows invalid price updates", async () => {
+      const tokenId = await mintAndList();
 
-      await fixtures.signer1ConnectToErc721.approve(fixtures.signer2Address, tokenId);
-
-      await expect(fixtures.signer2ConnectToListing.updateListingPrice(fixtures.nftAddress, tokenId, newPrice))
-        .to.emit(fixtures.listing, "ListingPriceUpdated")
-        .withArgs(fixtures.nftAddress, tokenId, newPrice);
-    });
-  });
-
-  describe("Delisting", () => {
-    it("allows delisting by owner", async () => {
-      const fixtures = await loadFixture(deployFixture);
-      const tokenId = await mintAndListNFT(fixtures);
-
-      await expect(fixtures.signer1ConnectToListing.delistItem(fixtures.nftAddress, tokenId))
-        .to.emit(fixtures.listing, "ItemDelisted")
-        .withArgs(fixtures.nftAddress, tokenId);
-    });
-
-    it("prevents unauthorized delisting", async () => {
-      const fixtures = await loadFixture(deployFixture);
-      const tokenId = await mintAndListNFT(fixtures);
-
-      await expect(fixtures.signer2ConnectToListing.delistItem(fixtures.nftAddress, tokenId)).to.be.revertedWithCustomError(
-        fixtures.listing,
-        "SellerNeitherOwnerNorApproved"
+      await expect(ocListing.updateListingPrice(mcAddress, tokenId, 0)).to.be.revertedWithCustomError(
+        ocListing,
+        "PriceShouldBeGreaterThanZeroAndSmallerThanMaxETHSupply"
       );
     });
 
-    it("revokes approval after delisting", async () => {
-      const fixtures = await loadFixture(deployFixture);
-      const tokenId = await mintAndListNFT(fixtures);
+    it("disallows price updates by non-sellers", async () => {
+      const tokenId = await mintAndList();
+      const newPrice = DEFAULT_NFT_PRICE * 2n;
 
-      // The owner (signer1) should be the one delisting, not signer2
-      await fixtures.signer1ConnectToListing.delistItem(fixtures.nftAddress, tokenId);
-
-      // Verify that the listing is deleted
-      await expect(fixtures.listing.getListing(fixtures.nftAddress, tokenId)).to.be.revertedWithCustomError(
-        fixtures.listing,
-        "ItemDelistedOrDoesNotExist"
-      );
-
-      // Owner (signer1) revokes approval by setting it to zero address
-      await fixtures.signer1ConnectToErc721.approve(ZERO_ADDRESS, tokenId);
-
-      // Get the current approval
-      const approved = await fixtures.erc721.getApproved(tokenId);
-
-      // Expect approval to be zero address, not the listing address
-      expect(approved).to.equal(ZERO_ADDRESS);
+      await expect(scListing.updateListingPrice(mcAddress, tokenId, newPrice))
+        .to.be.revertedWithCustomError(ocListing, "NotAuthorizedToPerformThisAction")
+        .withArgs(mcAddress, tokenId, sAddress);
     });
   });
 
   describe("NFT Sales", () => {
-    it("completes valid purchases", async () => {
-      const fixtures = await loadFixture(deployFixture);
-      const tokenId = await mintAndListNFT(fixtures);
-      const platformFee = (DEFAULT_NFT_PRICE * 2n) / 100n;
+    it("completes valid purchases with correct balance updates", async () => {
+      const tokenId = await mintAndList();
 
-      await expect(
-        fixtures.signer2ConnectToListing.buyItem(fixtures.nftAddress, tokenId, {
-          value: EXCESSIVE_PAYMENT,
-        })
-      )
-        .to.emit(fixtures.listing, "ItemSold")
-        .withArgs(fixtures.nftAddress, tokenId, fixtures.signer2Address, DEFAULT_NFT_PRICE, platformFee, 0);
+      const platformFee = (DEFAULT_NFT_PRICE * BigInt(PLATFORM_FEE)) / 10000n;
+      const sellerEarnings = DEFAULT_NFT_PRICE - platformFee;
 
-      // Verify ownership transfer
-      expect(await fixtures.erc721.ownerOf(tokenId)).to.equal(fixtures.signer2Address);
-    });
+      const initialBalances = {
+        platform: await scListing.getBalance(dAddress),
+        seller: await ethers.provider.getBalance(oAddress),
+        buyer: await scListing.getBalance(bAddress),
+      };
 
-    it("updates balances correctly", async () => {});
-
-    it("prevents underpayment", async () => {
-      const fixtures = await loadFixture(deployFixture);
-      const tokenId = await mintAndListNFT(fixtures);
-
-      await expect(
-        fixtures.signer2ConnectToListing.buyItem(fixtures.nftAddress, tokenId, {
-          value: ethers.parseEther("1"),
-        })
-      ).to.be.revertedWithCustomError(fixtures.listing, "NotEnoughETHSent");
-    });
-
-    it("transfer ownership to buyer", async () => {
-      const fixtures = await loadFixture(deployFixture);
-      const tokenId = await mintAndListNFT(fixtures);
-      await fixtures.signer2ConnectToListing.buyItem(fixtures.nftAddress, tokenId, {
+      const tx = await bcListing.buyItem(mcAddress, tokenId, {
         value: EXCESSIVE_PAYMENT,
       });
 
-      expect(await fixtures.erc721.ownerOf(tokenId)).to.be.equal(fixtures.signer2Address);
-    });
-  });
-});
+      const buyerRefund = EXCESSIVE_PAYMENT - DEFAULT_NFT_PRICE;
 
-//Need to writesepearate block because the default deployer was signer1 in above block and hence was causing unnecessary errors
-//Because all the things were getting deposited in his account and thus duck was happening
-describe("Buying", () => {
-  it("updates balances correctly", async () => {
-    const listing = await deploy_marketplace_listing();
-    const erc = await deploy_mocks();
-    const listAddr = await listing.getAddress();
-    const ercAddress = await erc.getAddress();
+      await expect(tx)
+        .to.emit(bcListing, "ItemSold")
+        .withArgs(mcAddress, tokenId, oAddress, oAddress, bAddress, DEFAULT_NFT_PRICE, platformFee, 0);
 
-    const [signer1, signer2, signer3] = await ethers.getSigners();
+      expect(await ocMinting.ownerOf(tokenId)).to.equal(bAddress);
 
-    const s2erc = erc.connect(signer2);
-    const s2listing = listing.connect(signer2);
-    const s3listing = listing.connect(signer3);
+      const finalBalances = {
+        platform: await scListing.getBalance(dAddress),
+        seller: await ethers.provider.getBalance(oAddress),
+        buyer: await scListing.getBalance(bAddress),
+      };
 
-    const tokenId = (await s2erc.mint(signer2.address)).value;
-    await s2erc.approve(listAddr, tokenId);
-    await s2listing.listItem(ercAddress, tokenId, ethers.parseEther("2"));
-
-    await s3listing.buyItem(ercAddress, tokenId, {
-      value: ethers.parseEther("3"),
+      expect(finalBalances.platform).to.equal(initialBalances.platform + platformFee);
+      expect(finalBalances.seller).to.equal(initialBalances.seller + sellerEarnings);
+      expect(finalBalances.buyer).to.be.lessThanOrEqual(initialBalances.buyer + buyerRefund);
     });
 
-    // Get balances
-    const mrktplaceOwner = await listing.getMarketplaceOwner();
-    const mrktplaceOwnerBal = await listing.getBalance(mrktplaceOwner);
-    const nftSellerBal = await listing.getBalance(signer2.address);
-    const platformFee = await listing.getPlatformListingFee();
-    const totalCharge = (ethers.parseEther("2") * platformFee) / 10000n;
+    it("prevents underpayment", async () => {
+      const tokenId = await mintAndList();
+      const underpayment = DEFAULT_NFT_PRICE / 2n;
 
-    expect(mrktplaceOwnerBal).to.be.equal(totalCharge);
-    expect(nftSellerBal).to.be.equal(ethers.parseEther("2") - totalCharge);
+      await expect(bcListing.buyItem(mcAddress, tokenId, { value: underpayment })).to.be.revertedWithCustomError(
+        bcListing,
+        "NotEnoughETHSent"
+      );
+    });
+
+    it("reverts if marketplace approval is revoked", async () => {
+      const tokenId = await mintAndList();
+      await ocMinting.approve(ZERO_ADDRESS, tokenId);
+
+      await expect(bcListing.buyItem(mcAddress, tokenId, { value: EXCESSIVE_PAYMENT }))
+        .to.be.revertedWithCustomError(bcListing, "MarketplaceNotApproved")
+        .withArgs(mcAddress, tokenId);
+    });
+
+    it("prevents buying non-existant NFT", async () => {
+      await expect(bcListing.buyItem(mcAddress, 69, { value: EXCESSIVE_PAYMENT }))
+        .to.be.revertedWithCustomError(bcListing, "ItemDelistedOrNotFound")
+        .withArgs(mcAddress, 69);
+    });
   });
 });

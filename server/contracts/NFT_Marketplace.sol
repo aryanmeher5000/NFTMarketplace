@@ -140,7 +140,7 @@ contract NFT_Marketplace is Ownable, ReentrancyGuard {
             payable(royaltyReceiver).sendValue(royaltyAmount);
 
         // Seller payment
-        if (sellingPrice >= platformFee + royaltyAmount)
+        if (sellingPrice <= platformFee + royaltyAmount)
             revert SellerAmountAfterDeductionLessThanZero();
         payable(nftOwner).sendValue(sellingPrice - platformFee - royaltyAmount);
     }
