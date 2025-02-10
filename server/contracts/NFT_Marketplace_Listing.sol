@@ -7,6 +7,8 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "./NFT_Marketplace.sol";
 
 contract NFT_Marketplace_Listings is NFT_Marketplace {
+    using Address for address payable;
+
     error ItemDelistedOrNotFound(address nftAddress, uint256 tokenId);
     error ListingAlreadyExists(address nftAddress, uint256 tokenId);
     error NotEnoughETHSent(
@@ -159,12 +161,12 @@ contract NFT_Marketplace_Listings is NFT_Marketplace {
 
         // Refund excess ETH safely
         uint256 excess = msg.value - nft.price;
-        if (excess > 0) s_balances[msg.sender] += excess;
+        if (excess > 0) payable(msg.sender).sendValue(excess);
 
         // Update balances safely
         _distributePayments(
             nft.price,
-            nftOwner,
+            nft.seller,
             platformFee,
             royaltyAmount,
             royaltyReciever

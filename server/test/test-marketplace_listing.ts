@@ -161,14 +161,15 @@ describe("Marketplace Listing Contract", async () => {
       const initialBalances = {
         platform: await sellerCnctListing.getBalance(deployerAddress),
         seller: await ethers.provider.getBalance(ownerAddress),
-        buyer: await sellerCnctListing.getBalance(buyerAddress),
+        buyer: await ethers.provider.getBalance(buyerAddress),
       };
 
       const tx = await buyCnctListing.buyItem(mintingContractAddress, tokenId, {
         value: EXCESSIVE_PAYMENT,
       });
+      const recpt = await tx.wait();
 
-      const buyerRefund = EXCESSIVE_PAYMENT - DEFAULT_NFT_PRICE;
+      const buyerRefund = EXCESSIVE_PAYMENT - DEFAULT_NFT_PRICE - (recpt?.gasPrice || 0n) * (recpt?.gasUsed || 0n);
 
       await expect(tx)
         .to.emit(buyCnctListing, "ItemSold")
@@ -188,12 +189,12 @@ describe("Marketplace Listing Contract", async () => {
       const finalBalances = {
         platform: await sellerCnctListing.getBalance(deployerAddress),
         seller: await ethers.provider.getBalance(ownerAddress),
-        buyer: await sellerCnctListing.getBalance(buyerAddress),
+        buyer: await ethers.provider.getBalance(buyerAddress),
       };
 
       expect(finalBalances.platform).to.equal(initialBalances.platform + platformFee);
       expect(finalBalances.seller).to.equal(initialBalances.seller + sellerEarnings);
-      expect(finalBalances.buyer).to.be.lessThanOrEqual(initialBalances.buyer + buyerRefund);
+      expect(finalBalances.buyer).to.lessThanOrEqual(initialBalances.buyer - DEFAULT_NFT_PRICE + buyerRefund);
     });
 
     it("prevents underpayment", async () => {

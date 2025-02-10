@@ -127,7 +127,7 @@ contract NFT_Marketplace is Ownable, ReentrancyGuard {
 
     function _distributePayments(
         uint96 sellingPrice,
-        address nftOwner,
+        address nftSeller,
         uint256 platformFee,
         uint256 royaltyAmount,
         address royaltyReceiver
@@ -142,7 +142,9 @@ contract NFT_Marketplace is Ownable, ReentrancyGuard {
         // Seller payment
         if (sellingPrice <= platformFee + royaltyAmount)
             revert SellerAmountAfterDeductionLessThanZero();
-        payable(nftOwner).sendValue(sellingPrice - platformFee - royaltyAmount);
+        payable(nftSeller).sendValue(
+            sellingPrice - platformFee - royaltyAmount
+        );
     }
 
     function _hasApproval(
