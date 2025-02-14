@@ -1,15 +1,15 @@
 "use client";
 import DisplayDescription from "@/components/DisplayDescription";
 import DisplayNFTImage from "@/components/DisplayNFTImage";
-import DisplayTraits from "@/components/DisplayTraits";
-import Timer from "@/components/Timer";
+import DisplayTraits from "@/app/components/DisplayTraits";
+import Timer from "@/app/components/Timer";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ethers } from "ethers";
 import { FaEthereum } from "react-icons/fa";
 import { HiOutlineCollection } from "react-icons/hi";
 
-const page = () => {
+const Auction = () => {
   return (
     <div className="space-y-4">
       <div className="lg:grid lg:gap-6 lg:grid-cols-3">
@@ -76,4 +76,4 @@ function BidOnNFT() {
   );
 }
 
-export default page;
+export default Auction;

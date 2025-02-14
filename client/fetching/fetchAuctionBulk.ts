@@ -9,7 +9,6 @@ interface InputProps {
 
 export default async function fetchAuctionBulk({
   page = 1,
-  searchQuery,
 }: InputProps): Promise<{ data: Auction[] | null; error: string | null }> {
   const PAGE_SIZE = 12;
   const skip = PAGE_SIZE * (page - 1);

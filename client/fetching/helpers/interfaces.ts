@@ -1,15 +1,13 @@
 /*----- Basic Interfaces -----*/
 
-interface NFTContract {
-  address: string;
-  name: string;
-  symbol: string;
-}
-
 interface NFTMetadata {
-  contract: NFTContract;
-  tokenId: string;
-  tokenUri?: string;
+  raw: {
+    contract: { address: string; name?: string; symbol?: string };
+    description?: string;
+    tokenUri?: string;
+    metadata: { name?: string; image?: string; attributes?: [{ value: string; trait_type: string }] };
+    collection?: { name?: string; bannerImageUrl?: string };
+  };
 }
 
 interface BasicNFTData {
@@ -114,7 +112,6 @@ interface Auctioned extends AuctionedData {
 /*----- Export Things -----*/
 
 export type {
-  NFTContract,
   NFTMetadata,
   BasicNFTData,
   Token,

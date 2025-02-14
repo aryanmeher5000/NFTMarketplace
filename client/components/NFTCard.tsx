@@ -1,5 +1,6 @@
+"use client";
 import Image from "next/image";
-import logo from "@/public/marketplaceLogo.webp";
+import imagePlaceholder from "@/public/imgPlaceholder2.jpg";
 import { FaEthereum } from "react-icons/fa";
 import { motion } from "framer-motion";
 
@@ -18,11 +19,12 @@ const slideIn = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.2 } },
 };
 
-function NFTCard() {
+function NFTCard(imgSrc?: string) {
+  const imageSource = imgSrc ? imgSrc : imagePlaceholder;
   return (
     <motion.div className="rounded-xl bg-card cursor-pointer" initial="hidden" animate="visible" variants={scaleUp}>
       <div className="overflow-hidden rounded-t-2xl">
-        <Image src={logo} alt="shady" className="object-cover duration-300 hover:scale-105 hover:rounded-xl" />
+        <Image src={imageSource} alt="shady" className="object-cover duration-300 hover:scale-105 hover:rounded-xl" />
       </div>
       <motion.div className="flex flex-col p-4 space-y-2 font-bold" initial="hidden" animate="visible" variants={slideIn}>
         <p className="text-lg">Bored Ape #7989</p>

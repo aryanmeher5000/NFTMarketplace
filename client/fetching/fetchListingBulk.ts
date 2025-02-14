@@ -9,7 +9,6 @@ interface InputProps {
 
 export default async function fetchListingBulk({
   page = 1,
-  searchQuery,
 }: InputProps): Promise<{ data: Listing[] | null; error: string | null }> {
   const PAGE_SIZE = 12;
   const skip = PAGE_SIZE * (page - 1);
@@ -18,7 +17,6 @@ export default async function fetchListingBulk({
           id
           nftAddress
           tokenId
-          seller
           price
       }
   }`;
