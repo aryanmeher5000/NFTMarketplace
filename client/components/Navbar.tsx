@@ -18,6 +18,7 @@ import { LuScrollText } from "react-icons/lu";
 import { PiPlugsConnected } from "react-icons/pi";
 import { RiAuctionLine, RiNftLine } from "react-icons/ri";
 import { RxHamburgerMenu } from "react-icons/rx";
+import { RiDashboard2Line } from "react-icons/ri";
 import ReusableDialogBox from "./ReusableDialogBox";
 import WalletStatus from "./WalletStatus";
 import useWallet from "@/useWallet";
@@ -42,6 +43,7 @@ interface IconButtonProps {
 }
 
 const NAV_OPTIONS: NavOption[] = [
+  { name: "Dashboard", href: "dashboard", Icon: RiDashboard2Line },
   { name: "Listings", href: "listings", Icon: LuScrollText },
   { name: "Auctions", href: "auctions", Icon: RiAuctionLine },
 ];

@@ -1,0 +1,135 @@
+/*----- Basic Interfaces -----*/
+
+interface NFTContract {
+  address: string;
+  name: string;
+  symbol: string;
+}
+
+interface NFTMetadata {
+  contract: NFTContract;
+  tokenId: string;
+  tokenUri?: string;
+}
+
+interface BasicNFTData {
+  id: string;
+  nftAddress: string;
+  tokenId: string;
+}
+
+interface TransactionFees {
+  platformFee: string;
+  royaltyAmount: string;
+}
+
+interface Token {
+  contractAddress: string;
+  tokenId: string;
+  tokenType: "ERC721";
+}
+
+/*----- Listing Related Interfaces -----*/
+
+interface ListingData extends BasicNFTData {
+  seller: string;
+  price: string;
+}
+
+interface GraphListingData {
+  itemListed: ListingData;
+}
+
+interface GraphListingDataBulk {
+  itemListeds: ListingData[];
+}
+
+interface Listing extends ListingData {
+  metadata: NFTMetadata;
+}
+
+/*----- Sold Listing Related Interfaces -----*/
+
+interface ListingSoldData extends ListingData, TransactionFees {
+  buyer: string;
+}
+
+interface GraphListingSoldData {
+  itemSold: ListingSoldData;
+}
+
+interface GraphListingSoldDataBulk {
+  itemSolds: ListingSoldData[];
+}
+
+interface Sold extends ListingSoldData {
+  metadata: NFTMetadata;
+}
+
+/*----- Auction Related Interfaces -----*/
+
+interface AuctionData extends BasicNFTData {
+  seller: string;
+  minimumPrice: string;
+  isActive: boolean;
+  endTime: string;
+  highestBid: string;
+  highestBidder: string;
+}
+
+interface GraphAuctionData {
+  auctionStatrted: AuctionData;
+}
+
+interface GraphAuctionDataBulk {
+  auctionStatrteds: AuctionData[];
+}
+
+interface Auction extends AuctionData {
+  metadata: NFTMetadata;
+}
+
+/*----- Auctioned Related Data -----*/
+
+interface AuctionedData extends BasicNFTData, TransactionFees {
+  seller: string;
+  minimumPrice: string;
+  endTime: string;
+  price: string;
+  buyer: string;
+}
+
+interface GraphAuctionedData {
+  nftauctioned: AuctionData;
+}
+
+interface GraphAuctionedDataBulk {
+  nftauctioneds: AuctionedData[];
+}
+
+interface Auctioned extends AuctionedData {
+  metadata: NFTMetadata;
+}
+
+/*----- Export Things -----*/
+
+export type {
+  NFTContract,
+  NFTMetadata,
+  BasicNFTData,
+  Token,
+  TransactionFees,
+  ListingData,
+  GraphListingData,
+  GraphListingDataBulk,
+  GraphListingSoldData,
+  GraphListingSoldDataBulk,
+  GraphAuctionData,
+  GraphAuctionDataBulk,
+  GraphAuctionedData,
+  GraphAuctionedDataBulk,
+  Listing,
+  Sold,
+  Auction,
+  Auctioned,
+};
