@@ -93,7 +93,6 @@ const Navbar: FC = () => {
   const { push } = useRouter();
 
   const params = usePathname();
-  console.log(params);
 
   return (
     <nav className="bg-transparent p-2 flex items-center justify-between border-b-2 border-border sticky top-0 backdrop-blur-sm z-50">
