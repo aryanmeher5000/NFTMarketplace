@@ -2,7 +2,7 @@ import { ethers } from "ethers";
 import listingContractABI from "@/lib/listingContractABI.json";
 import { toast } from "sonner";
 
-async function buyItem(nftAddress: string, tokenId: string, newPrice: string) {
+async function updatePriceScript(nftAddress: string, tokenId: string, newPrice: string) {
   try {
     if (!window.ethereum) throw new Error("Please install a Ethereum supported wallet to procceed!");
     const provider = new ethers.BrowserProvider(window.ethereum);
@@ -29,4 +29,4 @@ async function buyItem(nftAddress: string, tokenId: string, newPrice: string) {
   }
 }
 
-export default buyItem;
+export default updatePriceScript;

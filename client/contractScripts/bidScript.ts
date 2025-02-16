@@ -13,7 +13,7 @@ async function bidScript(nftAddress: string, tokenId: string, bidAmount: string)
 
     const connectListing = new ethers.Contract(auctionAddress, auctionContractABI.abi, signer);
 
-    await connectListing.cancelAuction(nftAddress, BigInt(tokenId), ethers.parseEther(bidAmount));
+    await connectListing.bid(nftAddress, BigInt(tokenId), { value: ethers.parseEther(bidAmount) });
     toast("Transaction to Bid on an Auction initiated.");
   } catch (err) {
     if (err?.data) {

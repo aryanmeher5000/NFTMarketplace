@@ -35,9 +35,9 @@ interface IconButtonProps {
 }
 
 const NAV_OPTIONS: NavOption[] = [
-  { name: "Dashboard", href: "dashboard", Icon: RiDashboard2Line },
-  { name: "Listings", href: "listings", Icon: LuScrollText },
-  { name: "Auctions", href: "auctions", Icon: RiAuctionLine },
+  { name: "Dashboard", href: "/dashboard", Icon: RiDashboard2Line },
+  { name: "Listings", href: "/listings", Icon: LuScrollText },
+  { name: "Auctions", href: "/auctions", Icon: RiAuctionLine },
 ];
 
 const IconButton: FC<IconButtonProps> = ({ children, onClick, className = "" }) => (
@@ -93,6 +93,7 @@ const Navbar: FC = () => {
   const { push } = useRouter();
 
   const params = usePathname();
+  console.log(params);
 
   return (
     <nav className="bg-transparent p-2 flex items-center justify-between border-b-2 border-border sticky top-0 backdrop-blur-sm z-50">
@@ -107,8 +108,8 @@ const Navbar: FC = () => {
       <div className="hidden md:flex gap-8 font-semibold">
         {NAV_OPTIONS.map(({ name, href }) => (
           <Link
-            className={`opacity-85 hover:opacity-100 transition-opacity ${params === `/${href}` && "opacity-100"}`}
-            href={`/${href}`}
+            className={`opacity-85 hover:opacity-100 transition-opacity ${params == href && "opacity-100"}`}
+            href={href}
             key={name}
           >
             {name}

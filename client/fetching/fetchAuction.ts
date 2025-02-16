@@ -14,6 +14,13 @@ export default async function fetchAuction(id: string): Promise<{ data: Auction 
         }
     }`;
 
+  const bidQuery = `query GetBid($nftAddress:String!, $tokenId:String!){
+        newBidMade(nftAdddress: $nftAddress, tokenId: $tokenId){
+          bidder
+          highestBidder
+        }
+    }`;
+
   try {
     const graphData = await fetchGraphData<GraphAuctionData>("/nft_marketplace_auction/version/latest", graphQuery, { id });
     if (!graphData) {

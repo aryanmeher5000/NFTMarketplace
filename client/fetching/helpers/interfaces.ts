@@ -69,7 +69,6 @@ interface Sold extends ListingSoldData {
 interface AuctionData extends BasicNFTData {
   seller: string;
   minimumPrice: string;
-  isActive: boolean;
   endTime: string;
   highestBid: string;
   highestBidder: string;

@@ -8,7 +8,9 @@ const NFTListings = async ({ searchParams }: { searchParams: Promise<{ page?: st
   const params = await searchParams;
   const data = await fetchListingBulk({ page: parseInt(params?.page || "1") });
 
-  return <CardGrid<Listing> DisplayCard={ListingCard} displayData={data.data} />;
+  console.log(data);
+
+  return <CardGrid<Listing> DisplayCard={ListingCard} displayData={data} />;
 };
 
 export default NFTListings;

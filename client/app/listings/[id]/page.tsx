@@ -9,7 +9,7 @@ const Listing = async ({ params }: { params: Promise<{ id: string }> }) => {
 
   const data = await fetchListing(id);
 
-  return <NFTListing listing={data.data} />;
+  return <NFTListing listing={data} />;
 };
 
 export default Listing;

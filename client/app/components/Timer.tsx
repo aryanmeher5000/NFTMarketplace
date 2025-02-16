@@ -27,7 +27,7 @@ const Timer = ({ targetTime }: { targetTime: number }) => {
   }
 
   return (
-    <div className="p-4 bg-card rounded-lg w-fit flex flex-col items-center justify-center gap-2">
+    <div className="p-4 bg-card rounded-lg flex flex-col items-center justify-center gap-2">
       <p className="text-muted-foreground">Time Remaining</p>
       <div className="flex items-center gap-2 font-bold justify-center text-3xl">
         <p>{timeLeft.days}</p>

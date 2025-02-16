@@ -11,6 +11,12 @@ import { motion } from "framer-motion";
 import { FaEthereum } from "react-icons/fa";
 import { HiOutlineCollection } from "react-icons/hi";
 import ErrorMessage from "@/components/ErrorMessage";
+import ReusableDialogBox from "@/components/ReusableDialogBox";
+import { Input } from "@/components/ui/input";
+import delistScript from "@/contractScripts/delistScript";
+import { useRef, useState } from "react";
+import updatePriceScript from "@/contractScripts/updatePriceScript";
+import buyItem from "@/contractScripts/buyScript";
 
 const NFTListing = ({ listing }: { listing: Listing | null }) => {
   if (!listing) return <ErrorMessage />;
@@ -36,7 +42,10 @@ const NFTListing = ({ listing }: { listing: Listing | null }) => {
 
           <Separator orientation="horizontal" />
 
-          {listing && <BuyNFT nftPrice={listing.price} />}
+          <div className="space-y-2 md:flex items-end gap-4">
+            {listing && <BuyNFT nftAddress={listing.nftAddress} tokenId={listing.tokenId} nftPrice={listing.price} />}
+            <AdminActions nftAddress={listing.nftAddress} tokenId={listing.tokenId} />
+          </div>
 
           <DisplayDescription description={listing?.metadata.raw?.description} />
         </div>
@@ -51,7 +60,10 @@ const NFTListing = ({ listing }: { listing: Listing | null }) => {
   );
 };
 
-function BuyNFT({ nftPrice }: { nftPrice: string }) {
+function BuyNFT({ nftAddress, tokenId, nftPrice }: { nftAddress: string; tokenId: string; nftPrice: string }) {
+  async function handleBuyItem() {
+    await buyItem(nftAddress, tokenId, nftPrice);
+  }
   return (
     <motion.div className=" space-y-2" initial="hidden" animate="visible" variants={glowUp}>
       <p className="text-md text-muted-foreground">NFT Price</p>
@@ -65,9 +77,77 @@ function BuyNFT({ nftPrice }: { nftPrice: string }) {
           <p>{ethers.formatEther(nftPrice)}</p>
           <FaEthereum />
         </motion.div>
-        <Button className="w-40 gap-2">Buy NFT</Button>
+        <ReusableDialogBox
+          title="Buy this NFT?"
+          DialogTriggerButton={<Button className="w-40 gap-2">Buy NFT</Button>}
+          Component={
+            <div>
+              <p>Are you sure you want to buy this NFT?</p>
+              <p>Once transaction started cannot be reverted.</p>
+              <p>
+                <strong>Excess ETH will be refunded</strong>.
+              </p>
+            </div>
+          }
+          Buttons={<Button onClick={handleBuyItem}>Buy NFT</Button>}
+        />
       </div>
     </motion.div>
+  );
+}
+
+function AdminActions({ nftAddress, tokenId }: { nftAddress: string; tokenId: string }) {
+  const newPriceRef = useRef<HTMLInputElement>(null);
+  const [err, setErr] = useState<string>("");
+
+  async function handleDelist() {
+    await delistScript(nftAddress, tokenId);
+  }
+
+  async function handlePriceUpdate() {
+    const floatNumericRegex = /^\d+(\.\d+)?$/;
+    const newPrice = newPriceRef.current?.value;
+    if (!newPrice || newPrice === "0" || !floatNumericRegex.test(newPrice)) {
+      setErr("Provide a valid New Price!");
+      return;
+    }
+
+    await updatePriceScript(nftAddress, tokenId, newPrice);
+  }
+  return (
+    <div className="bg-card p-4 rounded-lg space-y-2 w-fit">
+      <div>
+        <ReusableDialogBox
+          title="Delist NFT?"
+          DialogTriggerButton={<Button variant="destructive">Delist NFT</Button>}
+          Component={<p>Are you sure you want to delist this NFT? Listing and all related data will be deleted!</p>}
+          Buttons={<Button onClick={handleDelist}>Delist</Button>}
+        />
+      </div>
+      <div>
+        <ReusableDialogBox
+          title="Delist NFT?"
+          DialogTriggerButton={<Button variant="secondary">Update Price</Button>}
+          Component={
+            <div className="space-y-2">
+              <p>Enter new price</p>
+              <div className="flex items-center gap-2">
+                <Input
+                  type="text"
+                  placeholder="ex: 1.0"
+                  className="w-[150px]"
+                  ref={newPriceRef}
+                  onChange={() => err && setErr("")}
+                />
+                <FaEthereum />
+              </div>
+              {err && <p className="text-sm text-red-500">{err}</p>}
+            </div>
+          }
+          Buttons={<Button onClick={handlePriceUpdate}>Update</Button>}
+        />
+      </div>
+    </div>
   );
 }
 
