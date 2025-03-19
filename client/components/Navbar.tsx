@@ -92,9 +92,6 @@ const Navbar: FC = () => {
   const { address } = useWallet();
   const { push } = useRouter();
 
-  const params = usePathname();
-  console.log(params);
-
   return (
     <nav className="bg-transparent p-2 flex items-center justify-between border-b-2 border-border sticky top-0 backdrop-blur-sm z-50">
       <div
@@ -107,11 +104,7 @@ const Navbar: FC = () => {
 
       <div className="hidden md:flex gap-8 font-semibold">
         {NAV_OPTIONS.map(({ name, href }) => (
-          <Link
-            className={`opacity-85 hover:opacity-100 transition-opacity ${params == href && "opacity-100"}`}
-            href={href}
-            key={name}
-          >
+          <Link className="opacity-85 hover:opacity-100 transition-opacity" href={href} key={name}>
             {name}
           </Link>
         ))}

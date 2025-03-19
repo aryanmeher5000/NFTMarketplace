@@ -25,7 +25,7 @@ const NFTListing = ({ listing }: { listing: Listing | null }) => {
     <div className="space-y-4">
       <div className="lg:grid lg:gap-6 lg:grid-cols-3">
         <div className="lg:col-span-1">
-          <ImgWithFallback imgSrc={listing?.metadata.raw.metadata?.image} style="w-full" />
+          <ImgWithFallback imgSrc={listing?.metadata.raw.metadata?.image} style="w-full rounded-lg" />
         </div>
 
         <div className="lg:col-span-2 space-y-4">
@@ -119,7 +119,11 @@ function AdminActions({ nftAddress, tokenId }: { nftAddress: string; tokenId: st
       <div>
         <ReusableDialogBox
           title="Delist NFT?"
-          DialogTriggerButton={<Button variant="destructive">Delist NFT</Button>}
+          DialogTriggerButton={
+            <Button variant="destructive" className="w-full">
+              Delist NFT
+            </Button>
+          }
           Component={<p>Are you sure you want to delist this NFT? Listing and all related data will be deleted!</p>}
           Buttons={<Button onClick={handleDelist}>Delist</Button>}
         />
