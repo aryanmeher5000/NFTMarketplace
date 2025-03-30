@@ -3,7 +3,7 @@ pragma solidity ^0.8.0;
 
 import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 
-contract ERC721_Implementation is ERC721 {
+contract erc721_mock is ERC721 {
     uint256 private _tokenIdCounter; // Tracks the next token ID
 
     event Minted(address indexed owner, uint256 tokenId);
