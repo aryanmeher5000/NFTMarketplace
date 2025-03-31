@@ -10,22 +10,13 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
     using Address for address payable;
 
     /* Custom Errors */
-    error ItemAlreadyExists(
-        address nftAddress,
-        uint256 tokenId,
-        address seller
-    );
+    error ItemAlreadyExists(address nftAddress, uint256 tokenId);
     error InvalidListingPrice(
         address nftAddress,
         uint256 tokenId,
-        address seller,
         uint256 price
     );
-    error MarketplaceNotApproved(
-        address nftAddress,
-        uint256 tokenId,
-        address seller
-    );
+    error MarketplaceNotApproved(address nftAddress, uint256 tokenId);
     error ItemNotFound(address nftAddress, uint256 tokenId);
     error RelistItemBeforeUpdatingPrice(address nftAddress, uint256 tokenId);
     error OnlyListerCanDelistItem(address nftAddress, uint256 tokenId);
@@ -42,10 +33,13 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
         uint256 ethSent
     );
     error ItemAlreadyActive(address nftAddress, uint256 tokenId);
-    error ApprovalToMarketplaceNotProvided(address nftAddress, uint256 tokenId);
-    error PlatformFeeTooLow(uint256 platformFee);
-    error PlatformFeeTooHigh(uint256 platformFee);
     error MarketplaceBalanceLowCannotWithdrawCurrently();
+    error OnlySellerCanRelistThisItem(address nftAddress, uint256 tokenId);
+    error InvalidPlatformFee(
+        uint256 minAllowedPlatformFeePercentage,
+        uint256 maximumAllowedPlatformFeePercentage,
+        uint256 providedFeePercentage
+    );
 
     /* Custom Events */
     event ItemListed(
@@ -59,11 +53,12 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
         uint256 tokenId,
         uint256 newPrice
     );
-    event ItemDelisted(address nftAddress, uint256 tokenId);
+    event ItemDelisted(address nftAddress, uint256 tokenId, address seller);
     event ItemSold(
         address nftAddress,
         uint256 tokenId,
         uint256 nftPrice,
+        address seller,
         address buyer
     );
     event MarketplaceApprovalRemoved(address nftAddress, uint256 tokenId);
@@ -74,7 +69,7 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
         uint256 tokenId,
         address buyer
     );
-    event PlatformFeeUpdated(uint256 newPlatformFeePercentage);
+    event PlatformListingFeeUpdated(uint256 newPlatformListingFeePercentage);
 
     /* Custom Datatypes */
     struct Listing {
@@ -88,11 +83,17 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
     /* Contract Variables */
     mapping(bytes32 => Listing) listings;
     uint256 s_platformListingFeePercentage;
+    uint256 MIN_PLATFORM_FEE = 50; //0.5%
+    uint256 MAX_PLATFORM_FEE = 1000; //10
     uint256 immutable PERCENTAGE_BASIS = 1000;
 
     constructor(uint256 platformFee) Ownable(msg.sender) {
-        if (platformFee < 100) revert PlatformFeeTooLow(platformFee);
-        if (platformFee > 1000) revert PlatformFeeTooHigh(platformFee);
+        if (platformFee < MIN_PLATFORM_FEE || platformFee > MAX_PLATFORM_FEE)
+            revert InvalidPlatformFee(
+                MIN_PLATFORM_FEE,
+                MAX_PLATFORM_FEE,
+                platformFee
+            );
 
         s_platformListingFeePercentage = platformFee;
     }
@@ -103,11 +104,11 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
             PERCENTAGE_BASIS;
 
         //Refund excess ETH
-        if (msg.value - itemPrice > 0)
+        if (msg.value > itemPrice)
             payable(msg.sender).sendValue(msg.value - itemPrice);
 
         //Transfer money to seller
-        if (itemPrice - pltfrmFee > 0)
+        if (itemPrice > pltfrmFee)
             payable(seller).sendValue(itemPrice - pltfrmFee);
     }
 
@@ -121,15 +122,14 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
 
         //Check if listing already exists
         if (listings[uniqueId].isActive)
-            revert ItemAlreadyExists(nftAddress, tokenId, msg.sender);
+            revert ItemAlreadyExists(nftAddress, tokenId);
 
         //Check marketplace approval
         if (!_hasApproval(nftAddress, tokenId))
-            revert MarketplaceNotApproved(nftAddress, tokenId, msg.sender);
+            revert MarketplaceNotApproved(nftAddress, tokenId);
 
         //Check if valid price
-        if (price <= 0)
-            revert InvalidListingPrice(nftAddress, tokenId, msg.sender, price);
+        if (price <= 0) revert InvalidListingPrice(nftAddress, tokenId, price);
 
         //Create new listing
         listings[uniqueId] = Listing(
@@ -144,7 +144,11 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
 
     function relistItem(address nftAddress, uint256 tokenId) external {
         bytes32 uniqueId = _generateUniqueId(nftAddress, tokenId);
-        Listing storage item = listings[uniqueId];
+        Listing memory item = listings[uniqueId];
+
+        //Check if seller
+        if (msg.sender != item.seller)
+            revert OnlySellerCanRelistThisItem(nftAddress, tokenId);
 
         //Check if item exists
         if (item.nftAddress == address(0))
@@ -155,9 +159,9 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
 
         //Check if approval is provided
         if (!_hasApproval(nftAddress, tokenId))
-            revert ApprovalToMarketplaceNotProvided(nftAddress, tokenId);
+            revert MarketplaceNotApproved(nftAddress, tokenId);
 
-        item.isActive = true;
+        listings[uniqueId].isActive = true;
         emit ItemRelisted(nftAddress, tokenId, item.seller);
     }
 
@@ -174,7 +178,7 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
             revert OnlyListerCanDelistItem(nftAddress, tokenId);
 
         delete listings[uniqueId];
-        emit ItemDelisted(nftAddress, tokenId);
+        emit ItemDelisted(nftAddress, tokenId, item.seller);
     }
 
     function updateItemPrice(
@@ -189,16 +193,16 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
         bytes32 uniqueId = _generateUniqueId(nftAddress, tokenId);
         Listing storage item = listings[uniqueId];
 
-        //Check if requester is the seller
-        if (item.seller != msg.sender)
-            revert OnlySellerCanUpdateItemPrice(nftAddress, tokenId);
-
         //Check if listing exists
         if (!item.isActive) {
             if (item.nftAddress == address(0))
                 revert ItemNotFound(nftAddress, tokenId);
             else revert RelistItemBeforeUpdatingPrice(nftAddress, tokenId);
         }
+
+        //Check if requester is the seller
+        if (item.seller != msg.sender)
+            revert OnlySellerCanUpdateItemPrice(nftAddress, tokenId);
 
         //Update listing price
         listings[uniqueId].price = newPrice;
@@ -234,6 +238,9 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
             return;
         }
 
+        //Avoid reentrancy attack
+        delete listings[uniqueId];
+
         //Transfer money
         _distributePayments(item.price, item.seller);
 
@@ -241,18 +248,25 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
         _transferOwnership(nftAddress, tokenId, msg.sender);
 
         //Remove the listing and emit required event
-        delete listings[uniqueId];
-        emit ItemSold(nftAddress, tokenId, item.price, msg.sender);
+        emit ItemSold(nftAddress, tokenId, item.price, item.seller, msg.sender);
     }
 
     /* Admin Functions */
     function updateListingFee(uint256 newPlatformFee) external onlyOwner {
         //Platform fee should be greater than 1 percent and less than 10 percent
-        if (newPlatformFee < 100) revert PlatformFeeTooLow(newPlatformFee);
-        if (newPlatformFee > 1000) revert PlatformFeeTooHigh(newPlatformFee);
+        if (
+            newPlatformFee < MIN_PLATFORM_FEE ||
+            newPlatformFee > MAX_PLATFORM_FEE
+        )
+            revert InvalidPlatformFee(
+                MIN_PLATFORM_FEE,
+                MAX_PLATFORM_FEE,
+                newPlatformFee
+            );
 
         s_platformListingFeePercentage = newPlatformFee;
-        emit PlatformFeeUpdated(newPlatformFee);
+
+        emit PlatformListingFeeUpdated(newPlatformFee);
     }
 
     function withdrawMoney() external onlyOwner nonReentrant {
