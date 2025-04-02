@@ -3,14 +3,14 @@ import { assert, expect } from "chai";
 import { ethers } from "hardhat";
 import { Signer, ZeroAddress } from "ethers";
 import { Erc721_Mock, Marketplace_Listing } from "../typechain-types";
-import { bigint } from "hardhat/internal/core/params/argumentTypes";
 
 describe("Marketplace Listing Contract", () => {
-  const PLATFORM_FEE = 200;
+  const PLATFORM_FEE = 20;
   const ZERO_ADDRESS = ZeroAddress;
   const DEFAULT_NFT_PRICE = ethers.parseEther("2");
   const EXCESSIVE_PAYMENT = ethers.parseEther("3");
   const UNDER_PAYMENT = ethers.parseEther("1");
+  const MIN_CONTRACT_BALANCE = 1e6;
 
   let deployer: Signer, owner: Signer, seller: Signer, buyer: Signer;
 
@@ -37,7 +37,7 @@ describe("Marketplace Listing Contract", () => {
     const minting = await MintingContractFactory.deploy();
     await minting.waitForDeployment();
 
-    const listing = await ListingContractFactory.deploy(PLATFORM_FEE);
+    const listing = await ListingContractFactory.deploy(PLATFORM_FEE, MIN_CONTRACT_BALANCE);
     await listing.waitForDeployment();
 
     const nftAddress = await minting.getAddress();
@@ -61,9 +61,11 @@ describe("Marketplace Listing Contract", () => {
   }
 
   async function listItemInMarketplace() {
-    await ownerCnctMinting.approve(listingAddress, tokenId);
-    const tx = await ownerCnctListing.listItem(nftAddress, tokenId, DEFAULT_NFT_PRICE);
-    await tx.wait();
+    const tx1 = await ownerCnctMinting.approve(listingAddress, tokenId);
+    await tx1.wait();
+
+    const tx2 = await ownerCnctListing.listItem(nftAddress, tokenId, DEFAULT_NFT_PRICE);
+    await tx2.wait();
   }
 
   async function mintNdeploy() {

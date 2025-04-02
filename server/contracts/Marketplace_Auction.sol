@@ -29,11 +29,7 @@ contract Marketplace_Auction is
         uint256 maximumAuctionInterval,
         uint256 endTime
     );
-    error OnlySellerCanCancelAuction(
-        address nftAddress,
-        uint256 tokenId,
-        address seller
-    );
+    error OnlySellerCanCancelAuction(address nftAddress, uint256 tokenId);
     error BidMadeAuctionCannotBeCanceled(
         address nftAddress,
         uint256 tokenId,
@@ -118,7 +114,6 @@ contract Marketplace_Auction is
         address seller
     );
     event AuctionCanceled(address nftAddress, uint256 tokenId, address seller);
-    event EmergencyPause(bool paused);
     event PlatformFeeUpdated(uint256 oldFee, uint256 newFee);
     event AutomationIntervalUpdated(uint256 oldInterval, uint256 newInterval);
     event MinBidIncrementUpdated(uint256 oldIncrement, uint256 newIncrement);
@@ -128,6 +123,7 @@ contract Marketplace_Auction is
         uint256 newMin,
         uint256 newMax
     );
+    event MinContractBalanceUpdated(uint256 newMinContractBalance);
 
     /* Custom Variables */
     struct Auction {
@@ -147,38 +143,39 @@ contract Marketplace_Auction is
     uint256 s_maxAuctionInterval;
     uint256 s_automationInterval;
     uint256 s_lastCleanup;
-    bool private s_paused;
+    uint256 s_minContractBalance;
 
     mapping(bytes32 => Auction) auctions;
     mapping(uint256 => bytes32[]) timeBuckets;
 
     /* Constants */
-    uint256 immutable PERCENTAGE_BASIS = 1000;
-    uint256 immutable MIN_AUCTION_FEE_PERCENTAGE = 50; //0.5
-    uint256 immutable MAX_AUCTION_FEE_PERCENTAGE = 100; //10
-    uint256 immutable MIN_BID_INCREMENT_PERCENTAGE = 50; //0.5
-    uint256 immutable MAX_BID_INCREMENT_PERCENTAGE = 100; //10
-    uint256 immutable MIN_AUCTION_INTERVAL = 3600; // 1 Hour
-    uint256 immutable MAX_AUCTION_INTERVAL = 15806400; // 6 Months
-    uint256 immutable MIN_AUTOMATION_INTERVAL = 60; // 1 Min
-    uint256 immutable MAX_AUTOMATION_INTERVAL = 86400; // 1 Day
-    uint256 immutable MAX_SKIPABLE_BUCKETS_TIME = 86400; // 24 Hours - Even if there were no items in buckets after s_lastCleanup, update s_lastCleanup after 24 Hours buckets
-    uint256 immutable MAX_PROCESS_COUNT = 10; // Maximum number of auctions to process in a single upkeep
+    uint256 constant PERCENTAGE_BASIS = 1000;
+    uint256 constant MIN_AUCTION_FEE_PERCENTAGE = 5; //0.5%
+    uint256 constant MAX_AUCTION_FEE_PERCENTAGE = 100; //10%
+    uint256 constant MIN_BID_INCREMENT_PERCENTAGE = 5; //0.5%
+    uint256 constant MAX_BID_INCREMENT_PERCENTAGE = 100; //10%
+    uint256 constant MIN_AUCTION_INTERVAL = 3600; // 1 Hour
+    uint256 constant MAX_AUCTION_INTERVAL = 15811200; // 6 Months
+    uint256 constant MIN_AUTOMATION_INTERVAL = 60; // 1 Min
+    uint256 constant MAX_AUTOMATION_INTERVAL = 86400; // 24 Hours
+    uint256 constant MAX_SKIPABLE_BUCKETS_TIME = 86400; // 24 Hours - Even if there were no items in buckets after s_lastCleanup, update s_lastCleanup after 24 Hours
+    uint256 constant MAX_PROCESS_COUNT = 10; // Maximum number of auctions to process in a single upkeep
 
-    /* Modifiers */
     constructor(
         uint256 auctionFeePercentage,
         uint256 minBidIncrementPercentage,
         uint256 minAuctionInterval,
         uint256 maxAuctionInterval,
-        uint256 automationInterval
+        uint256 automationInterval,
+        uint256 minContractBalance
     ) Ownable(msg.sender) {
         _checkConstantsValues(
             auctionFeePercentage,
             minBidIncrementPercentage,
             minAuctionInterval,
             maxAuctionInterval,
-            automationInterval
+            automationInterval,
+            minContractBalance
         );
     }
 
@@ -188,7 +185,8 @@ contract Marketplace_Auction is
         uint256 minBidIncrementPercentage,
         uint256 minAuctionInterval,
         uint256 maxAuctionInterval,
-        uint256 automationInterval
+        uint256 automationInterval,
+        uint256 minContractBalance
     ) internal {
         _checkPlatformFee(auctionFeePercentage);
 
@@ -204,6 +202,7 @@ contract Marketplace_Auction is
         s_maxAuctionInterval = maxAuctionInterval;
         s_automationInterval = automationInterval;
         s_lastCleanup = _getNearestTimeBucket();
+        s_minContractBalance = minContractBalance;
     }
 
     function _checkPlatformFee(uint256 fee) internal pure {
@@ -288,6 +287,8 @@ contract Marketplace_Auction is
             payable(seller).sendValue(highestBid - platformFee);
     }
 
+    function _settleAuctionHelper() internal {}
+
     /* Contract Core Functions */
     function auctionItem(
         address nftAddress,
@@ -361,7 +362,7 @@ contract Marketplace_Auction is
 
         //Check if requester is the seller
         if (item.seller != msg.sender)
-            revert OnlySellerCanCancelAuction(nftAddress, tokenId, item.seller);
+            revert OnlySellerCanCancelAuction(nftAddress, tokenId);
 
         //Check if time surpassed
         if (item.endsAt <= block.timestamp)
@@ -435,8 +436,8 @@ contract Marketplace_Auction is
             emit AuctionEnded(
                 item.nftAddress,
                 item.tokenId,
-                address(0),
-                0,
+                item.highestBidder,
+                item.highestBid,
                 item.seller
             );
             return;
@@ -517,53 +518,65 @@ contract Marketplace_Auction is
         override
         returns (bool upkeepNeeded, bytes memory performData)
     {
-        if (s_paused) return (false, "");
+        uint256 currentBucket = s_lastCleanup;
+        uint256 timeInNextTwentyFourHours = s_lastCleanup +
+            MAX_SKIPABLE_BUCKETS_TIME;
 
-        uint256 temp = s_lastCleanup;
-        for (uint8 i = 0; i < 100 && temp < block.timestamp; i++) {
-            //If found some bucket with elements return true
-            if (timeBuckets[temp].length > 0) return (true, abi.encode(temp));
+        // Check for buckets in next 24 Hours
+        while (
+            currentBucket < block.timestamp &&
+            currentBucket < timeInNextTwentyFourHours
+        ) {
+            if (timeBuckets[currentBucket].length > 0)
+                return (true, abi.encode(currentBucket));
 
-            temp += s_automationInterval;
+            currentBucket += s_automationInterval;
         }
 
-        //Update s_lastCleanup after every 24 Hours
+        // If more than 24 hours passed since last cleanup, trigger upkeep to advance the pointer
         if (block.timestamp - s_lastCleanup > MAX_SKIPABLE_BUCKETS_TIME)
-            return (true, abi.encode(temp));
+            return (true, abi.encode(currentBucket));
 
         return (false, "");
     }
 
     function performUpkeep(
-        bytes memory performData
+        bytes calldata performData
     ) external override nonReentrant {
         uint256 bucket = abi.decode(performData, (uint256));
         s_lastCleanup = bucket;
 
-        // Process at most 5 items or available items in the bucket
-        uint256 processCount = timeBuckets[bucket].length > 5
-            ? 5
-            : timeBuckets[bucket].length;
+        // Track starting gas to estimate per-item cost
+        uint256 startGas = gasleft();
+        uint256 processed = 0;
+        uint256 gasBuffer = 300000; // Conservative buffer for completing the function
 
-        for (uint256 i = 0; i < processCount; i++) {
-            if (timeBuckets[bucket].length == 0) break;
-            uint256 lastIndex = timeBuckets[bucket].length - 1;
+        // Get bucket length once to save gas
+        uint256 bucketLength = timeBuckets[bucket].length;
+
+        // Process items dynamically based on gas consumption
+        while (bucketLength > 0 && processed < MAX_PROCESS_COUNT) {
+            // Calculate average gas usage after first item
+            if (processed > 0) {
+                uint256 averageGasPerItem = (startGas - gasleft()) / processed;
+                if (gasleft() < averageGasPerItem + gasBuffer) break;
+            }
+
+            // More efficient to remove from end of array
+            uint256 lastIndex = bucketLength - 1;
             bytes32 auctionId = timeBuckets[bucket][lastIndex];
 
             // Remove from bucket first to prevent reentrancy issues
             timeBuckets[bucket].pop();
+            bucketLength--;
 
             // Settle the auction
             settleAuction(auctionId);
+            processed++;
         }
     }
 
     /* Admin Functions */
-    function setPaused(bool paused) external onlyOwner {
-        s_paused = paused;
-        emit EmergencyPause(paused);
-    }
-
     function getCurrentAutomationInterval() public view returns (uint256) {
         return s_automationInterval;
     }
@@ -613,6 +626,18 @@ contract Marketplace_Auction is
             newMinAuctionInterval,
             newMaxAuctionInterval
         );
+    }
+
+    function withdrawBalance() external onlyOwner nonReentrant {
+        _withdrawMoney(s_minContractBalance, owner());
+    }
+
+    function updateMinContractBalance(
+        uint256 newMinContractBalance
+    ) external onlyOwner {
+        s_minContractBalance = newMinContractBalance;
+
+        emit MinContractBalanceUpdated(newMinContractBalance);
     }
 
     /* Getter Functions */

@@ -11,6 +11,9 @@ contract Marketplace {
 
     error InvalidItem(address nftAddress, uint256 tokenId);
     error SellerNeitherOwnerNorApproved(address nftAddress, uint256 tokenId);
+    error MarketplaceBalanceLowCannotWithdraw(uint256 marketplaceBalance);
+
+    event BalanceWithdrawn(uint256 amount);
 
     modifier checkValidItem(address nftAddress, uint256 tokenId) {
         //Check if address of nft is 0x0
@@ -61,5 +64,18 @@ contract Marketplace {
         address owner = erc721.ownerOf(tokenId);
 
         erc721.safeTransferFrom(owner, transferTo, tokenId);
+    }
+
+    function _withdrawMoney(
+        uint256 minPlatformBalance,
+        address owner
+    ) internal {
+        uint256 contractBalance = address(this).balance;
+
+        if (contractBalance <= minPlatformBalance)
+            revert MarketplaceBalanceLowCannotWithdraw(contractBalance);
+
+        payable(owner).sendValue(contractBalance - minPlatformBalance);
+        emit BalanceWithdrawn(contractBalance - minPlatformBalance);
     }
 }

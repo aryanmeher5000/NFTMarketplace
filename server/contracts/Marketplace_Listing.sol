@@ -83,11 +83,15 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
     /* Contract Variables */
     mapping(bytes32 => Listing) listings;
     uint256 s_platformListingFeePercentage;
-    uint256 MIN_PLATFORM_FEE = 50; //0.5%
-    uint256 MAX_PLATFORM_FEE = 1000; //10
-    uint256 immutable PERCENTAGE_BASIS = 1000;
+    uint256 s_minContractBalance;
+    uint256 constant MIN_PLATFORM_FEE = 5; //0.5%
+    uint256 constant MAX_PLATFORM_FEE = 100; //10%
+    uint256 constant PERCENTAGE_BASIS = 1000;
 
-    constructor(uint256 platformFee) Ownable(msg.sender) {
+    constructor(
+        uint256 platformFee,
+        uint256 minContractBalance
+    ) Ownable(msg.sender) {
         if (platformFee < MIN_PLATFORM_FEE || platformFee > MAX_PLATFORM_FEE)
             revert InvalidPlatformFee(
                 MIN_PLATFORM_FEE,
@@ -96,6 +100,7 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
             );
 
         s_platformListingFeePercentage = platformFee;
+        s_minContractBalance = minContractBalance;
     }
 
     /* Helper Functions */
@@ -270,13 +275,7 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
     }
 
     function withdrawMoney() external onlyOwner nonReentrant {
-        //Maintain minimum balance of 1e5 in the contract for smooth functioning
-        uint256 currBal = address(this).balance;
-        if (currBal < 1e5)
-            revert MarketplaceBalanceLowCannotWithdrawCurrently();
-
-        payable(msg.sender).sendValue(currBal - 1e5);
-        emit WithdrawalSuccessful(owner(), currBal - 1e5);
+        _withdrawMoney(s_minContractBalance, owner());
     }
 
     /* Getter Functions */
