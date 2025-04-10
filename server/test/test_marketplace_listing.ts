@@ -321,12 +321,12 @@ describe("Marketplace Listing Contract", () => {
 
   describe("Updates Platform Fee", () => {
     it("updates platform listing fee correctly", async () => {
-      await expect(deployerCnctListing.updateListingFee(300n))
+      await expect(deployerCnctListing.updateListingFee(30n))
         .to.emit(deployerCnctListing, "PlatformListingFeeUpdated")
-        .withArgs(300n);
+        .withArgs(30n);
 
       const newfee = await sellerCnctListing.getPlatformFeePercentage();
-      assert.equal(newfee, 300n);
+      assert.equal(newfee, 30n);
     });
 
     it("allows only owner to update", async () => {
@@ -336,11 +336,11 @@ describe("Marketplace Listing Contract", () => {
     it("allows only valid platform fee", async () => {
       await expect(deployerCnctListing.updateListingFee(1n))
         .revertedWithCustomError(deployerCnctListing, "InvalidPlatformFee")
-        .withArgs(50n, 1000n, 1n);
+        .withArgs(5n, 100n, 1n);
 
       await expect(deployerCnctListing.updateListingFee(1001n))
         .revertedWithCustomError(deployerCnctListing, "InvalidPlatformFee")
-        .withArgs(50n, 1000n, 1001n);
+        .withArgs(5n, 100n, 1001n);
     });
   });
 

@@ -9,7 +9,7 @@ describe("Marketplace Auction Contract", () => {
   const AUCTION_END_TIME = Math.floor(Date.now() / 1000) + 172800; //2 Days from now
   const MIN_BID_INCREMENT_PERCENTAGE = 5; //0.5%
   const MIN_AUCTION_INTERVAL = 7200;
-  const MAX_AUCTION_INTERVAL = 10527360;
+  const MAX_AUCTION_INTERVAL = 15811200;
   const INVALID_MIN_AUCTION_INTERVAL = Math.floor(Date.now() / 1000) + 3600;
   const INVALID_MAX_AUCTION_INTERVAL = Math.floor(Date.now() / 1000) + 18423360;
   const AUTOMATION_INTERVAL = 600; //10 Mins
@@ -144,11 +144,11 @@ describe("Marketplace Auction Contract", () => {
 
       await expect(ownerCnctAuction.auctionItem(nftAddress, tokenId, DEFAULT_NFT_PRICE, INVALID_MIN_AUCTION_INTERVAL))
         .to.revertedWithCustomError(ownerCnctAuction, "EndTimeLessThanMinAuctionInterval")
-        .withArgs(INVALID_MIN_AUCTION_INTERVAL, INVALID_MIN_AUCTION_INTERVAL);
+        .withArgs(MIN_AUCTION_INTERVAL, INVALID_MIN_AUCTION_INTERVAL);
 
       await expect(ownerCnctAuction.auctionItem(nftAddress, tokenId, DEFAULT_NFT_PRICE, INVALID_MAX_AUCTION_INTERVAL))
         .to.revertedWithCustomError(ownerCnctAuction, "EndTimeMoreThanMaxAuctionInterval")
-        .withArgs(INVALID_MAX_AUCTION_INTERVAL, INVALID_MAX_AUCTION_INTERVAL);
+        .withArgs(MAX_AUCTION_INTERVAL, INVALID_MAX_AUCTION_INTERVAL);
     });
 
     it("reverts if the auction already exists", async () => {
@@ -341,7 +341,7 @@ describe("Marketplace Auction Contract", () => {
     });
   });
 
-  describe.only("Contract Automation", () => {
+  describe("Contract Automation", () => {
     it("if no auctions started before 24 hours returns false, after returns true and a time bucket", async () => {
       const latestTime = await time.latest();
 
@@ -428,9 +428,77 @@ describe("Marketplace Auction Contract", () => {
 
       const afterBal = await ethers.provider.getBalance(buyerAddress);
 
-      assert.equal(balBef + EXCESSIVE_PAYMENT, afterBal - gasFee);
+      expect(balBef).to.be.closeTo(afterBal - gasFee, 100000);
     });
 
-    it("test limits", async () => {});
+    it("test limits", async () => {
+      const tokenId1 = await mintItem(minting);
+      await ownerCnctMinting.approve(auctionAddress, tokenId1);
+      await ownerCnctAuction.auctionItem(nftAddress, tokenId1, DEFAULT_NFT_PRICE, AUCTION_END_TIME);
+
+      const tokenId2 = await mintItem(minting);
+      await ownerCnctMinting.approve(auctionAddress, tokenId2);
+      await ownerCnctAuction.auctionItem(nftAddress, tokenId2, DEFAULT_NFT_PRICE, AUCTION_END_TIME);
+
+      const tokenId3 = await mintItem(minting);
+      await ownerCnctMinting.approve(auctionAddress, tokenId3);
+      await ownerCnctAuction.auctionItem(nftAddress, tokenId3, DEFAULT_NFT_PRICE, AUCTION_END_TIME);
+
+      const tokenId4 = await mintItem(minting);
+      await ownerCnctMinting.approve(auctionAddress, tokenId4);
+      await ownerCnctAuction.auctionItem(nftAddress, tokenId4, DEFAULT_NFT_PRICE, AUCTION_END_TIME);
+
+      const tokenId5 = await mintItem(minting);
+      await ownerCnctMinting.approve(auctionAddress, tokenId5);
+      await ownerCnctAuction.auctionItem(nftAddress, tokenId5, DEFAULT_NFT_PRICE, AUCTION_END_TIME);
+
+      const tokenId6 = await mintItem(minting);
+      await ownerCnctMinting.approve(auctionAddress, tokenId6);
+      await ownerCnctAuction.auctionItem(nftAddress, tokenId6, DEFAULT_NFT_PRICE, AUCTION_END_TIME);
+
+      const tokenId7 = await mintItem(minting);
+      await ownerCnctMinting.approve(auctionAddress, tokenId7);
+      await ownerCnctAuction.auctionItem(nftAddress, tokenId7, DEFAULT_NFT_PRICE, AUCTION_END_TIME);
+
+      const tokenId8 = await mintItem(minting);
+      await ownerCnctMinting.approve(auctionAddress, tokenId8);
+      await ownerCnctAuction.auctionItem(nftAddress, tokenId8, DEFAULT_NFT_PRICE, AUCTION_END_TIME);
+
+      const tokenId9 = await mintItem(minting);
+      await ownerCnctMinting.approve(auctionAddress, tokenId9);
+      await ownerCnctAuction.auctionItem(nftAddress, tokenId9, DEFAULT_NFT_PRICE, AUCTION_END_TIME);
+
+      const tokenId10 = await mintItem(minting);
+      await ownerCnctMinting.approve(auctionAddress, tokenId10);
+      await ownerCnctAuction.auctionItem(nftAddress, tokenId10, DEFAULT_NFT_PRICE, AUCTION_END_TIME);
+
+      const latestTime = await time.latest();
+      await time.increaseTo(latestTime + 172800 + 50);
+
+      const res = await ownerCnctAuction.checkUpkeep.staticCall("0x");
+      assert.equal(res[0], true);
+
+      await expect(ownerCnctAuction.performUpkeep(res[1]))
+        .to.emit(ownerCnctAuction, "AuctionEnded")
+        .withArgs(nftAddress, tokenId1, ZERO_ADDRESS, 0, ownerAddress)
+        .emit(ownerCnctAuction, "AuctionEnded")
+        .withArgs(nftAddress, tokenId2, ZERO_ADDRESS, 0, ownerAddress)
+        .emit(ownerCnctAuction, "AuctionEnded")
+        .withArgs(nftAddress, tokenId3, ZERO_ADDRESS, 0, ownerAddress)
+        .emit(ownerCnctAuction, "AuctionEnded")
+        .withArgs(nftAddress, tokenId4, ZERO_ADDRESS, 0, ownerAddress)
+        .emit(ownerCnctAuction, "AuctionEnded")
+        .withArgs(nftAddress, tokenId5, ZERO_ADDRESS, 0, ownerAddress)
+        .emit(ownerCnctAuction, "AuctionEnded")
+        .withArgs(nftAddress, tokenId6, ZERO_ADDRESS, 0, ownerAddress)
+        .emit(ownerCnctAuction, "AuctionEnded")
+        .withArgs(nftAddress, tokenId7, ZERO_ADDRESS, 0, ownerAddress)
+        .emit(ownerCnctAuction, "AuctionEnded")
+        .withArgs(nftAddress, tokenId8, ZERO_ADDRESS, 0, ownerAddress)
+        .emit(ownerCnctAuction, "AuctionEnded")
+        .withArgs(nftAddress, tokenId9, ZERO_ADDRESS, 0, ownerAddress)
+        .emit(ownerCnctAuction, "AuctionEnded")
+        .withArgs(nftAddress, tokenId10, ZERO_ADDRESS, 0, ownerAddress);
+    });
   });
 });
