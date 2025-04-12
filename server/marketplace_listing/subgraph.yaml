@@ -1,0 +1,56 @@
+specVersion: 1.0.0
+indexerHints:
+  prune: auto
+schema:
+  file: ./schema.graphql
+dataSources:
+  - kind: ethereum
+    name: marketplace_listing
+    network: sepolia
+    source:
+      address: "0x5F0E85ceBcBB20DA9F54349E0DCbb8bB06d92f80"
+      abi: marketplace_listing
+      startBlock: 8105043
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - BalanceWithdrawn
+        - ItemCurrentlyUnavailable
+        - ItemDelisted
+        - ItemListed
+        - ItemPriceUpdated
+        - ItemRelisted
+        - ItemSold
+        - MarketplaceApprovalRemoved
+        - OwnershipTransferred
+        - PlatformListingFeeUpdated
+        - WithdrawalSuccessful
+      abis:
+        - name: marketplace_listing
+          file: ./abis/marketplace_listing.json
+      eventHandlers:
+        - event: BalanceWithdrawn(uint256)
+          handler: handleBalanceWithdrawn
+        - event: ItemCurrentlyUnavailable(address,uint256,address)
+          handler: handleItemCurrentlyUnavailable
+        - event: ItemDelisted(address,uint256,address)
+          handler: handleItemDelisted
+        - event: ItemListed(address,uint256,address,uint256)
+          handler: handleItemListed
+        - event: ItemPriceUpdated(address,uint256,uint256)
+          handler: handleItemPriceUpdated
+        - event: ItemRelisted(address,uint256,address)
+          handler: handleItemRelisted
+        - event: ItemSold(address,uint256,uint256,address,address)
+          handler: handleItemSold
+        - event: MarketplaceApprovalRemoved(address,uint256)
+          handler: handleMarketplaceApprovalRemoved
+        - event: OwnershipTransferred(indexed address,indexed address)
+          handler: handleOwnershipTransferred
+        - event: PlatformListingFeeUpdated(uint256)
+          handler: handlePlatformListingFeeUpdated
+        - event: WithdrawalSuccessful(address,uint256)
+          handler: handleWithdrawalSuccessful
+      file: ./src/marketplace-listing.ts
