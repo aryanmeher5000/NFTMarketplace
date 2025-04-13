@@ -8,9 +8,9 @@ dataSources:
     name: marketplace_listing
     network: sepolia
     source:
-      address: "0x5F0E85ceBcBB20DA9F54349E0DCbb8bB06d92f80"
+      address: "0x7ddf7F103C1563a6C4a138D30EbcD6F775D93b2A"
       abi: marketplace_listing
-      startBlock: 8105043
+      startBlock: 8110566
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -39,7 +39,7 @@ dataSources:
           handler: handleItemDelisted
         - event: ItemListed(address,uint256,address,uint256)
           handler: handleItemListed
-        - event: ItemPriceUpdated(address,uint256,uint256)
+        - event: ItemPriceUpdated(address,uint256,uint256,uint256)
           handler: handleItemPriceUpdated
         - event: ItemRelisted(address,uint256,address)
           handler: handleItemRelisted

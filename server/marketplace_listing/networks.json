@@ -1,8 +1,8 @@
 {
   "sepolia": {
     "marketplace_listing": {
-      "address": "0x5F0E85ceBcBB20DA9F54349E0DCbb8bB06d92f80",
-      "startBlock": 8105043
+      "address": "0x7ddf7F103C1563a6C4a138D30EbcD6F775D93b2A",
+      "startBlock": 8110566
     }
   }
 }

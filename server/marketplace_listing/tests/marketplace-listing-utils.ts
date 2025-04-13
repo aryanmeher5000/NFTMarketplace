@@ -118,6 +118,7 @@ export function createItemListedEvent(
 export function createItemPriceUpdatedEvent(
   nftAddress: Address,
   tokenId: BigInt,
+  oldPrice: BigInt,
   newPrice: BigInt
 ): ItemPriceUpdated {
   let itemPriceUpdatedEvent = changetype<ItemPriceUpdated>(newMockEvent())
@@ -134,6 +135,12 @@ export function createItemPriceUpdatedEvent(
     new ethereum.EventParam(
       "tokenId",
       ethereum.Value.fromUnsignedBigInt(tokenId)
+    )
+  )
+  itemPriceUpdatedEvent.parameters.push(
+    new ethereum.EventParam(
+      "oldPrice",
+      ethereum.Value.fromUnsignedBigInt(oldPrice)
     )
   )
   itemPriceUpdatedEvent.parameters.push(

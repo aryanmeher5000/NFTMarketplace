@@ -41,6 +41,7 @@ type ItemPriceUpdated @entity(immutable: true) {
   id: Bytes!
   nftAddress: Bytes! # address
   tokenId: BigInt! # uint256
+  oldPrice: BigInt! # uint256
   newPrice: BigInt! # uint256
   blockNumber: BigInt!
   blockTimestamp: BigInt!
