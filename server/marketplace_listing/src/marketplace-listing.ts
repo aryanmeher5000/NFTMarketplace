@@ -1,3 +1,4 @@
+import { Bytes } from "@graphprotocol/graph-ts";
 import {
   BalanceWithdrawn as BalanceWithdrawnEvent,
   ItemCurrentlyUnavailable as ItemCurrentlyUnavailableEvent,
@@ -24,6 +25,38 @@ import {
   PlatformListingFeeUpdated,
   WithdrawalSuccessful,
 } from "../generated/schema";
+
+export function handleItemListed(event: ItemListedEvent): void {
+  let entityId = event.params.nftAddress.concat(Bytes.fromI32(event.params.tokenId.toI32()));
+  let entity = new ItemListed(entityId);
+
+  entity.nftAddress = event.params.nftAddress;
+  entity.tokenId = event.params.tokenId;
+  entity.seller = event.params.seller;
+  entity.price = event.params.price;
+
+  entity.blockNumber = event.block.number;
+  entity.blockTimestamp = event.block.timestamp;
+  entity.transactionHash = event.transaction.hash;
+
+  entity.save();
+}
+
+export function handleItemPriceUpdated(event: ItemPriceUpdatedEvent): void {
+  const entityId = event.params.nftAddress.concat(Bytes.fromI32(event.params.tokenId.toI32()));
+  let listedItem = ItemListed.load(entityId);
+
+  let entity = new ItemPriceUpdated(event.transaction.hash.concatI32(event.logIndex.toI32()));
+  entity.nftAddress = event.params.nftAddress;
+  entity.tokenId = event.params.tokenId;
+  entity.newPrice = event.params.newPrice;
+
+  entity.blockNumber = event.block.number;
+  entity.blockTimestamp = event.block.timestamp;
+  entity.transactionHash = event.transaction.hash;
+
+  entity.save();
+}
 
 export function handleBalanceWithdrawn(event: BalanceWithdrawnEvent): void {
   let entity = new BalanceWithdrawn(event.transaction.hash.concatI32(event.logIndex.toI32()));
@@ -54,33 +87,6 @@ export function handleItemDelisted(event: ItemDelistedEvent): void {
   entity.nftAddress = event.params.nftAddress;
   entity.tokenId = event.params.tokenId;
   entity.seller = event.params.seller;
-
-  entity.blockNumber = event.block.number;
-  entity.blockTimestamp = event.block.timestamp;
-  entity.transactionHash = event.transaction.hash;
-
-  entity.save();
-}
-
-export function handleItemListed(event: ItemListedEvent): void {
-  let entity = new ItemListed(event.transaction.hash.concatI32(event.logIndex.toI32()));
-  entity.nftAddress = event.params.nftAddress;
-  entity.tokenId = event.params.tokenId;
-  entity.seller = event.params.seller;
-  entity.price = event.params.price;
-
-  entity.blockNumber = event.block.number;
-  entity.blockTimestamp = event.block.timestamp;
-  entity.transactionHash = event.transaction.hash;
-
-  entity.save();
-}
-
-export function handleItemPriceUpdated(event: ItemPriceUpdatedEvent): void {
-  let entity = new ItemPriceUpdated(event.transaction.hash.concatI32(event.logIndex.toI32()));
-  entity.nftAddress = event.params.nftAddress;
-  entity.tokenId = event.params.tokenId;
-  entity.newPrice = event.params.newPrice;
 
   entity.blockNumber = event.block.number;
   entity.blockTimestamp = event.block.timestamp;

@@ -51,6 +51,7 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
     event ItemPriceUpdated(
         address nftAddress,
         uint256 tokenId,
+        uint256 oldPrice,
         uint256 newPrice
     );
     event ItemDelisted(address nftAddress, uint256 tokenId, address seller);
@@ -210,8 +211,9 @@ contract Marketplace_Listing is Marketplace, Ownable, ReentrancyGuard {
             revert OnlySellerCanUpdateItemPrice(nftAddress, tokenId);
 
         //Update listing price
-        listings[uniqueId].price = newPrice;
-        emit ItemPriceUpdated(nftAddress, tokenId, newPrice);
+        uint256 oldPrice = item.price;
+        item.price = newPrice;
+        emit ItemPriceUpdated(nftAddress, tokenId, oldPrice, newPrice);
     }
 
     function buyItem(
