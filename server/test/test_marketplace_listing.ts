@@ -191,7 +191,7 @@ describe("Marketplace Listing Contract", () => {
 
       await expect(ownerCnctListing.updateItemPrice(nftAddress, tokenId, EXCESSIVE_PAYMENT))
         .to.emit(ownerCnctListing, "ItemPriceUpdated")
-        .withArgs(nftAddress, tokenId, EXCESSIVE_PAYMENT);
+        .withArgs(nftAddress, tokenId, DEFAULT_NFT_PRICE, EXCESSIVE_PAYMENT);
     });
 
     it("reverts if the requester is not the seller", async () => {
@@ -217,27 +217,42 @@ describe("Marketplace Listing Contract", () => {
     it("item buying, ownership transfer, seller reimbursement and refund work correctly", async () => {
       await listItemInMarketplace();
 
-      //Balance before
+      // Balance before
       const oldBalanceBuyer = await ethers.provider.getBalance(buyerAddress);
       const oldBalanceSeller = await ethers.provider.getBalance(ownerAddress);
 
-      //Emit emission check
-      await expect(buyerCnctListing.buyItem(nftAddress, tokenId, { value: EXCESSIVE_PAYMENT }))
-        .emit(buyerCnctListing, "ItemSold")
+      // Execute and capture tx
+      const tx = await buyerCnctListing.buyItem(nftAddress, tokenId, { value: EXCESSIVE_PAYMENT });
+      const receipt = await tx.wait();
+
+      // Gas calculation
+      const gasUsed = receipt!.gasUsed;
+      const gasPrice = receipt!.gasPrice;
+      const gasCost = gasUsed * gasPrice;
+
+      // Emit check
+      await expect(Promise.resolve(receipt))
+        .to.emit(buyerCnctListing, "ItemSold")
         .withArgs(nftAddress, tokenId, DEFAULT_NFT_PRICE, ownerAddress, buyerAddress);
 
-      //Balance check
+      // Balance after
       const newBalanceBuyer = await ethers.provider.getBalance(buyerAddress);
       const newBalanceSeller = await ethers.provider.getBalance(ownerAddress);
 
-      assert(newBalanceBuyer < oldBalanceBuyer - DEFAULT_NFT_PRICE);
-      assert.equal(newBalanceSeller, oldBalanceSeller + DEFAULT_NFT_PRICE - (DEFAULT_NFT_PRICE * 200n) / 1000n);
+      // Assert buyer's balance decreased by (price + gas)
+      const expectedBuyerBalance = oldBalanceBuyer - DEFAULT_NFT_PRICE - gasCost;
+      assert(newBalanceBuyer <= expectedBuyerBalance, "Buyer's balance did not decrease correctly");
 
-      //Ownership transfer check
+      // Assert seller received price minus marketplace fee (2%)
+      const expectedSellerGain = DEFAULT_NFT_PRICE - (DEFAULT_NFT_PRICE * 20n) / 1000n;
+      const actualSellerGain = newBalanceSeller - oldBalanceSeller;
+      assert.equal(actualSellerGain, expectedSellerGain, "Seller's balance incorrect");
+
+      // Ownership check
       const newOwner = await ownerCnctMinting.ownerOf(tokenId);
       assert.equal(newOwner, buyerAddress);
 
-      //Listing is removed check
+      // Listing removal check
       const item = await buyerCnctListing.getItemInfo(nftAddress, tokenId);
       assert.equal(item[0], ZERO_ADDRESS);
     });
@@ -383,7 +398,7 @@ describe("Marketplace Listing Contract", () => {
 
       await expect(ownerCnctListing.updateItemPrice(nftAddress, tokenId, EXCESSIVE_PAYMENT))
         .to.emit(ownerCnctListing, "ItemPriceUpdated")
-        .withArgs(nftAddress, tokenId, EXCESSIVE_PAYMENT);
+        .withArgs(nftAddress, tokenId, DEFAULT_NFT_PRICE, EXCESSIVE_PAYMENT);
     });
   });
 
