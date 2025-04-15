@@ -32,6 +32,7 @@ type ItemListed @entity(immutable: true) {
   tokenId: BigInt! # uint256
   seller: Bytes! # address
   price: BigInt! # uint256
+  isActive: Boolean! # boolean
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
@@ -43,6 +44,7 @@ type ItemPriceUpdated @entity(immutable: true) {
   tokenId: BigInt! # uint256
   oldPrice: BigInt! # uint256
   newPrice: BigInt! # uint256
+  seller: Bytes! # address
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
@@ -74,6 +76,7 @@ type MarketplaceApprovalRemoved @entity(immutable: true) {
   id: Bytes!
   nftAddress: Bytes! # address
   tokenId: BigInt! # uint256
+  seller: Bytes!
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!

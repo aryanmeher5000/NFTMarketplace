@@ -43,8 +43,7 @@ type AuctionSettled @entity(immutable: true) {
   transactionHash: Bytes!
 }
 
-type AuctionSettlementFailedMarketplaceApprovalRemoved
-  @entity(immutable: true) {
+type AuctionSettlementFailedMarketplaceApprovalRemoved @entity(immutable: true) {
   id: Bytes!
   nftAddress: Bytes! # address
   tokenId: BigInt! # uint256
@@ -63,6 +62,8 @@ type AuctionStarted @entity(immutable: true) {
   startingPrice: BigInt! # uint256
   seller: Bytes! # address
   endTime: BigInt! # uint256
+  highestBidder: Bytes!
+  highestBid: BigInt!
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
@@ -108,6 +109,7 @@ type NewBidMade @entity(immutable: true) {
   tokenId: BigInt! # uint256
   newHighestBidder: Bytes! # address
   newHighestBid: BigInt! # uint256
+  auctionTransactionHash: Bytes!
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
