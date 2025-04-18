@@ -1,7 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import React, { ReactNode, useEffect, useState } from "react";
 import Cookies from "js-cookie";
-import React from "react";
 import { toast } from "sonner";
 
 export const WalletContext = React.createContext<{
@@ -9,11 +8,7 @@ export const WalletContext = React.createContext<{
   setAddress: React.Dispatch<React.SetStateAction<string | undefined>>;
 }>({ address: undefined, setAddress: () => {} });
 
-const WalletContextProvider = ({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) => {
+const WalletContextProvider = ({ children }: { children: ReactNode }) => {
   const [walletAddress, setWalletAddress] = useState<string | undefined>(undefined);
 
   // Check if the user was previously logged in and set address if available

@@ -1,8 +1,12 @@
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
 import Navbar from "@/components/Navbar";
-import WalletContextProvider from "@/WalletContextProvider";
+import { getDefaultConfig, RainbowKitProvider } from "@rainbow-me/rainbowkit";
+import "@rainbow-me/rainbowkit/styles.css";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
+import { WagmiProvider } from "wagmi";
+import { mainnet, sepolia } from "wagmi/chains";
+import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,6 +18,18 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const queryClient = new QueryClient();
+
+const projectId = process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID;
+if (!projectId) throw Error("Provide Wallet Connect project_id!");
+
+const config = getDefaultConfig({
+  appName: "art_ocean",
+  projectId: projectId,
+  chains: [mainnet, sepolia],
+  ssr: true,
+});
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -21,13 +37,21 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <WalletContextProvider>
-        <body className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}>
-          <Navbar />
-          <main className="p-4">{children}</main>
-          <Toaster />
-        </body>
-      </WalletContextProvider>
+      <WagmiProvider config={config}>
+        <QueryClientProvider client={queryClient}>
+          <RainbowKitProvider>
+            <body className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}>
+              <nav>
+                <Navbar />
+              </nav>
+
+              <main className="p-4">{children}</main>
+
+              <Toaster />
+            </body>
+          </RainbowKitProvider>
+        </QueryClientProvider>
+      </WagmiProvider>
     </html>
   );
 }

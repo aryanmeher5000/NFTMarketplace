@@ -11,7 +11,7 @@ import logo from "@/public/ocean-svgrepo-com.svg";
 import useWallet from "@/useWallet";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { FC } from "react";
 import { AiOutlineDisconnect } from "react-icons/ai";
 import { FaPlus } from "react-icons/fa6";
@@ -93,13 +93,13 @@ const Navbar: FC = () => {
   const { push } = useRouter();
 
   return (
-    <nav className="bg-transparent p-2 flex items-center justify-between border-b-2 border-border sticky top-0 backdrop-blur-sm z-50">
+    <div className="bg-transparent p-2 flex items-center justify-between border-b-2 border-border sticky top-0 backdrop-blur-sm z-50">
       <div
         className="flex items-center space-x-2 cursor-pointer hover:opacity-90 transition-opacity"
         onClick={() => push("/")}
       >
         <Image src={logo} alt="ArtOcean Logo" className="size-12 rounded-full" />
-        <p className="text-2xl font-bold">ArtOcean</p>
+        <p className="text-2xl font-extrabold">ArtOcean</p>
       </div>
 
       <div className="hidden md:flex gap-8 font-semibold">
@@ -118,7 +118,7 @@ const Navbar: FC = () => {
         <WalletStatus trigger={<IconButton>{address ? <PiPlugsConnected /> : <AiOutlineDisconnect />}</IconButton>} />
         <MobileMenu />
       </div>
-    </nav>
+    </div>
   );
 };
 
