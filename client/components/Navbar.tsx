@@ -8,19 +8,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import logo from "@/public/ocean-svgrepo-com.svg";
-import useWallet from "@/useWallet";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FC } from "react";
-import { AiOutlineDisconnect } from "react-icons/ai";
 import { FaPlus } from "react-icons/fa6";
 import { IoWalletOutline } from "react-icons/io5";
 import { LuScrollText } from "react-icons/lu";
-import { PiPlugsConnected } from "react-icons/pi";
 import { RiAuctionLine, RiDashboard2Line } from "react-icons/ri";
 import { RxHamburgerMenu } from "react-icons/rx";
-import WalletStatus from "./WalletStatus";
+import { ConnectButton } from "@rainbow-me/rainbowkit";
 
 interface NavOption {
   name: string;
@@ -89,7 +86,6 @@ const MobileMenu: FC = () => {
 };
 
 const Navbar: FC = () => {
-  const { address } = useWallet();
   const { push } = useRouter();
 
   return (
@@ -99,7 +95,7 @@ const Navbar: FC = () => {
         onClick={() => push("/")}
       >
         <Image src={logo} alt="ArtOcean Logo" className="size-12 rounded-full" />
-        <p className="text-2xl font-extrabold">ArtOcean</p>
+        <p className="text-2xl font-bold">ArtOcean</p>
       </div>
 
       <div className="hidden md:flex gap-8 font-semibold">
@@ -115,8 +111,8 @@ const Navbar: FC = () => {
         <IconButton className="hidden md:inline" onClick={() => push("balances")}>
           <IoWalletOutline />
         </IconButton>
-        <WalletStatus trigger={<IconButton>{address ? <PiPlugsConnected /> : <AiOutlineDisconnect />}</IconButton>} />
         <MobileMenu />
+        <ConnectButton />
       </div>
     </div>
   );

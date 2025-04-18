@@ -1,10 +1,11 @@
+"use client";
 import Navbar from "@/components/Navbar";
-import { getDefaultConfig, RainbowKitProvider } from "@rainbow-me/rainbowkit";
+import { getDefaultConfig, RainbowKitProvider, darkTheme } from "@rainbow-me/rainbowkit";
 import "@rainbow-me/rainbowkit/styles.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
-import { WagmiProvider } from "wagmi";
+import { http, WagmiProvider } from "wagmi";
 import { mainnet, sepolia } from "wagmi/chains";
 import "./globals.css";
 
@@ -27,6 +28,9 @@ const config = getDefaultConfig({
   appName: "art_ocean",
   projectId: projectId,
   chains: [mainnet, sepolia],
+  transports: {
+    [sepolia.id]: http("https://eth-sepolia.g.alchemy.com/v2/..."),
+  },
   ssr: true,
 });
 
@@ -37,10 +41,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <WagmiProvider config={config}>
-        <QueryClientProvider client={queryClient}>
-          <RainbowKitProvider>
-            <body className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}>
+        <WagmiProvider config={config}>
+          <QueryClientProvider client={queryClient}>
+            <RainbowKitProvider theme={darkTheme()}>
               <nav>
                 <Navbar />
               </nav>
@@ -48,10 +52,10 @@ export default function RootLayout({
               <main className="p-4">{children}</main>
 
               <Toaster />
-            </body>
-          </RainbowKitProvider>
-        </QueryClientProvider>
-      </WagmiProvider>
+            </RainbowKitProvider>
+          </QueryClientProvider>
+        </WagmiProvider>
+      </body>
     </html>
   );
 }
