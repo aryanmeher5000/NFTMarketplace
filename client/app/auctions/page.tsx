@@ -1,5 +1,5 @@
 import CardGrid from "@/components/CardGrid";
-import fetchAuctionBulk from "@/fetching/fetchAuctionBulk";
+import fetchAuctionBulk from "@/fetchers/fetchAuctionBulk";
 import AuctionCard from "./AuctionCard";
 
 const NFTAuctions = async ({ searchParams }: { searchParams: Promise<{ page?: string }> }) => {

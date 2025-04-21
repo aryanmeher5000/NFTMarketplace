@@ -1,5 +1,5 @@
-import fetchGraphData from "@/fetching/helpers/fetchGraphData";
-import fetchMetaData from "@/fetching/helpers/fetchMetadata";
+import fetchGraphData from "@/fetchers/helpers/fetchGraphdata";
+import fetchMetaData from "@/fetchers/helpers/fetchMetadata";
 import { Auction, GraphAuctionData } from "./helpers/interfaces";
 
 export default async function fetchAuction(id: string): Promise<{ data: Auction | null; error: string | null }> {

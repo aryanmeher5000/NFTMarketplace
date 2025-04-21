@@ -1,4 +1,4 @@
-import fetchGraphData from "./helpers/fetchGraphData";
+import fetchGraphData from "./helpers/fetchGraphdata";
 import fetchMetaDataBulk from "./helpers/fetchMetadataBulk";
 import { GraphListingSoldDataBulk, Listing, Token } from "./helpers/interfaces";
 

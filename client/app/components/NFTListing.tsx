@@ -5,7 +5,7 @@ import DisplayTraits from "@/app/components/DisplayTraits";
 import ImgWithFallback from "@/components/ImgWithFallback";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Listing } from "@/fetching/helpers/interfaces";
+import { Listing } from "@/fetchers/helpers/interfaces";
 import { ethers } from "ethers";
 import { motion } from "framer-motion";
 import { FaEthereum } from "react-icons/fa";
@@ -13,10 +13,10 @@ import { HiOutlineCollection } from "react-icons/hi";
 import ErrorMessage from "@/components/ErrorMessage";
 import ReusableDialogBox from "@/components/ReusableDialogBox";
 import { Input } from "@/components/ui/input";
-import delistScript from "@/contractScripts/delistScript";
+import delistScript from "@/scripts/delistScript";
 import { useRef, useState } from "react";
-import updatePriceScript from "@/contractScripts/updatePriceScript";
-import buyItem from "@/contractScripts/buyScript";
+import updatePriceScript from "@/scripts/updatePriceScript";
+import buyItem from "@/scripts/buyScript";
 
 const NFTListing = ({ listing }: { listing: Listing | null }) => {
   if (!listing) return <ErrorMessage />;

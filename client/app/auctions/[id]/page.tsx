@@ -1,6 +1,6 @@
 import NFTAuction from "@/app/components/NFTAuction";
 import ErrorMessage from "@/components/ErrorMessage";
-import fetchAuction from "@/fetching/fetchAuction";
+import fetchAuction from "@/fetchers/fetchAuction";
 import React from "react";
 
 const Auction = async ({ params }: { params: Promise<{ id: string }> }) => {

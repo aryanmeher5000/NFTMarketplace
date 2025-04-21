@@ -7,13 +7,13 @@ import { Separator } from "@/components/ui/separator";
 import { ethers } from "ethers";
 import { FaEthereum } from "react-icons/fa";
 import { HiOutlineCollection } from "react-icons/hi";
-import { Auction } from "@/fetching/helpers/interfaces";
+import { Auction } from "@/fetchers/helpers/interfaces";
 import ErrorMessage from "@/components/ErrorMessage";
 import ImgWithFallback from "@/components/ImgWithFallback";
 import ReusableDialogBox from "@/components/ReusableDialogBox";
 import { Input } from "@/components/ui/input";
 import { useRef } from "react";
-import bidScript from "@/contractScripts/bidScript";
+import bidScript from "@/scripts/bidScript";
 
 const NFTAuction = ({ auction }: { auction: Auction | null }) => {
   if (!auction) return <ErrorMessage />;

@@ -1,6 +1,6 @@
 import NFTListing from "@/app/components/NFTListing";
 import ErrorMessage from "@/components/ErrorMessage";
-import fetchListing from "@/fetching/fetchListing";
+import fetchListing from "@/fetchers/fetchListing";
 
 const Listing = async ({ params }: { params: Promise<{ id: string }> }) => {
   const paramsVal = await params;

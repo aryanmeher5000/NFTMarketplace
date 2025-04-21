@@ -5,9 +5,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import approveScript from "@/contractScripts/approveScript";
-import listScript from "@/contractScripts/listScript";
-import auctionScript from "@/contractScripts/startAuction";
+import approveScript from "@/scripts/approveScript";
+import listScript from "@/scripts/listScript";
+import auctionScript from "@/scripts/startAuction";
 import { AlertCircle } from "lucide-react";
 import { FormEvent, useRef, useState } from "react";
 import { FaEthereum } from "react-icons/fa";

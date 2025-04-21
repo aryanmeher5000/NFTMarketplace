@@ -4,7 +4,7 @@ import DisplayDescription from "@/components/DisplayDescription";
 import ErrorMessage from "@/components/ErrorMessage";
 import ImgWithFallback from "@/components/ImgWithFallback";
 import { Separator } from "@/components/ui/separator";
-import { Auctioned } from "@/fetching/helpers/interfaces";
+import { Auctioned } from "@/fetchers/helpers/interfaces";
 import { ethers } from "ethers";
 import { FaEthereum } from "react-icons/fa";
 import { HiOutlineCollection } from "react-icons/hi";

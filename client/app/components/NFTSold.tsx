@@ -4,7 +4,7 @@ import DisplayDescription from "@/components/DisplayDescription";
 import DisplayTraits from "@/app/components/DisplayTraits";
 import ImgWithFallback from "@/components/ImgWithFallback";
 import { Separator } from "@/components/ui/separator";
-import { Sold } from "@/fetching/helpers/interfaces";
+import { Sold } from "@/fetchers/helpers/interfaces";
 import { motion } from "framer-motion";
 import { FaEthereum } from "react-icons/fa";
 import { HiOutlineCollection } from "react-icons/hi";

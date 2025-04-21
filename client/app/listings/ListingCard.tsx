@@ -2,7 +2,7 @@
 
 import { scaleUp, slideIn } from "@/components/animations";
 import ImgWithFallback from "@/components/ImgWithFallback";
-import { Listing } from "@/fetching/helpers/interfaces";
+import { Listing } from "@/fetchers/helpers/interfaces";
 import { ethers } from "ethers";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";

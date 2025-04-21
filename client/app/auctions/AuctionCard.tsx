@@ -1,7 +1,7 @@
 "use client";
 import { scaleUp, slideIn } from "@/components/animations";
 import ImgWithFallback from "@/components/ImgWithFallback";
-import { Auction } from "@/fetching/helpers/interfaces";
+import { Auction } from "@/fetchers/helpers/interfaces";
 import { ethers } from "ethers";
 import { motion } from "framer-motion";
 import { FaEthereum } from "react-icons/fa";
