@@ -1,22 +1,10 @@
 "use client";
-
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import useWallet from "@/useWallet";
+import { useAccount } from "wagmi";
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
-  const { push } = useRouter();
-  const { address } = useWallet();
+  const { isConnected } = useAccount();
 
-  useEffect(() => {
-    if (!address) {
-      toast("Please connect your wallet to visit Dashboard!");
-      push("/");
-    }
-  }, [address, push]);
-
-  if (!address) return null; // Prevents rendering children before redirection
+  if (!isConnected) return null;
 
   return <div>{children}</div>;
 };
