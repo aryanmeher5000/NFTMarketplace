@@ -75,7 +75,7 @@ interface AuctionData extends BasicNFTData {
 }
 
 interface GraphAuctionData {
-  auctionStatrted: AuctionData;
+  auctionStarted: AuctionData;
 }
 
 interface GraphAuctionDataBulk {

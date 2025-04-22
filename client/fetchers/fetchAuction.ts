@@ -1,42 +1,35 @@
 import fetchGraphData from "@/fetchers/helpers/fetchGraphdata";
-import fetchMetaData from "@/fetchers/helpers/fetchMetadata";
-import { Auction, GraphAuctionData } from "./helpers/interfaces";
+import fetchMetadata from "@/fetchers/helpers/fetchMetadata";
+import { QueryClient } from "@tanstack/react-query";
+import { GraphAuctionData } from "./helpers/interfaces";
 
-export default async function fetchAuction(id: string): Promise<{ data: Auction | null; error: string | null }> {
-  const graphQuery = `query GetAuction($id: String!) {
+export default async function fetchAuction(id: string, auctionTransactionHash: string) {
+  const endpoint = "auction";
+  const graphQuery = `query GetAuctionAndBids($id: String!) {
         auctionStarted(id: $id) {
-        id
-        nftAddress
-        tokenId
-        seller
-        minimumPrice
-        endTime
+          id
+          nftAddress
+          tokenId
+          startingPrice
+          seller
+          endTime
+        },
+        newBidMades(auctionTransactionHash: $auctionTransactionHash) {
+          id
+          newHighestBid
+          newHighestBidder
         }
     }`;
 
-  const bidQuery = `query GetBid($nftAddress:String!, $tokenId:String!){
-        newBidMade(nftAdddress: $nftAddress, tokenId: $tokenId){
-          bidder
-          highestBidder
-        }
-    }`;
+  const queryClient = new QueryClient();
 
-  try {
-    const graphData = await fetchGraphData<GraphAuctionData>("/nft_marketplace_auction/version/latest", graphQuery, { id });
-    if (!graphData) {
-      console.error("Error fetching Auction Data from The Graph!");
-      return { data: null, error: "Error fetching Auction Data!" };
-    }
+  //Fetching and caching the data in the queryClient
+  await fetchGraphData<GraphAuctionData>(id, queryClient, endpoint, graphQuery, { id, auctionTransactionHash });
 
-    const metadata = await fetchMetaData(graphData.auctionStatrted.nftAddress, graphData.auctionStatrted.tokenId);
-    if (!metadata) {
-      console.error("Error fetching NFT Metadata from Alchemy!");
-      return { data: null, error: "Error fetching Auction Metadata!" };
-    }
+  //Accesing the fetched graph data form the queryClient
+  const graphData: GraphAuctionData | undefined = queryClient.getQueryData(["graphData", endpoint, id]);
+  if (!graphData) return;
 
-    return { data: { ...graphData.auctionStatrted, metadata }, error: null };
-  } catch (err) {
-    console.error(err);
-    return { data: null, error: "Something went wrong!" };
-  }
+  //Fetching and caching nft metadata in the queryClient
+  await fetchMetadata(id, queryClient, graphData.auctionStarted.nftAddress, graphData.auctionStarted.tokenId);
 }
