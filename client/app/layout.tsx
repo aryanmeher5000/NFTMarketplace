@@ -23,9 +23,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <QueryClientProvider>
-        <WalletProvider>
-          <body className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}>
+        <QueryClientProvider>
+          <WalletProvider>
             <nav>
               <Navbar />
             </nav>
@@ -33,9 +33,9 @@ export default function RootLayout({
             <main className="p-4">{children}</main>
 
             <Toaster />
-          </body>
-        </WalletProvider>
-      </QueryClientProvider>
+          </WalletProvider>
+        </QueryClientProvider>
+      </body>
     </html>
   );
 }
