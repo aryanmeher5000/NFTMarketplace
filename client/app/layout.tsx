@@ -1,12 +1,9 @@
-"use client";
-import Navbar from "@/components/Navbar";
-import { getDefaultConfig, RainbowKitProvider, darkTheme } from "@rainbow-me/rainbowkit";
-import "@rainbow-me/rainbowkit/styles.css";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Geist, Geist_Mono } from "next/font/google";
+import Navbar from "@/components/Navbar";
 import { Toaster } from "sonner";
-import { http, WagmiProvider } from "wagmi";
-import { mainnet, sepolia } from "wagmi/chains";
+import "@rainbow-me/rainbowkit/styles.css";
+import QueryClientProvider from "@/providers/QueryClientProvider";
+import WalletProvider from "@/providers/WalletProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -19,21 +16,6 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const queryClient = new QueryClient();
-
-const projectId = process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID;
-if (!projectId) throw Error("Provide Wallet Connect project_id!");
-
-const config = getDefaultConfig({
-  appName: "art_ocean",
-  projectId: projectId,
-  chains: [mainnet, sepolia],
-  transports: {
-    [sepolia.id]: http("https://eth-sepolia.g.alchemy.com/v2/..."),
-  },
-  ssr: true,
-});
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -41,21 +23,19 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}>
-        <WagmiProvider config={config}>
-          <QueryClientProvider client={queryClient}>
-            <RainbowKitProvider theme={darkTheme()}>
-              <nav>
-                <Navbar />
-              </nav>
+      <QueryClientProvider>
+        <WalletProvider>
+          <body className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}>
+            <nav>
+              <Navbar />
+            </nav>
 
-              <main className="p-4">{children}</main>
+            <main className="p-4">{children}</main>
 
-              <Toaster />
-            </RainbowKitProvider>
-          </QueryClientProvider>
-        </WagmiProvider>
-      </body>
+            <Toaster />
+          </body>
+        </WalletProvider>
+      </QueryClientProvider>
     </html>
   );
 }
