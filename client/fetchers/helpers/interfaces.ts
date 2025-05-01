@@ -76,6 +76,13 @@ interface AuctionData extends BasicNFTData {
 
 interface GraphAuctionData {
   auctionStarted: AuctionData;
+  newBidMades: [
+    {
+      id: string;
+      newHighestBid: string;
+      newHighestBidder: string;
+    }
+  ];
 }
 
 interface GraphAuctionDataBulk {

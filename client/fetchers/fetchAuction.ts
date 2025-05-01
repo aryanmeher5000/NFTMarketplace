@@ -3,7 +3,7 @@ import fetchMetadata from "@/fetchers/helpers/fetchMetadata";
 import { QueryClient } from "@tanstack/react-query";
 import { GraphAuctionData } from "./helpers/interfaces";
 
-export default async function fetchAuction(id: string, auctionTransactionHash: string) {
+export default async function fetchAuction(queryClient: QueryClient, id: string, auctionTransactionHash: string) {
   const endpoint = "auction";
   const graphQuery = `query GetAuctionAndBids($id: String!) {
         auctionStarted(id: $id) {
@@ -20,8 +20,6 @@ export default async function fetchAuction(id: string, auctionTransactionHash: s
           newHighestBidder
         }
     }`;
-
-  const queryClient = new QueryClient();
 
   //Fetching and caching the data in the queryClient
   await fetchGraphData<GraphAuctionData>(id, queryClient, endpoint, graphQuery, { id, auctionTransactionHash });

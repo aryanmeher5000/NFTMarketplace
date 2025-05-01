@@ -2,17 +2,18 @@ import { QueryClient } from "@tanstack/react-query";
 import { graphApiClient } from "./apiClients";
 
 async function fetchGraphdata<T>(
-  id: string,
   queryClient: QueryClient,
-  endpoint: "listing" | "auction",
   query: string,
+  endpoint: "listing" | "auction",
+  id: string,
+  type: "live" | "bought" | "sold",
   variables: Record<string, string | number>
 ) {
   const queryEndpoint =
     endpoint === "listing" ? "/marketplace_listing/version/latest" : "/marketplace_auction/version/latest";
 
   await queryClient.prefetchQuery({
-    queryKey: ["graphData", endpoint, id],
+    queryKey: ["graphData", endpoint, type, id],
     queryFn: async () => {
       const res = await graphApiClient.post<{ data: T }>(
         queryEndpoint,
@@ -29,9 +30,6 @@ async function fetchGraphdata<T>(
 
       return res.data.data;
     },
-    retry: 2, // Retry 2 times other than initial fetch
-    retryDelay: 1000 * 10, // 10 Seconds
-    staleTime: 1000 * 60 * 5, // 5 Mins
   });
 }
 

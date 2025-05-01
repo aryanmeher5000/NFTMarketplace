@@ -6,7 +6,11 @@ function makeQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 5 * 60 * 1000, // 5 Minutes
+        retry: 2, // Retry 2 times other than initial fetch
+        retryDelay: 1000 * 10, // 10 Seconds
+        staleTime: 1000 * 60 * 5, // 5 Mins
+        refetchOnMount: false,
+        refetchOnWindowFocus: false,
       },
     },
   });

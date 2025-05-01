@@ -1,35 +1,27 @@
 import fetchGraphData from "@/fetchers/helpers/fetchGraphdata";
 import fetchMetaData from "@/fetchers/helpers/fetchMetadata";
-import { Auction, GraphAuctionData } from "./helpers/interfaces";
+import { QueryClient } from "@tanstack/react-query";
+import { GraphAuctionData } from "./helpers/interfaces";
 
-export default async function fetchAuctioned(id: string): Promise<{ data: Auction | null; error: string | null }> {
+export default async function fetchAuctioned(queryClient: QueryClient, id: string) {
+  const endpoint = "auction";
   const graphQuery = `query GetAuctioned($id: String!) {
-        nftauctioned(id: $id) {
+        auctionSettled(id: $id) {
             id
             nftAddress
             tokenId
             seller
-            minimumPrice
+            startingPrice
             endTime
         }
     }`;
 
-  try {
-    const graphData = await fetchGraphData<GraphAuctionData>("/nft_marketplace_auction/version/latest", graphQuery, { id });
-    if (!graphData) {
-      console.error("Error fetching Auctioned Data from The Graph!");
-      return { data: null, error: "Error fetching Auctioned NFT Data!" };
-    }
+  //Prefetch the graph data
+  await fetchGraphData<GraphAuctionData>(id, queryClient, endpoint, graphQuery, { id });
 
-    const metadata = await fetchMetaData(graphData.auctionStatrted.nftAddress, graphData.auctionStatrted.tokenId);
-    if (!metadata) {
-      console.error("Error fetching NFT Metadata from Alchemy!");
-      return { data: null, error: "Error fetching Auctioned NFT Metadata!" };
-    }
+  const graphData: GraphAuctionData | undefined = queryClient.getQueryData(["graphData", endpoint, id]);
+  if (!graphData) return;
 
-    return { data: { ...graphData.auctionStatrted, metadata }, error: null };
-  } catch (err) {
-    console.error(err);
-    return { data: null, error: "Something went wrong!" };
-  }
+  //Prefetch the metadata
+  await fetchMetaData(id, queryClient, graphData.auctionStarted.nftAddress, graphData.auctionStarted.tokenId);
 }

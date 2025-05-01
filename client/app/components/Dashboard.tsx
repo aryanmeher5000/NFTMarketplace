@@ -1,6 +1,6 @@
 "use client";
 import { Separator } from "@/components/ui/separator";
-import { OutputData } from "@/fetchers/fetchDashboardData";
+import { OutputData } from "@/fetchers/fetchDashboard";
 import { useRouter, useSearchParams } from "next/navigation";
 import ImgWithFallback from "@/components/ImgWithFallback";
 import CardGrid from "@/components/CardGrid";

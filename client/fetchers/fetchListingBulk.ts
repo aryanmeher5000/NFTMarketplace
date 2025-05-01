@@ -1,16 +1,13 @@
-import fetchMarketplaceDataBulk from "./helpers/fetchMarketplaceDataBulk";
-import { Listing } from "./helpers/interfaces";
+import { QueryClient } from "@tanstack/react-query";
+import fetchGraphdata from "./helpers/fetchGraphdata";
 
-interface InputProps {
-  page?: number;
-  searchQuery?: string;
-}
-
-export default async function fetchListingBulk({ page = 1 }: InputProps): Promise<Listing[] | null> {
+export default async function fetchListingBulk(queryClient: QueryClient, page: number, searchQuery: string | undefined) {
   const PAGE_SIZE = 12;
   const skip = PAGE_SIZE * (page - 1);
-  const graphQuery = `query GetListingsBulk($skip: Int!){
-      itemListeds(skip: $skip){
+  const searchBy = searchQuery ? "nftAddress_match: searchQuery seller_match: searchQuery" : "";
+
+  const graphQuery = `query GetListingsBulk($skip: Int!, $searchQuery: String){
+      itemListeds(skip: $skip, searchBy: searchBy){
           id
           nftAddress
           tokenId
@@ -18,12 +15,6 @@ export default async function fetchListingBulk({ page = 1 }: InputProps): Promis
       }
   }`;
   try {
-    return await fetchMarketplaceDataBulk({
-      query: graphQuery,
-      queryName: "itemListeds",
-      endpoint: "/nft_marketplace_listing/version/latest",
-      variables: { skip },
-    });
   } catch (err) {
     console.error(err);
     return null;
