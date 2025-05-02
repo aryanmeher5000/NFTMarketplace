@@ -16,11 +16,6 @@ interface BasicNFTData {
   tokenId: string;
 }
 
-interface TransactionFees {
-  platformFee: string;
-  royaltyAmount: string;
-}
-
 interface Token {
   contractAddress: string;
   tokenId: string;
@@ -48,7 +43,7 @@ interface Listing extends ListingData {
 
 /*----- Sold Listing Related Interfaces -----*/
 
-interface ListingSoldData extends ListingData, TransactionFees {
+interface ListingSoldData extends ListingData {
   buyer: string;
 }
 
@@ -68,8 +63,8 @@ interface Sold extends ListingSoldData {
 
 interface AuctionData extends BasicNFTData {
   seller: string;
-  minimumPrice: string;
-  endTime: string;
+  startingPrice: string;
+  endsAt: string;
   highestBid: string;
   highestBidder: string;
 }
@@ -95,10 +90,10 @@ interface Auction extends AuctionData {
 
 /*----- Auctioned Related Data -----*/
 
-interface AuctionedData extends BasicNFTData, TransactionFees {
+interface AuctionedData extends BasicNFTData {
   seller: string;
-  minimumPrice: string;
-  endTime: string;
+  startingPrice: string;
+  endsAt: string;
   price: string;
   buyer: string;
 }
@@ -121,7 +116,6 @@ export type {
   NFTMetadata,
   BasicNFTData,
   Token,
-  TransactionFees,
   ListingData,
   GraphListingData,
   GraphListingDataBulk,
