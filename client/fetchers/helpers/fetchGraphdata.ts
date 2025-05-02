@@ -3,17 +3,16 @@ import { graphApiClient } from "./apiClients";
 
 async function fetchGraphdata<T>(
   queryClient: QueryClient,
-  query: string,
   endpoint: "listing" | "auction",
-  id: string,
-  type: "live" | "bought" | "sold",
+  queryKey: string[],
+  query: string,
   variables: Record<string, string | number>
 ) {
   const queryEndpoint =
     endpoint === "listing" ? "/marketplace_listing/version/latest" : "/marketplace_auction/version/latest";
 
   await queryClient.prefetchQuery({
-    queryKey: ["graphData", endpoint, type, id],
+    queryKey: ["graphData", ...queryKey],
     queryFn: async () => {
       const res = await graphApiClient.post<{ data: T }>(
         queryEndpoint,

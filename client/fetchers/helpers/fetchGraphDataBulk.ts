@@ -1,19 +1,18 @@
 import { QueryClient } from "@tanstack/react-query";
 import { graphApiClient } from "./apiClients";
 
-async function fetchGraphDataBulk<T>(
+async function fetchGraphdataBulk<T>(
   queryClient: QueryClient,
+  queryKey: string[],
   endpoint: "listing" | "auction",
   query: string,
-  page: number,
-  type: "live" | "bought" | "sold" | "failed",
   variables: Record<string, string | number>
 ) {
   const queryEndpoint =
     endpoint === "listing" ? "/marketplace_listing/version/latest" : "/marketplace_auction/version/latest";
 
   await queryClient.prefetchQuery({
-    queryKey: ["graphDataBulk", endpoint, type, page],
+    queryKey: ["graphData", ...queryKey],
     queryFn: async () => {
       const res = await graphApiClient.post<{ data: T }>(
         queryEndpoint,
@@ -33,4 +32,4 @@ async function fetchGraphDataBulk<T>(
   });
 }
 
-export default fetchGraphDataBulk;
+export default fetchGraphdataBulk;

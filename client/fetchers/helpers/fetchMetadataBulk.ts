@@ -2,15 +2,9 @@ import { QueryClient } from "@tanstack/react-query";
 import { metadataApiClient } from "./apiClients";
 import { NFTMetadata, Token } from "./interfaces";
 
-async function fetchMetadataBulk(
-  queryClient: QueryClient,
-  queryData: Token[],
-  endpoint: "listing" | "auction",
-  page: number,
-  type: "live" | "bought" | "sold" | "failed"
-) {
+async function fetchMetadataBulk(queryClient: QueryClient, queryKey: string[], queryData: Token[]) {
   await queryClient.prefetchQuery({
-    queryKey: ["metaDataBulk", endpoint, type, page],
+    queryKey: ["metaDataBulk", queryKey],
     queryFn: async () => {
       const res = await metadataApiClient.post<{ nfts: NFTMetadata[] }>(
         "/getNFTMetadataBatch",
