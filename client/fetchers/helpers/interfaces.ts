@@ -4,6 +4,7 @@ interface NFTMetadata {
   raw: {
     contract: { address: string; name?: string; symbol?: string };
     description?: string;
+    tokenId: string;
     tokenUri?: string;
     metadata: { name?: string; image?: string; attributes?: [{ value: string; trait_type: string }] };
     collection?: { name?: string; bannerImageUrl?: string };
