@@ -1,56 +1,42 @@
-import fetchGraphData from "./helpers/fetchGraphdata";
-import fetchMetaDataBulk from "./helpers/fetchMetadataBulk";
-import { Auction, Token, GraphAuctionDataBulk } from "./helpers/interfaces";
+import { QueryClient } from "@tanstack/react-query";
+import fetchDataBulk from "./helpers/fetchDataBulk";
+import { Auction } from "./helpers/interfaces";
 
-interface InputProps {
+interface InputParams {
   page?: number;
   searchQuery?: string;
 }
 
-export default async function fetchAuctionBulk({
-  page = 1,
-}: InputProps): Promise<{ data: Auction[] | null; error: string | null }> {
+async function fetchAuctionBulk({ page = 1, searchQuery }: InputParams) {
   const PAGE_SIZE = 12;
   const skip = PAGE_SIZE * (page - 1);
-  const graphQuery = `query{
-    auctionStarteds{
+
+  const graphQuery = `
+    query GetAuctionBulk($skip: Int!${searchQuery ? ", $searchQuery: String!" : ""}) {
+      auctionStarteds(
+        skip: $skip
+        first: ${PAGE_SIZE}
+        ${searchQuery ? "where: { or: [{ nftAddress_contains: $searchQuery }, { seller_contains: $searchQuery }] }" : ""}
+      ) {
         id
         nftAddress
         tokenId
-        seller
-        minimumPrice
+        startingPrice
+      }
     }
-  }`;
-  try {
-    const graphData = await fetchGraphData<GraphAuctionDataBulk>("/nft_marketplace_auction/version/latest", graphQuery, {
-      skip,
-    });
-    if (typeof graphData?.auctionStatrteds === "undefined") {
-      console.log("Error fetching Auctions Data in BULK from The Graph!");
-      return { data: null, error: "Error fetching Auctions!" };
-    }
-    if (Array.isArray(graphData?.auctionStatrteds) && graphData.auctionStatrteds.length === 0)
-      return { data: [], error: null };
+  `;
 
-    const queryData: Token[] = graphData.auctionStatrteds?.map((item) => ({
-      contractAddress: item.nftAddress,
-      tokenId: item.tokenId,
-      tokenType: "ERC721",
-    }));
-
-    const nftMetadataArray = await fetchMetaDataBulk(queryData);
-    if (!nftMetadataArray?.nfts) {
-      console.log("Error fetching Auctions Metadata in BULK from Alchemy!");
-      return { data: null, error: "Error fetching Auctions metadata!" };
-    }
-
-    const returnData: Auction[] = nftMetadataArray.nfts?.map((metadata, index) => ({
-      ...graphData.auctionStatrteds[index],
-      metadata,
-    }));
-    return { data: returnData, error: null };
-  } catch (err) {
-    console.error(err);
-    return { data: null, error: "Something went wrong, please try again later!" };
-  }
+  return await fetchDataBulk<Auction>("auction", graphQuery, "auctionStarteds", {
+    skip,
+    ...(searchQuery ? { searchQuery } : {}),
+  });
 }
+
+async function prefetchAuctionBulk(queryClient: QueryClient, queryKey: string[], searchParams: InputParams) {
+  return await queryClient.prefetchQuery({
+    queryKey,
+    queryFn: () => fetchAuctionBulk(searchParams),
+  });
+}
+
+export { prefetchAuctionBulk, fetchAuctionBulk };

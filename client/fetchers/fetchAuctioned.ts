@@ -1,27 +1,26 @@
-import fetchGraphData from "@/fetchers/helpers/fetchGraphdata";
-import fetchMetaData from "@/fetchers/helpers/fetchMetadata";
 import { QueryClient } from "@tanstack/react-query";
-import { GraphAuctionData } from "./helpers/interfaces";
+import fetchData from "./helpers/fetchData";
 
-export default async function fetchAuctioned(queryClient: QueryClient, id: string) {
-  const endpoint = "auction";
+async function fetchAuctioned(id: string) {
+  const keyName = "auctionSettled";
   const graphQuery = `query GetAuctioned($id: String!) {
-        auctionSettled(id: $id) {
+        ${keyName}(id: $id) {
             id
             nftAddress
             tokenId
             seller
             startingPrice
             endTime
+            highestBid
+            highestBidder
         }
     }`;
 
-  //Prefetch the graph data
-  await fetchGraphData<GraphAuctionData>(id, queryClient, endpoint, graphQuery, { id });
-
-  const graphData: GraphAuctionData | undefined = queryClient.getQueryData(["graphData", endpoint, id]);
-  if (!graphData) return;
-
-  //Prefetch the metadata
-  await fetchMetaData(id, queryClient, graphData.auctionStarted.nftAddress, graphData.auctionStarted.tokenId);
+  return await fetchData("auction", graphQuery, keyName, { id });
 }
+
+async function prefetchAuctioned(queryClient: QueryClient, queryKey: string[], id: string) {
+  return await queryClient.prefetchQuery({ queryKey, queryFn: () => fetchAuctioned(id) });
+}
+
+export { fetchAuctioned, prefetchAuctioned };

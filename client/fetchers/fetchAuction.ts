@@ -1,12 +1,11 @@
-import fetchGraphData from "@/fetchers/helpers/fetchGraphdata";
-import fetchMetadata from "@/fetchers/helpers/fetchMetadata";
 import { QueryClient } from "@tanstack/react-query";
-import { GraphAuctionData } from "./helpers/interfaces";
+import fetchData from "./helpers/fetchData";
+import { Auction } from "./helpers/interfaces";
 
-export default async function fetchAuction(queryClient: QueryClient, id: string, auctionTransactionHash: string) {
-  const endpoint = "auction";
+async function fetchAuctionHelper(id: string, auctionTransactionHash: string) {
+  const keyName = "auctionStarted";
   const graphQuery = `query GetAuctionAndBids($id: String!) {
-        auctionStarted(id: $id) {
+        ${keyName}(id: $id) {
           id
           nftAddress
           tokenId
@@ -21,13 +20,11 @@ export default async function fetchAuction(queryClient: QueryClient, id: string,
         }
     }`;
 
-  //Fetching and caching the data in the queryClient
-  await fetchGraphData<GraphAuctionData>(id, queryClient, endpoint, graphQuery, { id, auctionTransactionHash });
-
-  //Accesing the fetched graph data form the queryClient
-  const graphData: GraphAuctionData | undefined = queryClient.getQueryData(["graphData", endpoint, id]);
-  if (!graphData) return;
-
-  //Fetching and caching nft metadata in the queryClient
-  await fetchMetadata(id, queryClient, graphData.auctionStarted.nftAddress, graphData.auctionStarted.tokenId);
+  return await fetchData<Auction>("auction", graphQuery, keyName, { id, auctionTransactionHash });
 }
+
+async function fetchAuction(queryClient: QueryClient, queryKey: string[], id: string, auctionTransactionHash: string) {
+  await queryClient.prefetchQuery({ queryKey, queryFn: () => fetchAuctionHelper(id, auctionTransactionHash) });
+}
+
+export { fetchAuction, fetchAuctionHelper };

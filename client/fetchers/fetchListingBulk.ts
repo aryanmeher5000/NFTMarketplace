@@ -1,39 +1,42 @@
 import { QueryClient } from "@tanstack/react-query";
-import fetchGraphdataBulk from "./helpers/fetchGraphdataBulk";
-import { GraphListingDataBulk } from "./helpers/interfaces";
+import fetchDataBulk from "./helpers/fetchDataBulk";
+import { Listing } from "./helpers/interfaces";
 
-export default async function fetchListingBulk(queryClient: QueryClient, page: number, searchQuery: string | undefined) {
+interface InputParams {
+  page?: number;
+  searchQuery?: string;
+}
+
+async function fetchListingBulk({ page = 1, searchQuery }: InputParams) {
   const PAGE_SIZE = 12;
   const skip = PAGE_SIZE * (page - 1);
 
   const graphQuery = `
-  query GetListingsBulk($skip: Int!, $searchQuery: String) {
-      itemListeds(
-        skip: $skip,
-        where: {
-          or: [
-            { seller_contains: $searchQuery },
-            { nftAddress_contains: $searchQuery }
-          ]
+    query GetListingsBulk($skip: Int! ${searchQuery ? ", $searchQuery: String!" : ""}) {
+        itemListeds(
+          skip: $skip,
+          first:${PAGE_SIZE}
+          ${searchQuery ? "where: {or: [{ seller_contains: $searchQuery }, { nftAddress_contains: $searchQuery }]}" : ""}
+        ) {
+          id
+          nftAddress
+          tokenId
+          price
         }
-      ) {
-        id
-        nftAddress
-        tokenId
-        price
       }
-    }
-`;
+  `;
 
-  try {
-    await fetchGraphdataBulk<GraphListingDataBulk>(queryClient, "listing", graphQuery, page, "live", {
-      skip,
-      searchQuery: searchQuery ?? "",
-    });
-
-    const graphData = queryClient.getqu;
-  } catch (err) {
-    console.error(err);
-    return null;
-  }
+  return await fetchDataBulk<Listing>("listing", graphQuery, "itemListeds", {
+    skip,
+    ...(searchQuery ? { searchQuery } : {}),
+  });
 }
+
+async function prefetchListingBulk(queryClient: QueryClient, queryKey: string[], searchParams: InputParams) {
+  return await queryClient.prefetchQuery({
+    queryKey,
+    queryFn: () => fetchListingBulk(searchParams),
+  });
+}
+
+export { fetchListingBulk, prefetchListingBulk };

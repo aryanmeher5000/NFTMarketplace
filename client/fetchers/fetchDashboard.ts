@@ -1,109 +1,100 @@
-import fetchMarketplaceDataBulk from "./helpers/fetchMarketplaceDataBulk";
-import { NFTMetadata } from "./helpers/interfaces";
+import { QueryClient } from "@tanstack/react-query";
+import fetchDataBulk from "./helpers/fetchDataBulk";
 
-const paramToQueryMap = {
-  listing: {
-    query: `query GetListingsByUser($walletAddress: String!) {
-      itemListeds(where: { seller: $walletAddress }) {
-        id 
-        nftAddress
-        tokenId
-      }
-    }`,
-    endpoint: "/nft_marketplace_listing/version/latest",
-    queryName: "itemListeds",
-  },
+//Remaining: itemUnavailable & newBidMade
 
-  sold: {
-    query: `query GetSellingsByUser($walletAddress: String!) {
-      itemSolds(where: { seller: $walletAddress }) {
-        id 
-        nftAddress
-        tokenId
-      }
-    }`,
-    endpoint: "/nft_marketplace_listing/version/latest",
-    queryName: "itemSolds",
-  },
+type AllowedQueryType =
+  | "listing"
+  | "delisting"
+  | "relisting"
+  | "sold"
+  | "approvalRemoved"
+  | "auction"
+  | "auctionSettled"
+  | "auctionEnded"
+  | "auctionCanceled"
+  | "auctionFailed"
+  | "boughtListing"
+  | "boughtAuction";
 
-  auction: {
-    query: `query GetAuctionsByUser($walletAddress: String!) {
-      auctionStarteds(where: { seller: $walletAddress }) {
-        id 
-        nftAddress
-        tokenId
-      }
-    }`,
-    endpoint: "/nft_marketplace_auction/version/latest",
-    queryName: "auctionStarteds",
-  },
+interface InputParams {
+  queryType?: AllowedQueryType;
+  page?: number;
+  searchQuery?: string;
+}
 
-  auctioned: {
-    query: `query GetAuctionedByUser($walletAddress: String!) {
-      nftauctioneds(where: { seller: $walletAddress }) {
-        id 
-        nftAddress
-        tokenId
-      }
-    }`,
-    endpoint: "/nft_marketplace_auction/version/latest",
-    queryName: "nftauctioneds",
-  },
+interface QueryConfig {
+  keyName: string;
+  endpoint: "listing" | "auction";
+}
 
-  unauctioned: {
-    query: `query GetAuctionEndedByUser($walletAddress: String!) {
-      auctionEndeds(where: { seller: $walletAddress }) {
-        id 
-        nftAddress
-        tokenId
-      }
-    }`,
-    endpoint: "/nft_marketplace_auction/version/latest",
-    queryName: "auctionEndeds",
-  },
-
-  bought_listings: {
-    query: `query GetBoughtByUser($walletAddress: String!) {
-      itemSolds(where: { buyer: $walletAddress }) {
-        id 
-        nftAddress
-        tokenId
-      }
-    }`,
-    endpoint: "/nft_marketplace_listing/version/latest",
-    queryName: "itemSolds",
-  },
-  bought_auctions: {
-    query: `query GetBoughtByUser($walletAddress: String!) {
-      nftauctioneds(where: { buyer: $walletAddress }) {
-        id 
-        nftAddress
-        tokenId
-      }
-    }`,
-    endpoint: "/nft_marketplace_auction/version/latest",
-    queryName: "nftauctioneds",
-  },
+type ParamToQuery = {
+  [key in AllowedQueryType]: QueryConfig;
 };
 
-export interface OutputData {
-  id: string;
-  nftAddress: string;
-  tokenId: string;
-  metadata: NFTMetadata;
+const paramToQueryMap: ParamToQuery = {
+  listing: { keyName: "itemListeds", endpoint: "listing" },
+
+  delisting: { keyName: "itemDelisteds", endpoint: "listing" },
+
+  relisting: { keyName: "itemDelisteds", endpoint: "listing" },
+
+  sold: { keyName: "itemSolds", endpoint: "listing" },
+
+  approvalRemoved: { keyName: "itemApprovalRemoveds", endpoint: "listing" },
+
+  auction: { keyName: "auctionStarteds", endpoint: "auction" },
+
+  auctionSettled: { keyName: "auctionSettleds", endpoint: "auction" },
+
+  auctionEnded: { keyName: "auctionEndeds", endpoint: "auction" },
+
+  auctionCanceled: { keyName: "auctionCanceleds", endpoint: "auction" },
+
+  auctionFailed: { keyName: "auctionFaileds", endpoint: "auction" },
+
+  boughtListing: { keyName: "itemSolds", endpoint: "listing" },
+
+  boughtAuction: { keyName: "auctionSettleds", endpoint: "auction" },
+};
+
+const PAGE_SIZE = 12;
+function queryBuilder(keyName: string, searchQuery?: string) {
+  let userType;
+  if (keyName === "auctionSettleds") userType = "highestBidder";
+  else if (keyName === "itemSolds") userType = "buyer";
+  else userType = "seller";
+
+  return `query GetDashboardBulk($skip: Int!, $profileId: String! ${searchQuery ? ", $searchQuery: String!" : ""}){
+            ${keyName}(
+            first: ${PAGE_SIZE}, 
+            skip: $skip, 
+            where: {
+              ${userType}: $profileId 
+              ${searchQuery ? ", nftAddress_contains: $searchQuery" : ""}}){
+                id
+                nftAddress
+                tokenId
+              }
+          }`;
 }
 
-async function fetchDashboardData(
-  type: "listing" | "auction" | "sold" | "auctioned" | "unauctioned" | "bought_listings" | "bought_auctions",
-  walletAddress: string
-): Promise<OutputData[] | null> {
-  const { query, queryName, endpoint } = paramToQueryMap[type];
-  try {
-    return await fetchMarketplaceDataBulk({ query, queryName, endpoint, variables: { walletAddress } });
-  } catch (err) {
-    console.error(err);
-    return null;
-  }
+async function fetchDashboardBulk(profileId: string, { queryType = "listing", page = 1, searchQuery }: InputParams) {
+  const { endpoint, keyName } = paramToQueryMap[queryType];
+  const graphQuery = queryBuilder(keyName, searchQuery);
+
+  const skip = PAGE_SIZE * (page - 1);
+
+  return await fetchDataBulk(endpoint, graphQuery, keyName, { profileId, skip, ...(searchQuery ? { searchQuery } : {}) });
 }
 
-export default fetchDashboardData;
+async function prefetchDashboardBulk(
+  queryClient: QueryClient,
+  queryKey: string[],
+  profileId: string,
+  searchParams: InputParams
+) {
+  return await queryClient.prefetchQuery({ queryKey, queryFn: () => fetchDashboardBulk(profileId, searchParams) });
+}
+
+export { fetchDashboardBulk, prefetchDashboardBulk };

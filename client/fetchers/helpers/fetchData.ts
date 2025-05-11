@@ -16,7 +16,7 @@ async function fetchData<G extends BasicNFTData>(
   const queryEndpoint = `/marketplace_${endpoint}/version/latest`;
   try {
     //fetch basic nft data
-    const graphData = await graphApiClient.post<{ data: GraphData<G> }>(
+    const graphResponse = await graphApiClient.post<{ data: GraphData<G> }>(
       queryEndpoint,
       { query, variables },
       {
@@ -25,14 +25,13 @@ async function fetchData<G extends BasicNFTData>(
     );
 
     //check data integrity
-    if (!graphData?.data?.data) {
-      console.log("Error fetching basic data!");
-      console.log(graphData);
-      return;
+    if (!graphResponse?.data?.data) {
+      console.error(graphResponse?.data);
+      throw new Error(`Failed to fetch basic NFT data from ${queryEndpoint}. Response: ${JSON.stringify(graphResponse)}`);
     }
 
     //fetch metadata about the nft
-    const { nftAddress, tokenId } = graphData.data.data[keyName];
+    const { nftAddress, tokenId } = graphResponse.data.data[keyName];
     const metaData = await metadataApiClient.get<NFTMetadata>("/getNFTMetadata", {
       params: { nftAddress, tokenId },
       headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -40,17 +39,17 @@ async function fetchData<G extends BasicNFTData>(
 
     //check data integrity
     if (!metaData.data) {
-      console.log("Error fetching metadata!");
-      console.log(metaData);
-      throw Error("Error fetching Metadata from Alchemy!");
+      console.error(metaData?.data);
+      throw new Error("Failed to fetch NFT metadata batch. Invalid response structure.");
     }
 
     //return data in more convinient form
-    const data: ReturnData<G> = { ...graphData.data.data[keyName], metaData: metaData.data.raw };
+    const data: ReturnData<G> = { ...graphResponse.data.data[keyName], metaData: metaData.data.raw };
     return data;
-  } catch (err) {
-    console.log(err);
-    throw Error("Something went wrong while fetching data!");
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error(`Error in fetchData: ${errorMessage}`, error);
+    throw new Error(`Failed to fetch NFT data: ${errorMessage}`);
   }
 }
 

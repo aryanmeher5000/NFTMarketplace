@@ -1,28 +1,25 @@
-import { Listing } from "./helpers/interfaces";
-import fetchMarketplaceData from "./helpers/fetchMarketplaceData";
+import { QueryClient } from "@tanstack/react-query";
+import fetchData from "./helpers/fetchData";
 
-async function fetchListing(id: string): Promise<Listing | null> {
+async function fetchListing(id: string) {
+  const keyName = "itemListed";
   const graphQuery = `query GetListing($id: String!) {
-             itemListed(id: $id) {
-             id
-             nftAddress
-             tokenId
-             seller
-             price
+             ${keyName}(id: $id) {
+              id
+              nftAddress
+              tokenId
+              seller
+              price
+              highestBidder
+              highestBid
              }
          }`;
 
-  try {
-    return await fetchMarketplaceData<Listing | null>({
-      query: graphQuery,
-      queryName: "itemListed",
-      endpoint: "/nft_marketplace_listing/version/latest",
-      variables: { id },
-    });
-  } catch (err) {
-    console.log(err);
-    return null;
-  }
+  return await fetchData("listing", graphQuery, keyName, { id });
 }
 
-export default fetchListing;
+async function prefetchListing(queryClient: QueryClient, queryKey: string[], id: string) {
+  return await queryClient.prefetchQuery({ queryKey, queryFn: () => fetchListing(id) });
+}
+
+export { fetchListing, prefetchListing };
