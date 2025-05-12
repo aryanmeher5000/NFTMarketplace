@@ -1,14 +1,20 @@
 /*----- Basic Interfaces -----*/
 
+interface BasicMetadata {
+  contract: { address: string; name?: string; symbol?: string };
+  description?: string;
+  tokenId: string;
+  tokenUri?: string;
+  metadata: { name?: string; image?: string; attributes?: [{ value: string; trait_type: string }] };
+  collection?: { name?: string; bannerImageUrl?: string };
+}
+
 interface NFTMetadata {
-  raw: {
-    contract: { address: string; name?: string; symbol?: string };
-    description?: string;
-    tokenId: string;
-    tokenUri?: string;
-    metadata: { name?: string; image?: string; attributes?: [{ value: string; trait_type: string }] };
-    collection?: { name?: string; bannerImageUrl?: string };
-  };
+  raw: BasicMetadata;
+}
+
+interface NFTMetadataBulk {
+  nfts: BasicMetadata[];
 }
 
 interface BasicNFTData {
@@ -115,6 +121,7 @@ interface Auctioned extends AuctionedData {
 
 export type {
   NFTMetadata,
+  NFTMetadataBulk,
   BasicNFTData,
   Token,
   ListingData,

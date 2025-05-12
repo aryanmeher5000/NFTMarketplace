@@ -1,5 +1,5 @@
 import { graphApiClient, metadataApiClient } from "./apiClients";
-import { BasicNFTData, NFTMetadata, Token } from "./interfaces";
+import { BasicNFTData, NFTMetadata, NFTMetadataBulk, Token } from "./interfaces";
 
 interface GraphDataBulk<T extends BasicNFTData> {
   [key: string]: T[];
@@ -34,6 +34,7 @@ async function fetchDataBulk<G extends BasicNFTData>(
     );
 
     // Check data integrity with better error message
+    console.log(graphResponse.data.data[keyName]);
     if (!graphResponse?.data?.data) {
       console.error(graphResponse?.data);
       throw new Error(`Failed to fetch basic NFT data from ${queryEndpoint}. Response: ${JSON.stringify(graphResponse)}`);
@@ -54,7 +55,7 @@ async function fetchDataBulk<G extends BasicNFTData>(
     }));
 
     // Fetch metadata for NFTs
-    const metadataResponse = await metadataApiClient.post<{ nfts: NFTMetadata[] }>(
+    const metadataResponse = await metadataApiClient.post<NFTMetadataBulk>(
       "/getNFTMetadataBatch",
       { tokens: tokenQueries },
       {
@@ -63,6 +64,7 @@ async function fetchDataBulk<G extends BasicNFTData>(
     );
 
     // Check metadata response integrity
+    console.log(metadataResponse.data.nfts[0].contract);
     if (!metadataResponse?.data?.nfts) {
       console.error(metadataResponse?.data);
       throw new Error("Failed to fetch NFT metadata batch. Invalid response structure.");
@@ -71,8 +73,8 @@ async function fetchDataBulk<G extends BasicNFTData>(
     // Index metadata for faster retrieval
     const metadataMap = new Map<string, NFTMetadata["raw"]>();
     metadataResponse.data.nfts.forEach((nft) => {
-      const key = `${nft.raw.contract.address}-${nft.raw.tokenId}`;
-      metadataMap.set(key.toLowerCase(), nft.raw);
+      const key = `${nft.contract.address}-${nft.tokenId}`;
+      metadataMap.set(key.toLowerCase(), nft);
     });
 
     // Combine NFT data with metadata

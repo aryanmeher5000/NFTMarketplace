@@ -1,16 +1,18 @@
-"use server";
-import CardGrid from "@/components/CardGrid";
-import ListingCard from "./ListingCard";
-import fetchListingBulk from "@/fetchers/fetchListingBulk";
-import { Listing } from "@/fetchers/helpers/interfaces";
+import { InputParams, prefetchListingBulk } from "@/fetchers/fetchListingBulk";
+import { clientKeyCreator } from "@/lib/clientNKeyCreator";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 
-const NFTListings = async ({ searchParams }: { searchParams: Promise<{ page?: string }> }) => {
-  const params = await searchParams;
-  const data = await fetchListingBulk({ page: parseInt(params?.page || "1") });
+const NFTListings = async ({ searchParams }: { searchParams: Promise<InputParams> }) => {
+  const srchParams = await searchParams;
+  const { queryClient, queryKey } = clientKeyCreator("listingBulk", srchParams);
+  await prefetchListingBulk(queryClient, queryKey, srchParams);
 
-  console.log(data);
-
-  return <CardGrid<Listing> DisplayCard={ListingCard} displayData={data} />;
+  const dehydratedState = dehydrate(queryClient);
+  return (
+    <HydrationBoundary state={dehydratedState}>
+      <div>Hello WOrld!</div>
+    </HydrationBoundary>
+  );
 };
 
 export default NFTListings;

@@ -39,4 +39,4 @@ async function prefetchListingBulk(queryClient: QueryClient, queryKey: string[],
   });
 }
 
-export { fetchListingBulk, prefetchListingBulk };
+export { fetchListingBulk, prefetchListingBulk, type InputParams };
