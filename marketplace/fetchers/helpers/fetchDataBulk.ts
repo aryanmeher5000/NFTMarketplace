@@ -1,26 +1,20 @@
 import { graphApiClient, metadataApiClient } from "./apiClients";
-import { BasicNFTData, NFTMetadata, NFTMetadataBulk, Token } from "./interfaces";
+import { BasicMetadata, BasicNFTData, NFTMetadata, Token } from "./interfaces";
 
-interface GraphDataBulk<T extends BasicNFTData> {
-  [key: string]: T[];
+interface GraphDataBulk<G extends BasicNFTData> {
+  [key: string]: G[];
 }
 
-type ReturnData<T> = T & { metaData?: NFTMetadata["raw"] };
+interface NFTMetadataBulk {
+  nfts: BasicMetadata[];
+}
 
-/**
- * Fetches NFT data and metadata in bulk
- * @param endpoint The API endpoint type ("listing" or "auction")
- * @param query GraphQL query string
- * @param keyName Key name in the response that contains the NFT data
- * @param variables Variables for the GraphQL query
- * @returns Combined NFT data with metadata
- */
 async function fetchDataBulk<G extends BasicNFTData>(
   endpoint: "listing" | "auction",
   query: string,
   keyName: string,
   variables: Record<string, string | number>
-): Promise<ReturnData<G>[]> {
+) {
   const queryEndpoint = `/marketplace_${endpoint}/version/latest`;
 
   try {
@@ -64,7 +58,7 @@ async function fetchDataBulk<G extends BasicNFTData>(
     );
 
     // Check metadata response integrity
-    console.log(metadataResponse.data.nfts[0].contract);
+    console.log(metadataResponse.data.nfts[0]);
     if (!metadataResponse?.data?.nfts) {
       console.error(metadataResponse?.data);
       throw new Error("Failed to fetch NFT metadata batch. Invalid response structure.");

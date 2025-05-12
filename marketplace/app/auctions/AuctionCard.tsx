@@ -12,7 +12,7 @@ export interface CardInputProps {
   imgSrc?: string;
 }
 
-function AuctionCard({ minimumPrice, metadata }: Auction) {
+function AuctionCard({ startingPrice, metadata }: Auction) {
   return (
     <motion.div className="rounded-xl bg-card cursor-pointer" initial="hidden" animate="visible" variants={scaleUp}>
       <div className="overflow-hidden rounded-t-2xl">
@@ -24,7 +24,7 @@ function AuctionCard({ minimumPrice, metadata }: Auction) {
       <motion.div className="flex flex-col p-4 space-y-2 font-bold" initial="hidden" animate="visible" variants={slideIn}>
         <p className="text-lg">{metadata?.raw?.metadata?.name || "(Name Not Provided)"}</p>
         <div className="flex flex-row gap-1 items-center">
-          <p>{ethers.formatEther(minimumPrice)}</p>
+          <p>{ethers.formatEther(startingPrice)}</p>
           <FaEthereum />
         </div>
       </motion.div>

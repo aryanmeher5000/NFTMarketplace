@@ -1,8 +1,12 @@
 import { graphApiClient, metadataApiClient } from "./apiClients";
-import { BasicNFTData, NFTMetadata } from "./interfaces";
+import { BasicMetadata, BasicNFTData } from "./interfaces";
 
 interface GraphData<T extends BasicNFTData> {
   [key: string]: T;
+}
+
+interface NFTMetadata {
+  raw: BasicMetadata;
 }
 
 type ReturnData<T> = T & { metaData?: NFTMetadata["raw"] };

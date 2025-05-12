@@ -1,15 +1,29 @@
 "use client";
 import Image from "next/image";
-import fallbackImg from "@/public/imgPlaceholder2.jpg";
+import fallbackImage from "@/public/imgPlaceholder.jpg";
 import { useState } from "react";
 
-const ImgWithFallback = ({ imgSrc, style }: { imgSrc?: string; style?: string }) => {
+interface InputProps {
+  imgSrc?: string;
+  style?: string;
+}
+
+const ImgWithFallback = ({ imgSrc, style }: InputProps) => {
   const [imgErr, setImgErr] = useState(false);
+  const imageSrc = !imgErr && imgSrc ? imgSrc : fallbackImage;
 
-  // Ensure metadata image exists and is a valid URL
-  const imageSrc = !imgErr && imgSrc ? imgSrc : fallbackImg.src;
-
-  return <Image src={imageSrc} width={250} height={20} onError={() => setImgErr(true)} alt="NFT Image" className={style} />;
+  return (
+    <Image
+      src={imageSrc}
+      alt="NFT Image"
+      onError={() => setImgErr(true)}
+      className={style}
+      width={0}
+      height={0}
+      sizes="100vw"
+      style={{ width: "100%", height: "auto" }}
+    />
+  );
 };
 
 export default ImgWithFallback;

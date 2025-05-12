@@ -1,13 +1,21 @@
 import { QueryClient } from "@tanstack/react-query";
 import fetchDataBulk from "./helpers/fetchDataBulk";
-import { Listing } from "./helpers/interfaces";
+import { BasicMetadata, BasicNFTData } from "./helpers/interfaces";
 
 interface InputParams {
   page?: number;
   searchQuery?: string;
 }
 
-async function fetchListingBulk({ page = 1, searchQuery }: InputParams) {
+interface ListingGraphdata extends BasicNFTData {
+  price: string;
+}
+
+interface ListingData extends ListingGraphdata {
+  metadata?: BasicMetadata;
+}
+
+async function fetchListingBulk({ page = 1, searchQuery }: InputParams): Promise<ListingData[]> {
   const PAGE_SIZE = 12;
   const skip = PAGE_SIZE * (page - 1);
 
@@ -26,7 +34,7 @@ async function fetchListingBulk({ page = 1, searchQuery }: InputParams) {
       }
   `;
 
-  return await fetchDataBulk<Listing>("listing", graphQuery, "itemListeds", {
+  return await fetchDataBulk<ListingGraphdata>("listing", graphQuery, "itemListeds", {
     skip,
     ...(searchQuery ? { searchQuery } : {}),
   });
@@ -39,4 +47,4 @@ async function prefetchListingBulk(queryClient: QueryClient, queryKey: string[],
   });
 }
 
-export { fetchListingBulk, prefetchListingBulk, type InputParams };
+export { fetchListingBulk, prefetchListingBulk, type InputParams, type ListingData };

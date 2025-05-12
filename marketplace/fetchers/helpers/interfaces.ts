@@ -5,22 +5,18 @@ interface BasicMetadata {
   description?: string;
   tokenId: string;
   tokenUri?: string;
-  metadata: { name?: string; image?: string; attributes?: [{ value: string; trait_type: string }] };
+  raw: { metadata: { name?: string; image?: string; attributes?: { value: string; trait_type: string }[] } };
   collection?: { name?: string; bannerImageUrl?: string };
-}
-
-interface NFTMetadata {
-  raw: BasicMetadata;
-}
-
-interface NFTMetadataBulk {
-  nfts: BasicMetadata[];
 }
 
 interface BasicNFTData {
   id: string;
   nftAddress: string;
   tokenId: string;
+}
+
+interface NFTMetadata {
+  raw: BasicMetadata;
 }
 
 interface Token {
@@ -46,6 +42,10 @@ interface GraphListingDataBulk {
 
 interface Listing extends ListingData {
   metadata: NFTMetadata;
+}
+
+interface ListingBulk extends ListingData {
+  metadata: BasicMetadata;
 }
 
 /*----- Sold Listing Related Interfaces -----*/
@@ -120,8 +120,8 @@ interface Auctioned extends AuctionedData {
 /*----- Export Things -----*/
 
 export type {
+  BasicMetadata,
   NFTMetadata,
-  NFTMetadataBulk,
   BasicNFTData,
   Token,
   ListingData,
@@ -134,6 +134,7 @@ export type {
   GraphAuctionedData,
   GraphAuctionedDataBulk,
   Listing,
+  ListingBulk,
   Sold,
   Auction,
   Auctioned,
