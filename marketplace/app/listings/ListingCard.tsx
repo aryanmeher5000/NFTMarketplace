@@ -2,7 +2,8 @@
 
 import { slideIn } from "@/components/animations";
 import CardTemplate from "@/components/CardTemplate";
-import { ListingData } from "@/fetchers/fetchListingBulk";
+import { Separator } from "@/components/ui/separator";
+import { ListingDataBulk } from "@/fetchers/fetchListingBulk";
 import { ethers } from "ethers";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -14,7 +15,7 @@ export interface CardInputProps {
   imgSrc?: string;
 }
 
-function ListingCard({ id, price, metadata }: ListingData) {
+function ListingCard({ id, price, metadata }: ListingDataBulk) {
   const { push } = useRouter();
 
   return (
@@ -23,11 +24,15 @@ function ListingCard({ id, price, metadata }: ListingData) {
       CardContent={
         <motion.div className="flex flex-col p-4 space-y-2 font-bold" initial="hidden" animate="visible" variants={slideIn}>
           <p className="text-lg">{metadata?.raw.metadata.name || "(Name Not Provided)"}</p>
+
           <div className="flex flex-row gap-1 items-center">
             <p>{ethers.formatEther(price)}</p>
             <FaEthereum />
           </div>
-          <p>{metadata?.contract.name || "(Contract Name Unavailable)"}</p>
+
+          <Separator />
+
+          <p className="text-sm">{metadata?.collection?.name || "(Collectin Name Unavailable)"}</p>
         </motion.div>
       }
       onClick={() => push(`/listings/${id}`)}

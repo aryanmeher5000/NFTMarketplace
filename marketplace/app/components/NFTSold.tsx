@@ -1,7 +1,7 @@
 "use client";
 import { glowUp } from "@/components/animations";
 import DisplayDescription from "@/components/DisplayDescription";
-import DisplayTraits from "@/app/components/DisplayTraits";
+import DisplayTraits from "@/components/DisplayTraits";
 import ImgWithFallback from "@/components/ImgWithFallback";
 import { Separator } from "@/components/ui/separator";
 import { Sold } from "@/fetchers/helpers/interfaces";

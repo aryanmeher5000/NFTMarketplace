@@ -23,7 +23,7 @@ function CardTemplate({ imgSrc, onClick, CardContent, ExtraButtons = undefined }
       <div className="overflow-hidden rounded-t-2xl">
         <ImgWithFallback
           imgSrc={imgSrc}
-          style="w-full h-[300px] object-cover duration-300 hover:scale-105 hover:rounded-xl"
+          style="w-full h-[250px] object-cover duration-300 hover:scale-105 hover:rounded-xl"
         />
       </div>
 

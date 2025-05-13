@@ -1,10 +1,26 @@
 import { QueryClient } from "@tanstack/react-query";
 import fetchData from "./helpers/fetchData";
-import { Auction } from "./helpers/interfaces";
+import { BasicMetadata, BasicNFTData } from "./helpers/interfaces";
 
-async function fetchAuctionHelper(id: string, auctionTransactionHash: string) {
+interface AuctionGraphdata extends BasicNFTData {
+  highestBid: string;
+  highestBidder: string;
+  seller: string;
+  endTime: string;
+  newBidMades?: {
+    highestBid: string;
+    highestBidder: string;
+  };
+}
+
+interface AuctionData extends AuctionGraphdata {
+  metadata?: BasicMetadata;
+}
+
+async function fetchAuction(id: string, auctionTransactionHash: string) {
   const keyName = "auctionStarted";
-  const graphQuery = `query GetAuctionAndBids($id: String!) {
+  const extraDataKeyName = "newBidMades";
+  const graphQuery = `query GetAuctionAndBids($id: String!, $auctionTransactionHash: String!) {
         ${keyName}(id: $id) {
           id
           nftAddress
@@ -13,18 +29,18 @@ async function fetchAuctionHelper(id: string, auctionTransactionHash: string) {
           seller
           endTime
         },
-        newBidMades(auctionTransactionHash: $auctionTransactionHash) {
+        ${extraDataKeyName}(auctionTransactionHash: $auctionTransactionHash) {
           id
           newHighestBid
           newHighestBidder
         }
     }`;
 
-  return await fetchData<Auction>("auction", graphQuery, keyName, { id, auctionTransactionHash });
+  return await fetchData<AuctionGraphdata>("auction", graphQuery, keyName, { id, auctionTransactionHash }, extraDataKeyName);
 }
 
-async function fetchAuction(queryClient: QueryClient, queryKey: string[], id: string, auctionTransactionHash: string) {
-  await queryClient.prefetchQuery({ queryKey, queryFn: () => fetchAuctionHelper(id, auctionTransactionHash) });
+async function prefetchAuction(queryClient: QueryClient, queryKey: string[], id: string, auctionTransactionHash: string) {
+  await queryClient.prefetchQuery({ queryKey, queryFn: () => fetchAuction(id, auctionTransactionHash) });
 }
 
-export { fetchAuction, fetchAuctionHelper };
+export { prefetchAuction, fetchAuction, type AuctionData };

@@ -7,21 +7,22 @@ interface InputParams {
   searchQuery?: string;
 }
 
-interface ListingGraphdata extends BasicNFTData {
+interface ListingGraphdataBulk extends BasicNFTData {
   price: string;
 }
 
-interface ListingData extends ListingGraphdata {
+interface ListingDataBulk extends ListingGraphdataBulk {
   metadata?: BasicMetadata;
 }
 
-async function fetchListingBulk({ page = 1, searchQuery }: InputParams): Promise<ListingData[]> {
+async function fetchListingBulk({ page = 1, searchQuery }: InputParams): Promise<ListingDataBulk[]> {
   const PAGE_SIZE = 12;
   const skip = PAGE_SIZE * (page - 1);
+  const keyName = "itemListeds";
 
   const graphQuery = `
     query GetListingsBulk($skip: Int! ${searchQuery ? ", $searchQuery: String!" : ""}) {
-        itemListeds(
+        ${keyName}(
           skip: $skip,
           first:${PAGE_SIZE}
           ${searchQuery ? "where: {or: [{ seller_contains: $searchQuery }, { nftAddress_contains: $searchQuery }]}" : ""}
@@ -34,7 +35,7 @@ async function fetchListingBulk({ page = 1, searchQuery }: InputParams): Promise
       }
   `;
 
-  return await fetchDataBulk<ListingGraphdata>("listing", graphQuery, "itemListeds", {
+  return await fetchDataBulk<ListingGraphdataBulk>("listing", graphQuery, keyName, {
     skip,
     ...(searchQuery ? { searchQuery } : {}),
   });
@@ -47,4 +48,4 @@ async function prefetchListingBulk(queryClient: QueryClient, queryKey: string[],
   });
 }
 
-export { fetchListingBulk, prefetchListingBulk, type InputParams, type ListingData };
+export { fetchListingBulk, prefetchListingBulk, type InputParams, type ListingDataBulk };

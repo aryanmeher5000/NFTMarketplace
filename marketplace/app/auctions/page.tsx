@@ -1,12 +1,18 @@
-import CardGrid from "@/components/CardGrid";
-import fetchAuctionBulk from "@/fetchers/fetchAuctionBulk";
-import AuctionCard from "./AuctionCard";
+import { InputParams, prefetchAuctionBulk } from "@/fetchers/fetchAuctionBulk";
+import { clientKeyCreator } from "@/lib/clientNKeyCreator";
+import HydrationProvider from "@/providers/HydrationProvider";
 
-const NFTAuctions = async ({ searchParams }: { searchParams: Promise<{ page?: string }> }) => {
-  const params = await searchParams;
-  const data = await fetchAuctionBulk({ page: parseInt(params.page || "1") });
+const NFTAuctions = async ({ searchParams }: { searchParams: Promise<InputParams> }) => {
+  const srchParams = await searchParams;
+  const { queryKey, queryClient } = clientKeyCreator("auctionBulk", searchParams);
 
-  return <CardGrid DisplayCard={AuctionCard} displayData={data.data} />;
+  await prefetchAuctionBulk(queryClient, queryKey, srchParams);
+
+  return (
+    <HydrationProvider queryClient={queryClient}>
+      <div></div>
+    </HydrationProvider>
+  );
 };
 
 export default NFTAuctions;

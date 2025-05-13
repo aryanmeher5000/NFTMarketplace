@@ -1,5 +1,5 @@
 "use client";
-import DisplayTraits from "@/app/components/DisplayTraits";
+import DisplayTraits from "@/components/DisplayTraits";
 import DisplayDescription from "@/components/DisplayDescription";
 import ErrorMessage from "@/components/ErrorMessage";
 import ImgWithFallback from "@/components/ImgWithFallback";

@@ -1,15 +1,22 @@
-import NFTListing from "@/app/components/NFTListing";
 import ErrorMessage from "@/components/ErrorMessage";
-import fetchListing from "@/fetchers/fetchListing";
+import { prefetchListing } from "@/fetchers/fetchListing";
+import { clientKeyCreator } from "@/lib/clientNKeyCreator";
+import HydrationProvider from "@/providers/HydrationProvider";
+import ListingInfoDisplay from "./ListingInfoDisplay";
 
 const Listing = async ({ params }: { params: Promise<{ id: string }> }) => {
   const paramsVal = await params;
   const { id } = paramsVal;
   if (!id) return <ErrorMessage />;
 
-  const data = await fetchListing(id);
+  const { queryKey, queryClient } = clientKeyCreator("listing", {}, { id });
+  await prefetchListing(queryClient, queryKey, id);
 
-  return <NFTListing listing={data} />;
+  return (
+    <HydrationProvider queryClient={queryClient}>
+      <ListingInfoDisplay queryKey={queryKey} />
+    </HydrationProvider>
+  );
 };
 
 export default Listing;
