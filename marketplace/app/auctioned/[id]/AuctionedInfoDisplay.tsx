@@ -1,16 +1,20 @@
 "use client";
-import DisplayTraits from "@/components/DisplayTraits";
+
 import DisplayDescription from "@/components/DisplayDescription";
-import ErrorMessage from "@/components/ErrorMessage";
+import DisplayTraits from "@/components/DisplayTraits";
 import ImgWithFallback from "@/components/ImgWithFallback";
 import { Separator } from "@/components/ui/separator";
-import { Auctioned } from "@/fetchers/helpers/interfaces";
+import { fetchAuctioned } from "@/fetchers/fetchAuctioned";
+import { useQuery } from "@tanstack/react-query";
 import { ethers } from "ethers";
+import { useParams } from "next/navigation";
 import { FaEthereum } from "react-icons/fa";
 import { HiOutlineCollection } from "react-icons/hi";
 
-const NFTAuctioned = ({ auctioned }: { auctioned: Auctioned | null }) => {
-  if (!auctioned) return <ErrorMessage />;
+const AuctionedInfoDisplay = ({ queryKey }: { queryKey: string[] }) => {
+  const { id } = useParams<{ id: string }>();
+  const { data: auctioned } = useQuery({ queryKey, queryFn: () => fetchAuctioned(id) });
+
   return (
     <div className="space-y-4">
       <div className="lg:grid lg:gap-6 lg:grid-cols-3">
@@ -27,7 +31,7 @@ const NFTAuctioned = ({ auctioned }: { auctioned: Auctioned | null }) => {
 
             <div className="flex gap-2 items-center text-secondary-foreground font-semibold text-xl">
               <HiOutlineCollection />
-              <p>{auctioned?.metadata.raw.contract.name || "(Collection doesn't have name)"}</p>
+              <p>{auctioned?.metadata?.collection?.name || "(Collection doesn't have name)"}</p>
             </div>
           </div>
 
@@ -76,4 +80,4 @@ function DisplayInfo({ minPrice, price, buyer }: { minPrice: string; price: stri
   );
 }
 
-export default NFTAuctioned;
+export default AuctionedInfoDisplay;

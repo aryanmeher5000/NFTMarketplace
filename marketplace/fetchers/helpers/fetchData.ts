@@ -51,7 +51,7 @@ async function fetchData<G extends BasicNFTData>(
     //return data in more convinient form
     return {
       ...graphResponse.data.data[keyName],
-      metaData: metaData.data,
+      metadata: metaData.data,
       ...(extraDataKeyName ? { [extraDataKeyName]: graphResponse.data.data[extraDataKeyName] } : {}),
     };
   } catch (error) {
