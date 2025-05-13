@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import fallbackImage from "@/public/imgPlaceholder.jpg";
+import fallbackImage from "@/public/imgPlaceholder2.jpg";
 import { useState } from "react";
 
 interface InputProps {
