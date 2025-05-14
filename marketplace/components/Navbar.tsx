@@ -17,7 +17,7 @@ import { IoWalletOutline } from "react-icons/io5";
 import { LuScrollText } from "react-icons/lu";
 import { RiAuctionLine, RiDashboard2Line } from "react-icons/ri";
 import { RxHamburgerMenu } from "react-icons/rx";
-import { ConnectButton } from "@rainbow-me/rainbowkit";
+// import { ConnectButton } from "@rainbow-me/rainbowkit";
 
 interface NavOption {
   name: string;
@@ -33,8 +33,8 @@ interface IconButtonProps {
 
 const NAV_OPTIONS: NavOption[] = [
   { name: "Dashboard", href: "/dashboard", Icon: RiDashboard2Line },
-  { name: "Listings", href: "/listings", Icon: LuScrollText },
-  { name: "Auctions", href: "/auctions", Icon: RiAuctionLine },
+  { name: "Listings", href: "/listing", Icon: LuScrollText },
+  { name: "Auctions", href: "/auction", Icon: RiAuctionLine },
 ];
 
 const IconButton: FC<IconButtonProps> = ({ children, onClick, className = "" }) => (
@@ -112,7 +112,7 @@ const Navbar: FC = () => {
           <IoWalletOutline />
         </IconButton>
         <MobileMenu />
-        <ConnectButton />
+        {/* <ConnectButton /> */}
       </div>
     </div>
   );

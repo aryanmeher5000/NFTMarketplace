@@ -34,7 +34,7 @@ function AuctionCard({ id, startingPrice, transactionHash, metadata }: AuctionDa
           <p className="text-sm">{metadata?.collection?.name || "(Collection Name Unavailable)"}</p>
         </motion.div>
       }
-      onClick={() => push(`/auctions/${id}?auctionTransactionHash=${transactionHash}`)}
+      onClick={() => push(`/auction/${id}?auctionTransactionHash=${transactionHash}`)}
     />
   );
 }

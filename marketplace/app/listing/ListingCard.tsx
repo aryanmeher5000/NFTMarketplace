@@ -35,7 +35,7 @@ function ListingCard({ id, price, metadata }: ListingDataBulk) {
           <p className="text-sm">{metadata?.collection?.name || "(Collectin Name Unavailable)"}</p>
         </motion.div>
       }
-      onClick={() => push(`/listings/${id}`)}
+      onClick={() => push(`/listing/${id}`)}
     />
   );
 }
