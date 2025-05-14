@@ -17,7 +17,7 @@ import { IoWalletOutline } from "react-icons/io5";
 import { LuScrollText } from "react-icons/lu";
 import { RiAuctionLine, RiDashboard2Line } from "react-icons/ri";
 import { RxHamburgerMenu } from "react-icons/rx";
-// import { ConnectButton } from "@rainbow-me/rainbowkit";
+import { ConnectButton } from "@rainbow-me/rainbowkit";
 
 interface NavOption {
   name: string;
@@ -112,7 +112,7 @@ const Navbar: FC = () => {
           <IoWalletOutline />
         </IconButton>
         <MobileMenu />
-        {/* <ConnectButton /> */}
+        <ConnectButton label="Connect" chainStatus="icon" showBalance={false} accountStatus={"avatar"} />
       </div>
     </div>
   );

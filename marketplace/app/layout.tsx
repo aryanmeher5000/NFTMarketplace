@@ -3,7 +3,7 @@ import Navbar from "@/components/Navbar";
 import { Toaster } from "sonner";
 import "@rainbow-me/rainbowkit/styles.css";
 import QueryClientProvider from "@/providers/QueryClientProvider";
-// import WalletProvider from "@/providers/WalletProvider";
+import WalletProvider from "@/providers/WalletProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -25,15 +25,15 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}>
         <QueryClientProvider>
-          {/* <WalletProvider> */}
-          <nav>
-            <Navbar />
-          </nav>
+          <WalletProvider>
+            <nav>
+              <Navbar />
+            </nav>
 
-          <main className="p-4">{children}</main>
+            <main className="p-4">{children}</main>
 
-          <Toaster />
-          {/* </WalletProvider> */}
+            <Toaster />
+          </WalletProvider>
         </QueryClientProvider>
       </body>
     </html>
