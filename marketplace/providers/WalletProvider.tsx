@@ -1,5 +1,6 @@
 "use client";
 
+import useGetCurrentTheme from "@/hooks/useGetCurrentTheme";
 import { connectorsForWallets, darkTheme, getDefaultWallets, RainbowKitProvider } from "@rainbow-me/rainbowkit";
 import { PropsWithChildren } from "react";
 import { createConfig, http, WagmiProvider } from "wagmi";
@@ -48,9 +49,11 @@ const config = createConfig({
 });
 
 const WalletProvider = ({ children }: PropsWithChildren) => {
+  const theme = useGetCurrentTheme();
+
   return (
     <WagmiProvider config={config}>
-      <RainbowKitProvider theme={darkTheme()}>{children}</RainbowKitProvider>
+      <RainbowKitProvider theme={theme[0] === "dark" ? darkTheme() : null}>{children}</RainbowKitProvider>
     </WagmiProvider>
   );
 };

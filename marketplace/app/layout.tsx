@@ -23,14 +23,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <QueryClientProvider>
           <WalletProvider>
             <nav>
               <Navbar />
             </nav>
 
-            <main className="p-4">{children}</main>
+            <main className="p-4 bg-background">{children}</main>
 
             <Toaster />
           </WalletProvider>
