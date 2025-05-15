@@ -30,6 +30,8 @@ export default function RootLayout({
               <Navbar />
             </nav>
 
+            <div className="h-[65px] w-full" />
+
             <main className="p-4 bg-background">{children}</main>
 
             <Toaster />
