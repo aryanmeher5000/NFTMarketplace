@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import useGetCurrentTheme from "@/hooks/useGetCurrentTheme";
-import logo from "@/public/ocean-svgrepo-com.svg";
+import logo from "@/public/artOceanLogo.svg";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import Image from "next/image";
 import Link from "next/link";

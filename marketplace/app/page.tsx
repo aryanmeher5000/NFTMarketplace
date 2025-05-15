@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import logo from "@/public/ocean-svgrepo-com.svg";
-import bgImg from "@/public/oceanBackground.jpg";
+import logo from "@/public/artOceanLogo.svg";
+import bgImg from "@/public/hpBackground.jpg";
 import hpListing from "@/public/hpListing.png";
 import hpAuction from "@/public/hpAuction.png";
 import hpInsight from "@/public/hpInsight.png";
