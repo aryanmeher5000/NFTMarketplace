@@ -13,7 +13,7 @@ import { ConnectButton } from "@rainbow-me/rainbowkit";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FC } from "react";
+import { FC, useEffect, useState } from "react";
 import { FaMoon, FaPlus, FaSun } from "react-icons/fa6";
 import { LuScrollText } from "react-icons/lu";
 import { MdOutlineSell } from "react-icons/md";
@@ -30,11 +30,32 @@ const NAV_OPTIONS: { name: string; href: string; Icon: FC }[] = [
 
 const Navbar: FC = () => {
   const { push } = useRouter();
+  const [showNavbar, setShowNavbar] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      // Hide on scroll down, show on scroll up
+      if (currentScrollY > lastScrollY && currentScrollY > 50) setShowNavbar(false);
+      else setShowNavbar(true);
+
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [lastScrollY]);
 
   return (
-    <div className="flex items-center justify-between gap-2 p-2 bg-transparent/10 border-b-2 border-border fixed top-0 backdrop-blur-sm z-50 w-full h-[65px]">
+    <div
+      className={`fixed top-0 z-50 w-full h-[65px] transition-transform duration-300 
+        ${showNavbar ? "translate-y-0" : "-translate-y-full"}
+        flex items-center justify-between gap-2 p-2 bg-transparent/10 border-b-2 border-border backdrop-blur-sm`}
+    >
       <MobileNavigation />
-
       <div
         className="flex items-center space-x-2 cursor-pointer hover:opacity-90 transition-opacity"
         onClick={() => push("/")}
@@ -42,9 +63,7 @@ const Navbar: FC = () => {
         <Image src={logo} alt="ArtOcean Logo" className="size-10 md:size-12 rounded-full" />
         <p className="text-xl md:text-2xl font-bold">ArtOcean</p>
       </div>
-
       <DesktopNavigation />
-
       <div className="flex gap-2 items-center">
         <SellButton />
 
@@ -109,7 +128,7 @@ function DarkLightMode() {
 
   const toggleTheme = () => {
     const newTheme = currTheme === "dark" ? "light" : "dark";
-    setCurrTheme(newTheme); // updates state and class
+    setCurrTheme(newTheme);
   };
 
   return (
@@ -134,7 +153,7 @@ function SellButton() {
 function ConnectionButton() {
   return (
     <div>
-      <ConnectButton label="Add" chainStatus="none" accountStatus={{ smallScreen: "avatar", largeScreen: "avatar" }} />
+      <ConnectButton label="Add" chainStatus="none" accountStatus="avatar" />
     </div>
   );
 }

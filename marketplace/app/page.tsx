@@ -22,7 +22,7 @@ export default function Home() {
   const socialLinks = [{ name: "Instagram", href: "https://instagram.com/artocean", icon: FaInstagram }];
 
   return (
-    <div className="m-[-16px]">
+    <div className="m-[-16px] mt-[-75px]">
       <div
         className="relative flex items-center justify-center h-screen w-full bg-cover bg-center"
         style={{ backgroundImage: `url(${bgImg.src})` }}
