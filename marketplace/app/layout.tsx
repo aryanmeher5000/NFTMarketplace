@@ -25,17 +25,17 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <QueryClientProvider>
-          <WalletProvider>
-            <nav>
-              <Navbar />
-            </nav>
+          {/* <WalletProvider> */}
+          <nav>
+            <Navbar />
+          </nav>
 
-            <div className="h-[65px] w-full" />
+          <div className="h-[65px] w-full" />
 
-            <main className="p-4 bg-background">{children}</main>
+          <main className="p-4 bg-background">{children}</main>
 
-            <Toaster />
-          </WalletProvider>
+          <Toaster />
+          {/* </WalletProvider> */}
         </QueryClientProvider>
       </body>
     </html>

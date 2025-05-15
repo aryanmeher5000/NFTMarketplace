@@ -8,6 +8,7 @@ import { ethers } from "ethers";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { FaEthereum } from "react-icons/fa";
+import BuyItem from "./BuyItem";
 
 export interface CardInputProps {
   name?: string;
@@ -22,19 +23,22 @@ function ListingCard({ id, price, metadata }: ListingDataBulk) {
     <CardTemplate
       imgSrc={metadata?.raw.metadata.image}
       CardContent={
-        <motion.div className="flex flex-col p-4 space-y-2 font-bold" initial="hidden" animate="visible" variants={slideIn}>
-          <p className="text-lg">{metadata?.raw.metadata.name || "(Name Not Provided)"}</p>
+        <motion.div className="flex flex-col gap-2 p-4" initial="hidden" animate="visible" variants={slideIn}>
+          <div className="flex flex-row justify-between items-center font-bold">
+            <p className="truncate max-w-[75%]">{metadata?.raw.metadata.name || "(Item Name Unavailable)"}</p>
 
-          <div className="flex flex-row gap-1 items-center">
-            <p>{ethers.formatEther(price)}</p>
-            <FaEthereum />
+            <div className="flex flex-row gap-1 items-center truncate max-w-[25%]">
+              <p className="truncate">{ethers.formatEther(price)}</p>
+              <FaEthereum />
+            </div>
           </div>
 
           <Separator />
 
-          <p className="text-sm">{metadata?.collection?.name || "(Collectin Name Unavailable)"}</p>
+          <p className="text-sm truncate max-w-full">{metadata?.collection?.name || "(Collection Name Unavailable)"}</p>
         </motion.div>
       }
+      ExtraButtons={<BuyItem />}
       onClick={() => push(`/listing/${id}`)}
     />
   );

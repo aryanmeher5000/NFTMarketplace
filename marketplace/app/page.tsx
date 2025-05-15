@@ -59,8 +59,8 @@ export default function Home() {
 
       <Separator />
 
-      <div className="flex flex-col items-center justify-center w-full min-h-screen px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full">
+      <div className="flex flex-col items-center justify-center w-full min-h-screen">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full md:bg-card md:rounded-2xl p-4 md:p-8">
           <motion.div variants={fadeInLeft} className="col-span-1">
             <Image src={hpListing} alt="Top NFT Listings" className="w-full" />
           </motion.div>
@@ -102,11 +102,7 @@ export default function Home() {
       <Separator />
 
       <div className="flex flex-col items-center justify-center w-full min-h-screen px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full">
-          <motion.div variants={fadeInLeft} className="col-span-1">
-            <Image src={hpAuction} alt="Top NFT Listings" className="w-full rounded-2xl shadow-lg" />
-          </motion.div>
-
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full md:bg-card md:rounded-2xl p-4 md:p-8">
           <motion.div
             className="col-span-1 md:col-span-2 w-full flex flex-col justify-center space-y-6"
             variants={staggerContainer}
@@ -124,6 +120,10 @@ export default function Home() {
               <li>Transparent bidding history and fair competition</li>
               <li>Stay on top of hot auctions ending soon</li>
             </ul>
+          </motion.div>
+
+          <motion.div variants={fadeInLeft} className="col-span-1">
+            <Image src={hpAuction} alt="Top NFT Auctions" className="w-full rounded-2xl shadow-lg" />
           </motion.div>
         </div>
 
@@ -144,9 +144,9 @@ export default function Home() {
       <Separator />
 
       <div className="flex flex-col items-center justify-center w-full min-h-screen px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full md:bg-card md:rounded-2xl p-4 md:p-8">
           <motion.div variants={fadeInLeft} className="col-span-1">
-            <Image src={hpInsight} alt="Top NFT Listings" className="w-full rounded-2xl shadow-lg" />
+            <Image src={hpInsight} alt="Top NFT Insights" className="w-full rounded-2xl shadow-lg" />
           </motion.div>
 
           <motion.div
@@ -172,11 +172,7 @@ export default function Home() {
       <Separator />
 
       <div className="flex flex-col items-center justify-center w-full min-h-screen px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full">
-          <motion.div variants={fadeInLeft} className="col-span-1">
-            <Image src={hpTrust} alt="Top NFT Listings" className="w-full rounded-2xl shadow-lg" />
-          </motion.div>
-
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full md:bg-card md:rounded-2xl p-4 md:p-8">
           <motion.div
             className="col-span-1 md:col-span-2 w-full flex flex-col justify-center space-y-6"
             variants={staggerContainer}
@@ -194,6 +190,10 @@ export default function Home() {
               <li>Zero-tolerance for plagiarism or scams</li>
               <li>Community-rated trust system for transparency</li>
             </ul>
+          </motion.div>
+
+          <motion.div variants={fadeInLeft} className="col-span-1">
+            <Image src={hpTrust} alt="Must Trusted" className="w-full rounded-2xl shadow-lg" />
           </motion.div>
         </div>
       </div>

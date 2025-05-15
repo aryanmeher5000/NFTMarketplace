@@ -9,7 +9,9 @@ import { Separator } from "@/components/ui/separator";
 const BuyItem = () => {
   return (
     <Dialog>
-      <DialogTrigger>But This Item</DialogTrigger>
+      <DialogTrigger className="w-full pb-2 px-2">
+        <Button className="w-full">Buy This Item</Button>
+      </DialogTrigger>
       <DialogContent onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="text-center mb-4">Buy This Item</DialogTitle>
