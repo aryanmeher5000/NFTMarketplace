@@ -79,3 +79,31 @@ body {
   -ms-overflow-style: none; /* for Internet Explorer and Edge */
   scrollbar-width: none; /* for Firefox */
 }
+
+.buyButton {
+  background-color: oklch(58.8% 0.158 241.966);
+  font-weight: 700;
+  font-size: medium;
+  color: oklch(96.8% 0.007 247.896);
+}
+
+.sellButton {
+  background-color: oklch(72.3% 0.219 149.579);
+  font-weight: 700;
+  font-size: medium;
+  color: oklch(96.8% 0.007 247.896);
+}
+
+.updateButton {
+  background-color: oklch(90.5% 0.182 98.111);
+  font-weight: 700;
+  font-size: medium;
+  color: oklch(96.8% 0.007 247.896);
+}
+
+.deleteButton {
+  background-color: oklch(63.7% 0.237 25.331);
+  font-weight: 700;
+  font-size: medium;
+  color: oklch(96.8% 0.007 247.896);
+}

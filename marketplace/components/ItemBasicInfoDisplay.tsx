@@ -89,16 +89,16 @@ const ContractInfoDisplay = ({ metadata, tokenId }: { metadata?: BasicMetadata; 
         </p>
       </div>
 
-      <div className="space-y-2 font-medium border-2 border-border p-3 rounded-lg w-fit bg-card/50">
-        <p className="text-xs md:text-sm flex items-center gap-2">
-          <span className="text-muted-foreground">Contract:</span>
-          <code className="bg-blue-500/10 px-2 py-1 rounded text-blue-300 truncate">{metadata?.contract.address}</code>
-        </p>
+      <div className="space-y-2 font-medium border-2 border-border p-3 rounded-lg w-fit bg-card/50 max-w-full">
+        <div className="text-xs md:text-sm flex items-center gap-2">
+          <p className="text-muted-foreground">Contract: </p>
+          <p className="bg-blue-500/10 px-2 py-1 rounded text-blue-300 truncate">{metadata?.contract.address}</p>
+        </div>
 
-        <p className="text-xs md:text-sm flex items-center gap-2">
-          <span className="text-muted-foreground">Token ID:</span>
-          <code className="bg-purple-500/10 px-2 py-1 rounded text-purple-300 truncate">{tokenId}</code>
-        </p>
+        <div className="text-xs md:text-sm flex items-center gap-2">
+          <p className="text-muted-foreground">Token ID: </p>
+          <p className="bg-purple-500/10 px-2 py-1 rounded text-purple-300 truncate">{tokenId}</p>
+        </div>
       </div>
     </motion.div>
   );

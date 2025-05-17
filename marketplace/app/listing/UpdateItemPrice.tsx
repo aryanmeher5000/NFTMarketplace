@@ -10,7 +10,9 @@ import { Input } from "@/components/ui/input";
 const UpdateItemPrice = () => {
   return (
     <Dialog>
-      <DialogTrigger>Update Price</DialogTrigger>
+      <DialogTrigger asChild>
+        <Button className="updateButton">Update Price</Button>
+      </DialogTrigger>
       <DialogContent onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="text-center mb-4">Update Item Price</DialogTitle>

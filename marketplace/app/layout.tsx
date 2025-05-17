@@ -5,6 +5,7 @@ import "@rainbow-me/rainbowkit/styles.css";
 import QueryClientProvider from "@/providers/QueryClientProvider";
 import WalletProvider from "@/providers/WalletProvider";
 import "./globals.css";
+import ReactQueryDevtoolsConfig from "@/components/DevtoolsProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,6 +26,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <QueryClientProvider>
+          <ReactQueryDevtoolsConfig />
           {/* <WalletProvider> */}
           <nav>
             <Navbar />

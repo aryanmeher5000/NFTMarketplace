@@ -9,6 +9,7 @@ import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { FaEthereum } from "react-icons/fa";
 import BuyItem from "./BuyItem";
+import getQueryClient from "@/lib/getQueryClient";
 
 export interface CardInputProps {
   name?: string;
@@ -16,8 +17,10 @@ export interface CardInputProps {
   imgSrc?: string;
 }
 
-function ListingCard({ id, price, metadata }: ListingDataBulk) {
+function ListingCard(data: ListingDataBulk) {
   const { push } = useRouter();
+  const { id, price, metadata } = data;
+  const queryClient = getQueryClient();
 
   return (
     <CardTemplate
@@ -39,7 +42,10 @@ function ListingCard({ id, price, metadata }: ListingDataBulk) {
         </motion.div>
       }
       ExtraButtons={<BuyItem />}
-      onClick={() => push(`/listing/${id}`)}
+      onClick={() => {
+        queryClient.setQueryData(["listing", id], data);
+        push(`/listing/${id}`);
+      }}
     />
   );
 }
