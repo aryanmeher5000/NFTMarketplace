@@ -9,8 +9,10 @@ import { Separator } from "@/components/ui/separator";
 const BuyItem = () => {
   return (
     <Dialog>
-      <DialogTrigger asChild className="baseButton buyButton w-full pb-2 px-2">
-        <Button>Buy This Item</Button>
+      <DialogTrigger asChild>
+        <div className="w-full pb-2 px-2">
+          <Button className="baseButton buyButton w-full">Buy This Item</Button>
+        </div>
       </DialogTrigger>
       <DialogContent onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>

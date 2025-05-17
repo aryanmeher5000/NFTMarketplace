@@ -1,3 +1,4 @@
+import DataNotAvailable from "./DataNotAvailable";
 import GridPagination from "./Pagination";
 
 interface InputProps<T> {
@@ -6,12 +7,7 @@ interface InputProps<T> {
 }
 
 const CardGrid = <T,>({ DisplayCard, displayData }: InputProps<T>) => {
-  if (!displayData || displayData.length === 0)
-    return (
-      <div className="p-4 text-center text-muted-foreground">
-        <p>No items available currently, please check back later!</p>
-      </div>
-    );
+  if (!displayData || displayData.length === 0) return <DataNotAvailable />;
 
   return (
     <div>
@@ -21,7 +17,7 @@ const CardGrid = <T,>({ DisplayCard, displayData }: InputProps<T>) => {
         ))}
       </div>
       <div className="flex justify-center mt-6">
-        <GridPagination />
+        <GridPagination hasNextPage={displayData.length < 12} />
       </div>
     </div>
   );

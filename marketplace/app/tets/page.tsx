@@ -1,13 +1,5 @@
-"use client";
-
-import { Button } from "@/components/ui/button";
-
 const Tets = () => {
-  return (
-    <div>
-      <Button className="deleteButton">Thing</Button>
-    </div>
-  );
+  return <div></div>;
 };
 
 export default Tets;

@@ -1,32 +1,35 @@
 "use client";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
-import { useSearchParams } from "next/navigation";
 
-function GridPagination() {
-  "use client";
+import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@/components/ui/pagination";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Button } from "./ui/button";
+import { FaArrowLeft } from "react-icons/fa6";
+import { FaArrowRight } from "react-icons/fa6";
+
+function GridPagination({ hasNextPage }: { hasNextPage: boolean }) {
   const params = useSearchParams();
+  const { push } = useRouter();
   const currentPage = parseInt(params.get("page") || "1");
 
   return (
     <Pagination>
-      <PaginationContent>
+      <PaginationContent style={{ gap: "12px" }}>
         <PaginationItem>
-          <PaginationPrevious href={`?page=${currentPage === 1 ? 1 : currentPage - 1}`} />
+          <Button variant="outline" disabled={currentPage <= 1} onClick={() => push(`/page=${currentPage - 1}`)}>
+            <FaArrowLeft />
+            Previous
+          </Button>
         </PaginationItem>
 
         <PaginationItem>
-          <PaginationEllipsis />
+          <PaginationLink isActive>{currentPage}</PaginationLink>
         </PaginationItem>
 
         <PaginationItem>
-          <PaginationNext href={`?page=${currentPage + 1}`} />
+          <Button variant="outline" disabled={!hasNextPage} onClick={() => push(`/page=${currentPage + 1}`)}>
+            Next
+            <FaArrowRight />
+          </Button>
         </PaginationItem>
       </PaginationContent>
     </Pagination>

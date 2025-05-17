@@ -21,9 +21,9 @@ import { RiAuctionLine, RiDashboard2Line } from "react-icons/ri";
 import { RxHamburgerMenu } from "react-icons/rx";
 
 const NAV_OPTIONS: { name: string; href: string; Icon: FC }[] = [
-  { name: "Dashboard", href: "/dashboard", Icon: RiDashboard2Line },
-  { name: "Listings", href: "/listing", Icon: LuScrollText },
-  { name: "Auctions", href: "/auction", Icon: RiAuctionLine },
+  { name: "Dashboard", href: "/dashboard?queryType=listing", Icon: RiDashboard2Line },
+  { name: "Listings", href: "/listing?page=1", Icon: LuScrollText },
+  { name: "Auctions", href: "/auction?page=1", Icon: RiAuctionLine },
   { name: "Activity", href: "/activity", Icon: RiAuctionLine },
   { name: "Create", href: "/create", Icon: FaPlus },
 ];

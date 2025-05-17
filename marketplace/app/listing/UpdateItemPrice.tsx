@@ -1,18 +1,21 @@
 "use client";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import Image from "next/image";
-import imge from "@/public/imgPlaceholder2.jpg";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import imge from "@/public/imgPlaceholder2.jpg";
+import Image from "next/image";
 
 const UpdateItemPrice = () => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button className="updateButton">Update Price</Button>
+        <div className="px-2 pb-2">
+          <Button className="baseButton updateButton">Update Price</Button>
+        </div>
       </DialogTrigger>
+
       <DialogContent onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="text-center mb-4">Update Item Price</DialogTitle>
@@ -59,7 +62,7 @@ const UpdateItemPrice = () => {
 
             <Separator className="my-4" />
 
-            <Button className="w-full">Update Item Price</Button>
+            <Button className="w-full baseButton updateButton">Update Item Price</Button>
 
             <Separator className="my-4" />
 
