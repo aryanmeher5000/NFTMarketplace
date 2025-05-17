@@ -3,13 +3,13 @@
 import { slideIn } from "@/components/animations";
 import CardTemplate from "@/components/CardTemplate";
 import { Separator } from "@/components/ui/separator";
-import { ListingDataBulk } from "@/fetchers/fetchListingBulk";
 import { ethers } from "ethers";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { FaEthereum } from "react-icons/fa";
-import BuyItem from "./BuyItem";
+import BuyItem from "../../components/BuyItem";
 import getQueryClient from "@/lib/getQueryClient";
+import { ListingData } from "@/fetchers/helpers/interfaces";
 
 export interface CardInputProps {
   name?: string;
@@ -17,7 +17,7 @@ export interface CardInputProps {
   imgSrc?: string;
 }
 
-function ListingCard(data: ListingDataBulk) {
+function ListingCard({ data }: { data: ListingData }) {
   const { push } = useRouter();
   const { id, price, metadata } = data;
   const queryClient = getQueryClient();
@@ -38,10 +38,12 @@ function ListingCard(data: ListingDataBulk) {
 
           <Separator />
 
-          <p className="text-sm truncate max-w-full">{metadata?.collection?.name || "(Collection Name Unavailable)"}</p>
+          <p className="text-sm truncate max-w-full">
+            {metadata?.collection?.name || metadata?.contract.name || "(Collection Name Unavailable)"}
+          </p>
         </motion.div>
       }
-      ExtraButtons={<BuyItem />}
+      ExtraButtons={<BuyItem listing={data} />}
       onClick={() => {
         queryClient.setQueryData(["listing", id], data);
         push(`/listing/${id}`);

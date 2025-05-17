@@ -69,7 +69,7 @@ const Navbar: FC = () => {
 
         <DarkLightMode />
 
-        {/* <ConnectionButton /> */}
+        <ConnectionButton />
       </div>
     </div>
   );

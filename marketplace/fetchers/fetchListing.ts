@@ -1,15 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import fetchData from "./helpers/fetchData";
-import { BasicMetadata, BasicNFTData } from "./helpers/interfaces";
-
-interface ListingGraphdata extends BasicNFTData {
-  price: string;
-  seller: string;
-}
-
-interface ListingData extends ListingGraphdata {
-  metadata: BasicMetadata;
-}
+import { ListingGraphdata } from "./helpers/interfaces";
 
 async function fetchListing(id: string) {
   const keyName = "itemListed";
@@ -30,4 +21,4 @@ async function prefetchListing(queryClient: QueryClient, queryKey: string[], id:
   return await queryClient.prefetchQuery({ queryKey, queryFn: () => fetchListing(id) });
 }
 
-export { fetchListing, prefetchListing, type ListingData };
+export { fetchListing, prefetchListing };

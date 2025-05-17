@@ -1,5 +1,5 @@
 import { graphApiClient, metadataApiClient } from "./apiClients";
-import { BasicMetadata, BasicNFTData, NFTMetadata, Token } from "./interfaces";
+import { BasicMetadata, BasicNFTData, Token } from "./interfaces";
 
 interface GraphDataBulk<G extends BasicNFTData> {
   [key: string]: G[];
@@ -65,7 +65,7 @@ async function fetchDataBulk<G extends BasicNFTData>(
     }
 
     // Index metadata for faster retrieval
-    const metadataMap = new Map<string, NFTMetadata["raw"]>();
+    const metadataMap = new Map<string, BasicMetadata>();
     metadataResponse.data.nfts.forEach((nft) => {
       const key = `${nft.contract.address}-${nft.tokenId}`;
       metadataMap.set(key.toLowerCase(), nft);
@@ -75,7 +75,7 @@ async function fetchDataBulk<G extends BasicNFTData>(
     return nftData.map((item) => {
       const metadataKey = `${item.nftAddress}-${item.tokenId}`.toLowerCase();
       const metadata = metadataMap.get(metadataKey);
-      return { ...item, metaData: metadata };
+      return { ...item, metadata: metadata };
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);

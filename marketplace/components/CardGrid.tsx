@@ -3,7 +3,7 @@ import GridPagination from "./Pagination";
 
 interface InputProps<T> {
   displayData: T[] | null;
-  DisplayCard: React.FC<T>;
+  DisplayCard: React.FC<{ data: T }>;
 }
 
 const CardGrid = <T,>({ DisplayCard, displayData }: InputProps<T>) => {
@@ -13,7 +13,7 @@ const CardGrid = <T,>({ DisplayCard, displayData }: InputProps<T>) => {
     <div>
       <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4">
         {displayData?.map((data, index) => (
-          <DisplayCard key={index} {...data} />
+          <DisplayCard key={index} data={data} />
         ))}
       </div>
       <div className="flex justify-center mt-6">

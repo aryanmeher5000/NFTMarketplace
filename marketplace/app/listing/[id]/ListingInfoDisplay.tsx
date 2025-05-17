@@ -1,14 +1,16 @@
 "use client";
 
 import ItemBasicInfoDisplay from "@/components/ItemBasicInfoDisplay";
-import { fetchListing, ListingData } from "@/fetchers/fetchListing";
+import { fetchListing } from "@/fetchers/fetchListing";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { formatEther } from "viem";
-import BuyItem from "../BuyItem";
+import BuyItem from "../../../components/BuyItem";
 import { FaEthereum } from "react-icons/fa6";
 import { Separator } from "@/components/ui/separator";
-import UpdateItemPrice from "../UpdateItemPrice";
+import UpdateItemPrice from "../../../components/UpdateItemPrice";
+import { ListingData } from "@/fetchers/helpers/interfaces";
+import DelistItem from "@/components/DelistItem";
 
 const ListingInfoDisplay = () => {
   const { id } = useParams<{ id: string }>();
@@ -32,7 +34,7 @@ function BuyItemAdminActions({ listing }: { listing: ListingData }) {
             <p>{formatEther(BigInt(listing.price))}</p>
             <FaEthereum />
           </div>
-          <BuyItem />
+          <BuyItem listing={listing} />
         </div>
       </div>
 
@@ -42,9 +44,9 @@ function BuyItemAdminActions({ listing }: { listing: ListingData }) {
         <p className="text-muted-foreground text-sm mb-4">Admin Actions</p>
 
         <div className="flex items-center gap-4 w-full">
-          <UpdateItemPrice />
+          <UpdateItemPrice listing={listing} />
 
-          <UpdateItemPrice />
+          <DelistItem listing={listing} />
         </div>
       </div>
     </div>
