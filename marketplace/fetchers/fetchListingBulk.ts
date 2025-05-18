@@ -24,6 +24,7 @@ async function fetchListingBulk({ page = 1, searchQuery }: InputParams): Promise
           tokenId
           price
           seller
+          blockTimestamp
         }
       }
   `;

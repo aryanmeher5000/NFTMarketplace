@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import UpdateItemPrice from "../../../components/UpdateItemPrice";
 import { ListingData } from "@/fetchers/helpers/interfaces";
 import DelistItem from "@/components/DelistItem";
+import DataNotFound from "@/components/DataNotFound";
 
 const ListingInfoDisplay = () => {
   const { id } = useParams<{ id: string }>();
@@ -19,7 +20,7 @@ const ListingInfoDisplay = () => {
     queryFn: () => fetchListing(id),
   });
 
-  if (!listing) return;
+  if (!listing) return <DataNotFound />;
 
   return <ItemBasicInfoDisplay data={listing} MainComponent={<BuyItemAdminActions listing={listing} />} />;
 };

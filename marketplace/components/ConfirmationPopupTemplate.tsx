@@ -125,15 +125,12 @@ const ConfirmationPopupTemplate = ({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <div className="w-full px-2 pb-2">
-          <Button className={`baseButton ${buttonStyle} w-full`}>{buttonText}</Button>
-        </div>
+        <Button className={`baseButton ${buttonStyle} w-full`}>{buttonText}</Button>
       </DialogTrigger>
 
       <DialogContent onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="text-center mb-4">{dialogContent.title}</DialogTitle>
-          <Separator />
         </DialogHeader>
 
         {dialogContent.content}

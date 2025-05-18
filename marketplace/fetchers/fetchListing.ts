@@ -11,6 +11,7 @@ async function fetchListing(id: string) {
               tokenId
               seller
               price
+              blockTimestamp
              }
          }`;
 

@@ -1,6 +1,7 @@
 import { InputParams, prefetchAuctionBulk } from "@/fetchers/fetchAuctionBulk";
 import { clientKeyCreator } from "@/lib/clientNKeyCreator";
 import HydrationProvider from "@/providers/HydrationProvider";
+import AuctionsManager from "./AuctionsManager";
 
 const NFTAuctions = async ({ searchParams }: { searchParams: Promise<InputParams> }) => {
   const srchParams = await searchParams;
@@ -10,7 +11,7 @@ const NFTAuctions = async ({ searchParams }: { searchParams: Promise<InputParams
 
   return (
     <HydrationProvider queryClient={queryClient}>
-      <div></div>
+      <AuctionsManager queryKey={queryKey} />
     </HydrationProvider>
   );
 };

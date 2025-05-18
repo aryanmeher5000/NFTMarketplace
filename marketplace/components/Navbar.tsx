@@ -111,7 +111,7 @@ function MobileNavigation() {
             <DropdownMenuItem
               key={name}
               onClick={() => push(href)}
-              className="p-4 border-b-2 border-border rounded-none flex text-xl items-center ml-2 gap-4"
+              className="p-4 border-b-2 border-border rounded-none flex items-center ml-2 gap-4 font-bold"
             >
               {<Icon />}
               {name}

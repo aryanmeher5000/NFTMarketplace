@@ -9,8 +9,7 @@ async function fetchData<G extends BasicNFTData>(
   endpoint: "listing" | "auction",
   query: string,
   keyName: string,
-  variables: Record<string, string | number>,
-  extraDataKeyName?: string
+  variables: Record<string, string | number>
 ) {
   const queryEndpoint = `/marketplace_${endpoint}/version/latest`;
   try {
@@ -52,7 +51,6 @@ async function fetchData<G extends BasicNFTData>(
     return {
       ...graphResponse.data.data[keyName],
       metadata: metaData.data,
-      ...(extraDataKeyName ? { [extraDataKeyName]: graphResponse.data.data[extraDataKeyName] } : {}),
     };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);

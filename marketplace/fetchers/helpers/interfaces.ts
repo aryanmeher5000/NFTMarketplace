@@ -13,6 +13,8 @@ interface BasicNFTData {
   id: string;
   nftAddress: string;
   tokenId: string;
+  seller: string;
+  blockTimestamp: string;
 }
 
 interface Token {
@@ -24,13 +26,25 @@ interface Token {
 /*----- Listing Related Interfaces -----*/
 interface ListingGraphdata extends BasicNFTData {
   price: string;
-  seller: string;
 }
 
 interface ListingData extends ListingGraphdata {
   metadata?: BasicMetadata;
 }
 
+/*----- Auction Related Interfaces -----*/
+interface AuctionGraphdata extends BasicNFTData {
+  highestBid: string;
+  highestBidder: string;
+  startingPrice: string;
+  transactionHash: string;
+  endTime: string;
+}
+
+interface AuctionData extends AuctionGraphdata {
+  metadata?: BasicMetadata;
+}
+
 /*----- Export Things -----*/
 
-export type { BasicMetadata, BasicNFTData, Token, ListingGraphdata, ListingData };
+export type { BasicMetadata, BasicNFTData, Token, ListingGraphdata, ListingData, AuctionGraphdata, AuctionData };

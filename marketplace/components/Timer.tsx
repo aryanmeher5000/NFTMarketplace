@@ -27,8 +27,8 @@ const Timer = ({ targetTime }: { targetTime: number }) => {
   }
 
   return (
-    <div className="p-4 bg-card rounded-lg flex flex-col items-center justify-center gap-2">
-      <p className="text-muted-foreground">Time Remaining</p>
+    <div className="p-4 bg-card rounded-lg flex flex-col items-center justify-center gap-2 min-w-fit">
+      <p className="text-muted-foreground text-sm">Time Remaining</p>
       <div className="flex items-center gap-2 font-bold justify-center text-3xl">
         <p>{timeLeft.days}</p>
         <p>:</p>
@@ -36,7 +36,7 @@ const Timer = ({ targetTime }: { targetTime: number }) => {
         <p>:</p>
         <p>{timeLeft.minutes}</p>
       </div>
-      <p className="text-sm text-muted-foreground">Auction ends on: {new Date(targetTime * 1000).toLocaleString()}</p>
+      <p className="text-sm text-muted-foreground">Ends on: {new Date(targetTime * 1000).toLocaleString()}</p>
     </div>
   );
 };

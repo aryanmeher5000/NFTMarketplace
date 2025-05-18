@@ -1,20 +1,10 @@
 import { QueryClient } from "@tanstack/react-query";
 import fetchDataBulk from "./helpers/fetchDataBulk";
-import { BasicMetadata, BasicNFTData } from "./helpers/interfaces";
+import { AuctionGraphdata } from "./helpers/interfaces";
 
 interface InputParams {
   page?: number;
   searchQuery?: string;
-}
-
-interface AuctionGraphdataBulk extends BasicNFTData {
-  startingPrice: string;
-  highestBid: string;
-  transactionHash: string;
-}
-
-interface AuctionDataBulk extends AuctionGraphdataBulk {
-  metadata?: BasicMetadata;
 }
 
 async function fetchAuctionBulk({ page = 1, searchQuery }: InputParams) {
@@ -34,12 +24,16 @@ async function fetchAuctionBulk({ page = 1, searchQuery }: InputParams) {
         tokenId
         startingPrice
         highestBid
+        highestBidder
+        seller
         transactionHash
+        endTime
+        blockTimestamp
       }
     }
   `;
 
-  return await fetchDataBulk<AuctionGraphdataBulk>("auction", graphQuery, keyName, {
+  return await fetchDataBulk<AuctionGraphdata>("auction", graphQuery, keyName, {
     skip,
     ...(searchQuery ? { searchQuery } : {}),
   });
@@ -52,4 +46,4 @@ async function prefetchAuctionBulk(queryClient: QueryClient, queryKey: string[],
   });
 }
 
-export { fetchAuctionBulk, prefetchAuctionBulk, type InputParams, type AuctionDataBulk };
+export { fetchAuctionBulk, prefetchAuctionBulk, type InputParams };

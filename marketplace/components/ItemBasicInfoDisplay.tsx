@@ -24,6 +24,8 @@ const ItemBasicInfoDisplay = ({
 }) => {
   if (!data) return null;
 
+  const date = new Date(Number(data.blockTimestamp) * 1000);
+
   return (
     <div className="lg:h-[calc(100vh-98px)] lg:grid lg:gap-6 lg:grid-cols-3">
       <motion.div
@@ -39,8 +41,12 @@ const ItemBasicInfoDisplay = ({
         <motion.div className="mt-4 lg:mt-0" initial="hidden" animate="visible" variants={glowUp}>
           <h1 className="text-3xl font-extrabold">{data?.metadata?.raw.metadata.name || "(Name Not Provided)"}</h1>
 
-          <p className="text-muted-foreground text-sm mt-1">
-            Listed by <span className="text-foreground">{data?.seller}</span>
+          <p className="text-muted-foreground text-sm mt-2 truncate max-w-full">
+            Seller: <span className="text-foreground font-bold">{data?.seller}</span>
+          </p>
+
+          <p className="text-muted-foreground text-sm mt-2">
+            Created on: <span className="text-foreground">{date.toLocaleDateString()}</span>
           </p>
         </motion.div>
 
