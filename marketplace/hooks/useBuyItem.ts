@@ -1,49 +1,56 @@
-import { useWriteContract, useSimulateContract, useChainId } from "wagmi";
-import { parseEther } from "viem";
 import { abi as listingContractAbi } from "@/lib/marketplaceListingAbi.json";
+import { useState } from "react";
+import { parseEther } from "viem";
+import { simulateContract } from "viem/actions";
+import { usePublicClient, useWriteContract } from "wagmi";
 
 function useBuyItem(nftAddress: string, tokenId: string, nftPrice: string) {
-  //get the current chainId
-  const chainId = useChainId();
+  const publicClient = usePublicClient();
+  const [simulationError, setSimulationError] = useState<Error | null>(null);
 
-  //get the current environemt and accordingly the address
   const currEnv = process.env.NODE_ENV;
   const listingContractAddress =
     currEnv === "development"
       ? process.env.NEXT_PUBLIC_LISTING_CONTRACT_ADDRESS_DEV
       : process.env.NEXT_PUBLIC_LISTING_CONTRACT_ADDRESS_PROD;
 
-  //first simulate the call to check for any reverts or errors and get gas estimations
-  const { data: simulateData, error: simulateError } = useSimulateContract({
-    address: listingContractAddress as `0x${string}`,
-    abi: listingContractAbi,
-    functionName: "buyItem",
-    args: [nftAddress, BigInt(tokenId)],
-    chainId,
-    value: parseEther(nftPrice),
-    query: {
-      enabled: Boolean(listingContractAddress && nftAddress && tokenId && nftPrice),
-    },
-  });
-
-  //this is the actual function that will call the contract
   const { writeContract, data: hash, error: writeError, isPending, isSuccess, isError, reset } = useWriteContract();
 
-  //use this function on click maybe
-  const buyItem = () => {
-    if (simulateData?.request) {
-      writeContract(simulateData.request);
+  const buyItem = async () => {
+    try {
+      setSimulationError(null);
+
+      if (!listingContractAddress) throw new Error("Contract address not found");
+      if (!publicClient) throw new Error("Public client not available");
+
+      const simulationResult = await simulateContract(publicClient, {
+        address: listingContractAddress as `0x${string}`,
+        abi: listingContractAbi,
+        functionName: "buyItem",
+        args: [nftAddress, BigInt(tokenId)],
+        value: parseEther(nftPrice),
+      });
+
+      writeContract(simulationResult.request);
+    } catch (err) {
+      console.error("Simulation failed:", err);
+      setSimulationError(err instanceof Error ? err : new Error(String(err)));
     }
+  };
+
+  const resetAll = () => {
+    reset();
+    setSimulationError(null);
   };
 
   return {
     buyItem,
     hash,
-    error: simulateError || writeError,
+    error: simulationError || writeError,
     isPending,
     isSuccess,
-    isError,
-    reset,
+    isError: isError || !!simulationError,
+    reset: resetAll,
   };
 }
 

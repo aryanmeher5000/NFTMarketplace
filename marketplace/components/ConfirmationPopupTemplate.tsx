@@ -1,8 +1,14 @@
-import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogHeader } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { BasicMetadata, BasicNFTData } from "@/fetchers/helpers/interfaces";
+import errorIndicator from "@/public/errorIndicator.png";
+import successIndicator from "@/public/successTickMark.png";
+import processingIndicator from "@/public/processing.png";
+import Image from "next/image";
+import React from "react";
+import { useAccount } from "wagmi";
+import ConnectWallet from "./ConnectWallet";
 import ImgWithFallback from "./ImgWithFallback";
 import { Button } from "./ui/button";
-import { BasicMetadata, BasicNFTData } from "@/fetchers/helpers/interfaces";
-import React from "react";
 import { Separator } from "./ui/separator";
 
 interface InputData extends BasicNFTData {
@@ -15,6 +21,10 @@ interface InputProps {
   buttonText: string;
   buttonStyle: "buyButton" | "sellButton" | "updateButton" | "deleteButton";
   MainComponent: React.ReactNode;
+  retryFn: () => void;
+  isSuccess: boolean;
+  error: Error | null;
+  isLoading?: boolean;
 }
 
 const ConfirmationPopupTemplate = ({
@@ -23,22 +33,45 @@ const ConfirmationPopupTemplate = ({
   buttonText,
   buttonStyle,
   MainComponent,
+  retryFn,
+  isSuccess,
+  error,
+  isLoading = false,
 }: InputProps) => {
-  console.log(metadata);
-  return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <div className="w-full px-2 pb-2">
-          <Button className={`baseButton ${buttonStyle} w-full`}>{buttonText}</Button>
-        </div>
-      </DialogTrigger>
+  const { isConnected } = useAccount();
 
-      <DialogContent onInteractOutside={(e) => e.preventDefault()}>
-        <DialogHeader>
-          <DialogTitle className="text-center mb-4">{title}</DialogTitle>
-          <Separator />
-        </DialogHeader>
+  const getDialogContent = () => {
+    if (!isConnected) {
+      return {
+        title: "Connect Your Wallet",
+        content: <ConnectWallet isPopUp={true} />,
+      };
+    }
 
+    if (isSuccess) {
+      return {
+        title: "Transaction Successful",
+        content: <SuccessIndicator />,
+      };
+    }
+
+    if (error) {
+      return {
+        title: "Transaction Failed",
+        content: <ErrorIndicator error={error} retryFn={retryFn} />,
+      };
+    }
+
+    if (isLoading) {
+      return {
+        title: "Transaction Processing",
+        content: <LoadingIndicator />,
+      };
+    }
+
+    return {
+      title,
+      content: (
         <div className="w-full space-y-4">
           <div className="flex gap-4 w-full">
             <ImgWithFallback imgSrc={metadata?.raw.metadata.image} style="rounded-md w-[140px] h-[140px]" />
@@ -83,9 +116,79 @@ const ConfirmationPopupTemplate = ({
             updates while the transaction is being processed.
           </p>
         </div>
+      ),
+    };
+  };
+
+  const dialogContent = getDialogContent();
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <div className="w-full px-2 pb-2">
+          <Button className={`baseButton ${buttonStyle} w-full`}>{buttonText}</Button>
+        </div>
+      </DialogTrigger>
+
+      <DialogContent onInteractOutside={(e) => e.preventDefault()}>
+        <DialogHeader>
+          <DialogTitle className="text-center mb-4">{dialogContent.title}</DialogTitle>
+          <Separator />
+        </DialogHeader>
+
+        {dialogContent.content}
       </DialogContent>
     </Dialog>
   );
 };
+
+function SuccessIndicator() {
+  return (
+    <div className="w-full flex flex-col justify-center items-center text-center gap-4">
+      <Image src={successIndicator} alt="Success" width={150} height={150} />
+      <h1 className="font-semibold text-2xl text-green-600">Transaction Successful!</h1>
+      <p className="text-muted-foreground max-w-md">
+        Your transaction has been successfully processed and confirmed on the blockchain. You can view the details in your
+        wallet or the Activity tab.
+      </p>
+    </div>
+  );
+}
+
+const LoadingIndicator = () => {
+  return (
+    <div className="w-full flex flex-col justify-center items-center text-center gap-4 py-8">
+      <Image
+        src={processingIndicator}
+        alt="Processing animation"
+        width={150}
+        height={150}
+        className="animate-pulse"
+        priority
+      />
+      <h1 className="font-semibold text-2xl text-green-600">Your Transaction is being Processed</h1>
+      <p className="text-muted-foreground text-sm">Please wait, this may take a few seconds...</p>
+    </div>
+  );
+};
+
+function ErrorIndicator({ error, retryFn }: { error: Error; retryFn: () => void }) {
+  return (
+    <div className="w-full flex flex-col justify-center items-center text-center gap-4 ">
+      <Image src={errorIndicator} alt="Error" width={150} height={150} />
+      <h1 className="font-semibold text-2xl text-red-600">Transaction Failed</h1>
+
+      <div className="text-muted-foreground max-w-md space-y-2">
+        <p>Unfortunately, your transaction could not be completed!</p>
+
+        {error.message && <p className="text-xs text-red-600 mt-1 break-words text-center">{error.message}</p>}
+      </div>
+
+      <Button onClick={retryFn} className="baseButton sellButton">
+        Try Again
+      </Button>
+    </div>
+  );
+}
 
 export default ConfirmationPopupTemplate;

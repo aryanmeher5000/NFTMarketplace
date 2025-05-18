@@ -9,7 +9,11 @@ import ConfirmationPopupTemplate from "./ConfirmationPopupTemplate";
 import useBuyItem from "@/hooks/useBuyItem";
 
 const BuyItem = ({ listing }: { listing: ListingData }) => {
-  const { buyItem, error, isSuccess, isPending } = useBuyItem(listing.nftAddress, listing.tokenId, listing.price);
+  const { buyItem, error, isError, isSuccess, isPending, reset } = useBuyItem(
+    listing.nftAddress,
+    listing.tokenId,
+    listing.price
+  );
 
   return (
     <ConfirmationPopupTemplate
@@ -17,6 +21,10 @@ const BuyItem = ({ listing }: { listing: ListingData }) => {
       data={listing}
       buttonText="Buy This Item"
       buttonStyle="buyButton"
+      isSuccess={isSuccess}
+      isLoading={isPending}
+      error={error}
+      retryFn={reset}
       MainComponent={
         <>
           <div className="flex items-center justify-center font-bold text-xl">
@@ -33,7 +41,9 @@ const BuyItem = ({ listing }: { listing: ListingData }) => {
 
           <Separator className="my-4" />
 
-          <Button className="w-full baseButton buyButton">Buy Item</Button>
+          <Button className="w-full baseButton buyButton" disabled={isPending || isError} onClick={buyItem}>
+            Buy Item
+          </Button>
         </>
       }
     />

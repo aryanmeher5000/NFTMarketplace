@@ -37,7 +37,7 @@ const connectors = connectorsForWallets([...wallets], {
   appName: "art_ocean",
 });
 
-const config = createConfig({
+export const config = createConfig({
   chains: [mainnet, sepolia, hardhat],
   transports: {
     [mainnet.id]: http(),

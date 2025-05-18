@@ -4,14 +4,20 @@ import { Separator } from "./ui/separator";
 import { Button } from "./ui/button";
 import { FaEthereum } from "react-icons/fa6";
 import { formatEther } from "viem";
+import useDelistItem from "@/hooks/useDelistItem";
 
 const DelistItem = ({ listing }: { listing: ListingData }) => {
+  const { delistItem, error, isPending, isError, isSuccess, reset } = useDelistItem(listing.nftAddress, listing.tokenId);
   return (
     <ConfirmationPopupTemplate
       title="Delist This Item"
       buttonText="Delist This Item"
       buttonStyle="deleteButton"
       data={listing}
+      isSuccess={isSuccess}
+      isLoading={isPending}
+      error={error}
+      retryFn={reset}
       MainComponent={
         <div>
           <div className="flex items-center justify-center font-bold text-xl">
@@ -21,7 +27,9 @@ const DelistItem = ({ listing }: { listing: ListingData }) => {
 
           <Separator className="my-4" />
 
-          <Button className="baseButton deleteButton w-full">Delist This Item</Button>
+          <Button className="baseButton deleteButton w-full" onClick={delistItem} disabled={isPending || isError}>
+            Delist This Item
+          </Button>
         </div>
       }
     />

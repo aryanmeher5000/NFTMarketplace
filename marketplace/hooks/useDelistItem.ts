@@ -1,8 +1,11 @@
-import { useWriteContract, useSimulateContract, useChainId } from "wagmi";
 import { abi as listingContractAbi } from "@/lib/marketplaceListingAbi.json";
+import { useState } from "react";
+import { simulateContract } from "viem/actions";
+import { usePublicClient, useWriteContract } from "wagmi";
 
 function useDelistItem(nftAddress: string, tokenId: string) {
-  const chainId = useChainId();
+  const publicClient = usePublicClient();
+  const [simulationError, setSimulationError] = useState<Error | null>(null);
 
   const currEnv = process.env.NODE_ENV;
   const listingContractAddress =
@@ -10,32 +13,42 @@ function useDelistItem(nftAddress: string, tokenId: string) {
       ? process.env.NEXT_PUBLIC_LISTING_CONTRACT_ADDRESS_DEV
       : process.env.NEXT_PUBLIC_LISTING_CONTRACT_ADDRESS_PROD;
 
-  const { data: simulateData, error: simulateError } = useSimulateContract({
-    address: listingContractAddress as `0x${string}`,
-    abi: listingContractAbi,
-    functionName: "delistItem",
-    args: [nftAddress, BigInt(tokenId)],
-    chainId,
-    query: {
-      enabled: Boolean(listingContractAddress && nftAddress && tokenId),
-    },
-  });
   const { writeContract, data: hash, error: writeError, isPending, isSuccess, isError, reset } = useWriteContract();
 
-  const delistItem = () => {
-    if (simulateData?.request) {
-      writeContract(simulateData.request);
+  const delistItem = async () => {
+    try {
+      setSimulationError(null);
+
+      if (!listingContractAddress) throw new Error("Contract address not found");
+      if (!publicClient) throw new Error("Public client not available");
+
+      const simulationResult = await simulateContract(publicClient, {
+        address: listingContractAddress as `0x${string}`,
+        abi: listingContractAbi,
+        functionName: "delistItem",
+        args: [nftAddress, BigInt(tokenId)],
+      });
+
+      writeContract(simulationResult.request);
+    } catch (err) {
+      console.error("Simulation failed:", err);
+      setSimulationError(err instanceof Error ? err : new Error(String(err)));
     }
+  };
+
+  const resetAll = () => {
+    reset();
+    setSimulationError(null);
   };
 
   return {
     delistItem,
     hash,
-    error: simulateError || writeError,
+    error: simulationError || writeError,
     isPending,
     isSuccess,
-    isError,
-    reset,
+    isError: isError || !!simulationError,
+    reset: resetAll,
   };
 }
 
