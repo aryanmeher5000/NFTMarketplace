@@ -1,4 +1,4 @@
-import { abi as auctionContractAbi } from "@/lib/marketplaceAuctionAbi.json";
+import auctionContractAbi from "@/lib/marketplaceAuctionAbi.json";
 import { useState } from "react";
 import { parseEther } from "viem";
 import { simulateContract } from "viem/actions";

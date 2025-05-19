@@ -1,4 +1,4 @@
-import { abi as listingContractAbi } from "@/lib/marketplaceListingAbi.json";
+import listingContractAbi from "@/lib/marketplaceListingAbi.json";
 import { useState } from "react";
 import { simulateContract } from "viem/actions";
 import { usePublicClient, useWriteContract } from "wagmi";

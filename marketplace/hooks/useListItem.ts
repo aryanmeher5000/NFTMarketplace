@@ -1,6 +1,6 @@
 import { useWriteContract, useSimulateContract, useChainId } from "wagmi";
 import { parseEther } from "viem";
-import { abi as listingContractAbi } from "@/lib/marketplaceListingAbi.json";
+import listingContractAbi from "@/lib/marketplaceListingAbi.json";
 
 function useListItem(nftAddress: string, tokenId: string, nftPrice: string) {
   const chainId = useChainId();

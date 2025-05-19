@@ -2,6 +2,8 @@
 
 import CancelAuction from "@/components/CancelAuction";
 import DataNotFound from "@/components/DataNotFound";
+import DisplayInsights from "@/components/DisplayInsights";
+import DisplayPreviousBids from "@/components/DisplayPreviousBids";
 import ItemBasicInfoDisplay from "@/components/ItemBasicInfoDisplay";
 import MakeBid from "@/components/MakeBid";
 import SettleAuctionImmediately from "@/components/SettleAuctionImmediately";
@@ -26,11 +28,23 @@ const AuctionInfoDisplay = () => {
 
   if (!auction) return <DataNotFound />;
 
-  return <ItemBasicInfoDisplay data={auction} MainComponent={<DisplayAuctionInfo auction={auction} />} />;
+  return (
+    <ItemBasicInfoDisplay
+      data={auction}
+      MainComponent={<DisplayAuctionInfo auction={auction} />}
+      ExtraComponent={
+        <div>
+          <p className="text-sm text-muted-foreground mb-4"></p>
+          <DisplayInsights nftAddress={auction.nftAddress} tokenId={auction.tokenId} />
+        </div>
+      }
+    />
+  );
 };
 
 export function DisplayAuctionInfo({ auction }: { auction: AuctionData }) {
   const { highestBid, highestBidder, startingPrice, endTime } = auction;
+  const hasBid = auction?.highestBidder !== zeroAddress;
 
   return (
     <div className="space-y-4">
@@ -50,7 +64,7 @@ export function DisplayAuctionInfo({ auction }: { auction: AuctionData }) {
 
             <Separator />
 
-            {highestBidder !== zeroAddress ? (
+            {hasBid ? (
               <>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Highest Bid</span>
@@ -70,17 +84,13 @@ export function DisplayAuctionInfo({ auction }: { auction: AuctionData }) {
           </div>
         </div>
       </div>
-
       <Separator />
-
       <div>
         <p className="text-muted-foreground mb-4">Bid on this Item</p>
 
         <MakeBid auction={auction} />
       </div>
-
       <Separator />
-
       <div>
         <p className="text-muted-foreground mb-4">Admin Actions</p>
 
@@ -88,6 +98,20 @@ export function DisplayAuctionInfo({ auction }: { auction: AuctionData }) {
           <CancelAuction auction={auction} /> <SettleAuctionImmediately auction={auction} />
         </div>
       </div>
+
+      {hasBid && (
+        <>
+          <Separator />
+          <div>
+            <p className="text-muted-foreground mb-4">Previous Bids</p>
+            <DisplayPreviousBids
+              nftAddress={auction.nftAddress}
+              tokenId={auction.tokenId}
+              txHash={auction.transactionHash}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }

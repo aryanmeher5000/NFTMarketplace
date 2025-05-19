@@ -1,16 +1,7 @@
-import { Input } from "@/components/ui/input";
-import { useEffect, useRef } from "react";
+import DisplayInsights from "@/components/DisplayInsights";
 
 const Tets = () => {
-  const ref = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    console.log(typeof ref.current?.value);
-
-    console.log(ref.current?.value);
-  }, [ref.current?.value]);
-
-  return <Input ref={ref} />;
+  return <DisplayInsights />;
 };
 
 export default Tets;

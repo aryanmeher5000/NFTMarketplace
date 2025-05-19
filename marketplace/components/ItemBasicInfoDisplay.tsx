@@ -115,7 +115,7 @@ export default ItemBasicInfoDisplay;
 function ItemInfoDisplay({ metadata }: { metadata?: BasicMetadata }) {
   return (
     <div className="space-y-4">
-      <p className="text-muted-foreground text-sm font-medium">About NFT</p>
+      <p className="text-muted-foreground text-sm">About NFT</p>
 
       <DisplayDescription description={metadata?.description} />
 

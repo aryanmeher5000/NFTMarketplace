@@ -12,6 +12,7 @@ import UpdateItemPrice from "../../../components/UpdateItemPrice";
 import { ListingData } from "@/fetchers/helpers/interfaces";
 import DelistItem from "@/components/DelistItem";
 import DataNotFound from "@/components/DataNotFound";
+import DisplayInsights from "@/components/DisplayInsights";
 
 const ListingInfoDisplay = () => {
   const { id } = useParams<{ id: string }>();
@@ -22,7 +23,18 @@ const ListingInfoDisplay = () => {
 
   if (!listing) return <DataNotFound />;
 
-  return <ItemBasicInfoDisplay data={listing} MainComponent={<BuyItemAdminActions listing={listing} />} />;
+  return (
+    <ItemBasicInfoDisplay
+      data={listing}
+      MainComponent={<BuyItemAdminActions listing={listing} />}
+      ExtraComponent={
+        <div>
+          <p className="mb-4 text-sm text-muted-foreground">Insights</p>
+          <DisplayInsights nftAddress={listing.nftAddress} tokenId={listing.tokenId} />
+        </div>
+      }
+    />
+  );
 };
 
 function BuyItemAdminActions({ listing }: { listing: ListingData }) {

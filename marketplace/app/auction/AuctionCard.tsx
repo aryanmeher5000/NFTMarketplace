@@ -5,10 +5,10 @@ import MakeBid from "@/components/MakeBid";
 import { Separator } from "@/components/ui/separator";
 import { AuctionData } from "@/fetchers/helpers/interfaces";
 import getQueryClient from "@/lib/getQueryClient";
-import { ethers } from "ethers";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { FaEthereum } from "react-icons/fa";
+import { formatEther } from "viem";
 
 export interface CardInputProps {
   name?: string;
@@ -21,6 +21,7 @@ function AuctionCard({ data }: { data: AuctionData }) {
   const queryClient = getQueryClient();
 
   const { id, startingPrice, highestBid, transactionHash, metadata } = data;
+  const currPrice = Number(highestBid) === 0 ? startingPrice : highestBid;
 
   return (
     <CardTemplate
@@ -31,7 +32,7 @@ function AuctionCard({ data }: { data: AuctionData }) {
             <p className="truncate max-w-[75%]">{metadata?.raw.metadata.name || "(Item Name Unavailable)"}</p>
 
             <div className="flex flex-row gap-1 items-center truncate max-w-[25%]">
-              <p className="truncate">{ethers.formatEther(highestBid || startingPrice)}</p>
+              <p className="truncate">{formatEther(BigInt(currPrice))}</p>
               <FaEthereum />
             </div>
           </div>

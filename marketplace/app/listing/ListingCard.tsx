@@ -43,7 +43,11 @@ function ListingCard({ data }: { data: ListingData }) {
           </p>
         </motion.div>
       }
-      ExtraButtons={<BuyItem listing={data} />}
+      ExtraButtons={
+        <div className="px-2 pb-2">
+          <BuyItem listing={data} />
+        </div>
+      }
       onClick={() => {
         queryClient.setQueryData(["listing", id], data);
         push(`/listing/${id}`);
