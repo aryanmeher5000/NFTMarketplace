@@ -67,6 +67,7 @@ type AuctionStarted @entity(immutable: true) {
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
+  totalCount: BigInt!
 }
 
 type AutomationIntervalUpdated @entity(immutable: true) {

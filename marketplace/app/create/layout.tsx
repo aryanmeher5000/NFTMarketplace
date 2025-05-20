@@ -3,9 +3,9 @@ import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { useAccount } from "wagmi";
 
 const AuthLayout = ({ children }: { children: React.ReactNode }) => {
-  const { isConnected } = useAccount();
+  // const { isConnected } = useAccount();
 
-  if (!isConnected) return <WalletNotConnected />;
+  // if (!isConnected) return <WalletNotConnected />;
 
   return <div>{children}</div>;
 };

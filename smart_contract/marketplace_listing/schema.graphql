@@ -36,6 +36,7 @@ type ItemListed @entity(immutable: true) {
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
+  totalCount: BigInt!
 }
 
 type ItemPriceUpdated @entity(immutable: true) {
