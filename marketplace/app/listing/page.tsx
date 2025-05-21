@@ -10,7 +10,7 @@ const NFTListings = async ({ searchParams }: { searchParams: Promise<InputParams
 
   return (
     <HydrationProvider queryClient={queryClient}>
-      <ListingsManager queryKey={queryKey} />
+      <ListingsManager queryKey={[]} />
     </HydrationProvider>
   );
 };

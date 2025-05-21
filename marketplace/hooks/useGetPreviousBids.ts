@@ -30,7 +30,7 @@ const graphQuery = `
 `;
 
 function useGetPreviousBids(nftAddress: string, tokenId: string, txHash: string) {
-  const endpoint = "/marketplace_auction/version/latest";
+  const endpoint = "/marketplace-indexer/version/latest";
 
   async function fetchPreviousBids(): Promise<ResponseData["newBidMades"]> {
     try {

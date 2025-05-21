@@ -1,42 +1,47 @@
 import { QueryClient } from "@tanstack/react-query";
-import fetchDataBulk from "./helpers/fetchDataBulk";
+import fetchDataBulk, { ReturnDataBulk } from "./helpers/fetchDataBulk";
 import { ListingData, ListingGraphdata } from "./helpers/interfaces";
 
 interface InputParams {
-  page?: number;
-  searchQuery?: string;
+  page?: string;
+  sortBy?: "time" | "price";
+  order?: "asc" | "desc";
 }
 
-async function fetchListingBulk({ page = 1, searchQuery }: InputParams): Promise<ListingData[]> {
-  const PAGE_SIZE = 12;
-  const skip = PAGE_SIZE * (page - 1);
-  const keyName = "itemListeds";
+const PAGE_SIZE = 12;
+const keyName = "itemListeds";
+
+async function fetchListingBulk({ page = "1", sortBy, order = "asc" }: InputParams): Promise<ReturnDataBulk<ListingData>> {
+  const skip = PAGE_SIZE * (Number(page) - 1);
+  const sortField = sortBy === "time" ? "blockTimestamp" : sortBy === "price" ? "price" : null;
 
   const graphQuery = `
-    query GetListingsBulk($skip: Int! ${searchQuery ? ", $searchQuery: String!" : ""}) {
-        ${keyName}(
-          skip: $skip,
-          first:${PAGE_SIZE}
-          ${searchQuery ? "where: {or: [{ seller_contains: $searchQuery }, { nftAddress_contains: $searchQuery }]}" : ""}
-        ) {
-          id
-          nftAddress
-          tokenId
-          price
-          seller
-          blockTimestamp
-        }
-      }
-  `;
+  query GetListingsBulk($skip: Int!) {
+    itemListeds(
+      skip: $skip,
+      first: ${PAGE_SIZE},
+      orderBy: ${sortField ?? "blockTimestamp"},
+      orderDirection: ${order},
+      where: { isActive: true }
+    ) {
+      id
+      nftAddress
+      tokenId
+      price
+      seller
+      blockTimestamp
+    }
+    marketplace(id: "aryanmeher_nft_marketplace") {
+      totalActiveListings
+    }
+  }
+`;
 
-  return await fetchDataBulk<ListingGraphdata>("listing", graphQuery, keyName, {
-    skip,
-    ...(searchQuery ? { searchQuery } : {}),
-  });
+  return fetchDataBulk<ListingGraphdata>(graphQuery, keyName, { skip });
 }
 
 async function prefetchListingBulk(queryClient: QueryClient, queryKey: string[], searchParams: InputParams) {
-  return await queryClient.prefetchQuery({
+  return queryClient.prefetchQuery({
     queryKey,
     queryFn: () => fetchListingBulk(searchParams),
   });

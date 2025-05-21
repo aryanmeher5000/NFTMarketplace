@@ -1,13 +1,18 @@
 import { graphApiClient } from "./apiClients";
 import { BasicNFTData } from "./interfaces";
 
-interface GraphDataBulk<G extends BasicNFTData> {
-  [key: string]: G[];
-}
+type MarketplaceStats = {
+  totalActiveListings: string;
+  totalActiveAuctions: string;
+};
 
-interface GraphResponse<T extends BasicNFTData> {
-  data: GraphDataBulk<T>;
-}
+type GraphDataBulk<G extends BasicNFTData = BasicNFTData> = {
+  marketplace: MarketplaceStats;
+} & {
+  [entity: string]: G[];
+};
+
+type GraphResponse<T extends BasicNFTData> = { data: GraphDataBulk<T> };
 
 export default async function fetchGraphDataBulk<T extends BasicNFTData>(
   query: string,
@@ -24,13 +29,14 @@ export default async function fetchGraphDataBulk<T extends BasicNFTData>(
         headers: { "Content-Type": "application/json" },
       }
     );
+    console.log(graphResponse.data);
 
-    if (graphResponse?.data?.data[keyName] === null) return undefined;
+    if (graphResponse?.data?.data?.[keyName] === null) return undefined;
 
     // Check data integrity with better error message
     if (!graphResponse?.data?.data) {
       console.error(graphResponse?.data);
-      throw new Error(`Failed to fetch basic NFT data in bulk. Response: ${JSON.stringify(graphResponse)}`);
+      throw new Error(`Failed to fetch basic NFT data in bulk. Response: ${graphResponse.data}`);
     }
 
     return graphResponse.data.data;

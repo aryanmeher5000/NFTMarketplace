@@ -17,8 +17,25 @@ export interface AuctionInsight {
   blockTimestamp: string;
 }
 
+export interface UserStats {
+  totalItemsSold: string;
+  totalItemsAuctioned: string;
+  totalFailedListings: string;
+  totalFailedAuctions: string;
+}
+
+export interface ListingInsightResponse {
+  itemSolds: ListingInsight[];
+  user: UserStats;
+}
+
+export interface AuctionInsightResponse {
+  auctionSettleds: AuctionInsight[];
+  user: UserStats;
+}
+
 const listingGraphQuery = `
-  query GetListingInsights($nftAddress: String!, $tokenId: String!) {
+  query GetListingInsights($nftAddress: String!, $tokenId: String!, sellerId: Bytes!) {
     itemSolds(
       where: {
         nftAddress: $nftAddress,
@@ -32,11 +49,17 @@ const listingGraphQuery = `
       nftPrice
       blockTimestamp
     }
+    user(id: $sellerId){
+      totalItemsSold
+      totalItemsAuctioned
+      totalFailedListings
+      totalFailedAuctions
+    }
   }   
 `;
 
 const auctionGraphQuery = `
-  query GetAuctionInsights($nftAddress: String!, $tokenId: String!) { 
+  query GetAuctionInsights($nftAddress: String!, $tokenId: String!, sellerId: Bytes!) { 
     auctionSettleds(
       where: {
         nftAddress: $nftAddress,
@@ -50,11 +73,17 @@ const auctionGraphQuery = `
       highestBidder
       blockTimestamp
     }
+    user(id: $sellerId){
+      totalItemsSold
+      totalItemsAuctioned
+      totalFailedListings
+      totalFailedAuctions
+    }
   }
 `;
 
-function useGetInsights(nftAddress: string, tokenId: string, type: "listing" | "auction") {
-  const endpoint = `/marketplace_${type}/version/latest`;
+function useGetInsights(nftAddress: string, tokenId: string, sellerId: string, type: "listing" | "auction") {
+  const endpoint = `/marketplace-indexer/version/latest`;
   const query = type === "listing" ? listingGraphQuery : auctionGraphQuery;
 
   async function fetchInsights() {
@@ -63,7 +92,7 @@ function useGetInsights(nftAddress: string, tokenId: string, type: "listing" | "
         endpoint,
         {
           query,
-          variables: { nftAddress, tokenId },
+          variables: { nftAddress, tokenId, sellerId },
         },
         {
           headers: { "Content-Type": "application/json" },
@@ -71,16 +100,13 @@ function useGetInsights(nftAddress: string, tokenId: string, type: "listing" | "
       );
 
       const data = res?.data?.data;
-      console.log(res.data);
 
-      if (!data) {
-        throw new Error(`No insights received from ${endpoint}`);
-      }
+      if (!data) throw new Error(`No insights received from ${endpoint}`);
 
       if (type === "listing") {
-        return data.itemSolds as ListingInsight[];
+        return data as ListingInsightResponse;
       } else {
-        return data.auctionSettleds as AuctionInsight[];
+        return data as AuctionInsightResponse;
       }
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);

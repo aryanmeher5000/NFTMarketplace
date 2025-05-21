@@ -6,7 +6,7 @@ import { Button } from "./ui/button";
 import { FaArrowLeft } from "react-icons/fa6";
 import { FaArrowRight } from "react-icons/fa6";
 
-function GridPagination({ hasNextPage }: { hasNextPage: boolean }) {
+function GridPagination({ totalActiveItems }: { totalActiveItems: string }) {
   const params = useSearchParams();
   const { push } = useRouter();
   const currentPage = parseInt(params.get("page") || "1");
@@ -26,7 +26,7 @@ function GridPagination({ hasNextPage }: { hasNextPage: boolean }) {
         </PaginationItem>
 
         <PaginationItem>
-          <Button variant="outline" disabled={!hasNextPage} onClick={() => push(`/page=${currentPage + 1}`)}>
+          <Button variant="outline" onClick={() => push(`/page=${currentPage + 1}`)}>
             Next
             <FaArrowRight />
           </Button>

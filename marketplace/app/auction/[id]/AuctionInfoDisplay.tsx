@@ -23,7 +23,7 @@ const AuctionInfoDisplay = () => {
 
   const { data: auction } = useQuery({
     queryKey: ["auction", id, auctionTransactionHash],
-    queryFn: () => fetchAuction(id, auctionTransactionHash || ""),
+    queryFn: () => fetchAuction(id),
   });
 
   if (!auction) return <DataNotFound />;
@@ -35,7 +35,7 @@ const AuctionInfoDisplay = () => {
       ExtraComponent={
         <div>
           <p className="text-sm text-muted-foreground mb-4"></p>
-          <DisplayInsights nftAddress={auction.nftAddress} tokenId={auction.tokenId} />
+          <DisplayInsights nftAddress={auction.nftAddress} tokenId={auction.tokenId} sellerId={auction.seller} />
         </div>
       }
     />

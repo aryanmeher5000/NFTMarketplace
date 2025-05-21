@@ -2,7 +2,12 @@ import fetchGraphDataBulk from "./fetchGraphdataBulk";
 import { fetchNFTMetadataBulk } from "./fetchNFTMetadataBulk";
 import { BasicMetadata, BasicNFTData, Token } from "./interfaces";
 
-type ReturnDataBulk<T extends BasicNFTData> = Array<T & { metadata?: BasicMetadata }>;
+export type ReturnDataBulk<T extends BasicNFTData> = {
+  [key in Exclude<string, "marketplace">]: Array<T & { metadata?: BasicMetadata }>;
+} & {
+  totalActiveListings: string;
+  totalActiveAuctions: string;
+};
 
 async function fetchDataBulk<G extends BasicNFTData>(
   query: string,
@@ -10,36 +15,56 @@ async function fetchDataBulk<G extends BasicNFTData>(
   variables: Record<string, string | number>
 ): Promise<ReturnDataBulk<G>> {
   try {
-    // Fetch basic NFT data
+    // 1. Fetch data from The Graph
     const graphResponse = await fetchGraphDataBulk<G>(query, variables, keyName);
-    if (!graphResponse || graphResponse[keyName]?.length === 0) return [];
 
-    // Prepare token data for metadata batch request
-    const tokenQueries: Token[] = graphResponse[keyName].map((item) => ({
-      contractAddress: item.nftAddress,
-      tokenId: item.tokenId,
+    const nftData: G[] = graphResponse?.[keyName] ?? [];
+    const totalActiveListings = graphResponse?.marketplace?.totalActiveListings ?? "0";
+    const totalActiveAuctions = graphResponse?.marketplace?.totalActiveAuctions ?? "0";
+
+    // 2. If no data found, return early with empty array and totalActiveListings
+    if (nftData.length === 0) {
+      return {
+        [keyName]: [],
+        totalActiveListings,
+        totalActiveAuctions,
+      } as ReturnDataBulk<G>;
+    }
+
+    // 3. Prepare tokens for metadata fetch
+    const tokens: Token[] = nftData.map(({ nftAddress, tokenId }) => ({
+      contractAddress: nftAddress,
+      tokenId,
       tokenType: "ERC721",
     }));
 
-    const metadata = await fetchNFTMetadataBulk(tokenQueries);
-    if (!metadata) return graphResponse[keyName];
+    const metadataArray = await fetchNFTMetadataBulk(tokens);
 
-    // Index metadata for faster retrieval
+    // 4. Map metadata for quick lookup
     const metadataMap = new Map<string, BasicMetadata>();
-    metadata.forEach((nft) => {
-      const key = `${nft.contract.address}-${nft.tokenId}`;
-      metadataMap.set(key.toLowerCase(), nft);
+    for (const meta of metadataArray ?? []) {
+      const key = `${meta.contract.address}-${meta.tokenId}`.toLowerCase();
+      metadataMap.set(key, meta);
+    }
+
+    // 5. Attach metadata to each NFT
+    const enrichedNFTs: Array<G & { metadata?: BasicMetadata }> = nftData.map((item) => {
+      const metadataKey = `${item.nftAddress}-${item.tokenId}`.toLowerCase();
+      return {
+        ...item,
+        metadata: metadataMap.get(metadataKey),
+      };
     });
 
-    // Combine NFT data with metadata
-    return graphResponse[keyName].map((item) => {
-      const metadataKey = `${item.nftAddress}-${item.tokenId}`.toLowerCase();
-      return { ...item, metadata: metadataMap.get(metadataKey) };
-    });
+    return {
+      [keyName]: enrichedNFTs,
+      totalActiveListings,
+      totalActiveAuctions,
+    } as ReturnDataBulk<G>;
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`Error in fetchDataBulk: ${errorMessage}`, error);
-    throw new Error(`Failed to fetch NFT data: ${errorMessage}`);
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("Error in fetchDataBulk:", message);
+    throw new Error(`Failed to fetch NFT data: ${message}`);
   }
 }
 

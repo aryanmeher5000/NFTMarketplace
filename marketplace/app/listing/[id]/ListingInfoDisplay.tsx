@@ -30,7 +30,7 @@ const ListingInfoDisplay = () => {
       ExtraComponent={
         <div>
           <p className="mb-4 text-sm text-muted-foreground">Insights</p>
-          <DisplayInsights nftAddress={listing.nftAddress} tokenId={listing.tokenId} />
+          <DisplayInsights nftAddress={listing.nftAddress} tokenId={listing.tokenId} sellerId={listing.seller} />
         </div>
       }
     />

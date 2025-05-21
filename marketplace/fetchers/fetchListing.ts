@@ -15,7 +15,7 @@ async function fetchListing(id: string) {
              }
          }`;
 
-  return await fetchData<ListingGraphdata>("listing", graphQuery, keyName, { id });
+  return await fetchData<ListingGraphdata>(graphQuery, keyName, { id });
 }
 
 async function prefetchListing(queryClient: QueryClient, queryKey: string[], id: string) {

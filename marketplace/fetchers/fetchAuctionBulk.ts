@@ -3,21 +3,24 @@ import fetchDataBulk from "./helpers/fetchDataBulk";
 import { AuctionGraphdata } from "./helpers/interfaces";
 
 interface InputParams {
-  page?: number;
-  searchQuery?: string;
+  page?: string;
+  sortBy?: "endTime" | "startingPrice" | "highestBid";
+  order?: "asc" | "desc";
 }
 
-async function fetchAuctionBulk({ page = 1, searchQuery }: InputParams) {
+async function fetchAuctionBulk({ page = "1", sortBy, order = "asc" }: InputParams) {
   const PAGE_SIZE = 12;
-  const skip = PAGE_SIZE * (page - 1);
+  const skip = PAGE_SIZE * (Number(page) - 1);
   const keyName = "auctionStarteds";
 
+  const sortArgs = sortBy ? `orderBy: ${sortBy}, orderDirection: ${order}` : "";
+
   const graphQuery = `
-    query GetAuctionBulk($skip: Int!${searchQuery ? ", $searchQuery: String!" : ""}) {
+    query GetAuctionBulk($skip: Int!) {
       ${keyName}(
-        skip: $skip
+        skip: $skip,
         first: ${PAGE_SIZE}
-        ${searchQuery ? "where: { or: [{ nftAddress_contains: $searchQuery }, { seller_contains: $searchQuery }] }" : ""}
+        ${sortArgs ? `, ${sortArgs}` : ""}
       ) {
         id
         nftAddress
@@ -30,13 +33,13 @@ async function fetchAuctionBulk({ page = 1, searchQuery }: InputParams) {
         endTime
         blockTimestamp
       }
+      marketplace(id: "aryanmeher_nft_marketplace") {
+        totalActiveListings
+      }
     }
   `;
 
-  return await fetchDataBulk<AuctionGraphdata>("auction", graphQuery, keyName, {
-    skip,
-    ...(searchQuery ? { searchQuery } : {}),
-  });
+  return await fetchDataBulk<AuctionGraphdata>(graphQuery, keyName, { skip });
 }
 
 async function prefetchAuctionBulk(queryClient: QueryClient, queryKey: string[], searchParams: InputParams) {
