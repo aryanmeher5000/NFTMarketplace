@@ -54,3 +54,59 @@ dataSources:
         - event: WithdrawalSuccessful(address,uint256)
           handler: handleWithdrawalSuccessful
       file: ./src/marketplace-listing.ts
+  - kind: ethereum
+    name: Marketplace_Auction
+    network: sepolia
+    source:
+      address: "0x2b1dFEFe93b8a0220c1aC9609Ae4ddbD32109b4E"
+      abi: Marketplace_Auction
+      startBlock: 8105048
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - AuctionCanceled
+        - AuctionEnded
+        - AuctionIntervalsUpdated
+        - AuctionSettled
+        - AuctionSettlementFailedMarketplaceApprovalRemoved
+        - AuctionStarted
+        - AutomationIntervalUpdated
+        - ContractBalanceWithdrawn
+        - MinBidIncrementUpdated
+        - MinContractBalanceUpdated
+        - NewBidMade
+        - ContractOwnershipTransferred
+        - PlatformFeeUpdated
+      abis:
+        - name: Marketplace_Auction
+          file: ./abis/Marketplace_Auction.json
+      eventHandlers:
+        - event: AuctionCanceled(address,uint256,address)
+          handler: handleAuctionCanceled
+        - event: AuctionEnded(address,uint256,address,uint256,address)
+          handler: handleAuctionEnded
+        - event: AuctionIntervalsUpdated(uint256,uint256,uint256,uint256)
+          handler: handleAuctionIntervalsUpdated
+        - event: AuctionSettled(address,uint256,address,uint256,address)
+          handler: handleAuctionSettled
+        - event: AuctionSettlementFailedMarketplaceApprovalRemoved(address,uint256,address,uint256,address)
+          handler: handleAuctionSettlementFailedMarketplaceApprovalRemoved
+        - event: AuctionStarted(address,uint256,uint256,address,uint256)
+          handler: handleAuctionStarted
+        - event: AutomationIntervalUpdated(uint256,uint256)
+          handler: handleAutomationIntervalUpdated
+        - event: BalanceWithdrawn(uint256)
+          handler: handleBalanceWithdrawn
+        - event: MinBidIncrementUpdated(uint256,uint256)
+          handler: handleMinBidIncrementUpdated
+        - event: MinContractBalanceUpdated(uint256)
+          handler: handleMinContractBalanceUpdated
+        - event: NewBidMade(address,uint256,address,uint256)
+          handler: handleNewBidMade
+        - event: OwnershipTransferred(indexed address,indexed address)
+          handler: handleOwnershipTransferred
+        - event: PlatformFeeUpdated(uint256,uint256)
+          handler: handlePlatformFeeUpdated
+      file: ./src/marketplace-auction.ts

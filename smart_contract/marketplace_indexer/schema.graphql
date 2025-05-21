@@ -1,37 +1,65 @@
-type BalanceWithdrawn @entity(immutable: true) {
+#----- Marketplace Stats Related Schemas -----#
+
+type User @entity(immutable: true) {
   id: Bytes!
-  amount: BigInt! # uint256
-  blockNumber: BigInt!
+
+  totalActiveListings: BigInt!
+  totalActiveAuctions: BigInt!
+
+  totalItemsSold: BigInt!
+  totalItemsAuctioned: BigInt!
+
+  totalFailedListings: BigInt!
+  totalFailedAuctions: BigInt!
+
+  totalListingsBought: BigInt!
+  totalAuctionsWon: BigInt!
+
+  totalBidsMade: BigInt!
+  totalAmountSpent: BigInt!
+  totalAmountEarned: BigInt!
+
   blockTimestamp: BigInt!
-  transactionHash: Bytes!
 }
 
-type ItemCurrentlyUnavailable @entity(immutable: true) {
+type Collection @entity(immutable: true) {
   id: Bytes!
-  nftAddress: Bytes! # address
-  tokenId: BigInt! # uint256
-  buyer: Bytes! # address
-  blockNumber: BigInt!
+
+  totalActiveListings: BigInt!
+  totalActiveAuctions: BigInt!
+
+  totalItemsSold: BigInt!
+  totalItemsAuctioned: BigInt!
+  totalCollectionVolume: BigInt!
+
   blockTimestamp: BigInt!
-  transactionHash: Bytes!
 }
 
-type ItemDelisted @entity(immutable: true) {
-  id: Bytes!
-  nftAddress: Bytes! # address
-  tokenId: BigInt! # uint256
-  seller: Bytes! # address
-  blockNumber: BigInt!
-  blockTimestamp: BigInt!
-  transactionHash: Bytes!
+type Marketplace @entity(immutable: true) {
+  id: String!
+
+  totalActiveListings: BigInt!
+  totalActiveAuctions: BigInt!
+
+  totalVolume: BigInt!
+  totalUsers: BigInt!
+  totalCollections: BigInt!
+
+  marketplacePlatformListingFee: BigInt!
+  marketplacePlatformAuctionFee: BigInt!
+  auctionMinBidIncrement: BigInt!
 }
+
+#----- Listing Related Schemas -----#
 
 type ItemListed @entity(immutable: true) {
   id: Bytes!
-  nftAddress: Bytes! # address
-  tokenId: BigInt! # uint256
-  seller: Bytes! # address
-  price: BigInt! # uint256
+  nftAddress: Bytes!
+  tokenId: BigInt!
+  seller: Bytes!
+  price: BigInt!
+  isActive: Boolean!
+
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
@@ -39,20 +67,12 @@ type ItemListed @entity(immutable: true) {
 
 type ItemPriceUpdated @entity(immutable: true) {
   id: Bytes!
-  nftAddress: Bytes! # address
-  tokenId: BigInt! # uint256
-  oldPrice: BigInt! # uint256
-  newPrice: BigInt! # uint256
-  blockNumber: BigInt!
-  blockTimestamp: BigInt!
-  transactionHash: Bytes!
-}
+  nftAddress: Bytes!
+  tokenId: BigInt!
+  oldPrice: BigInt!
+  newPrice: BigInt!
+  seller: Bytes!
 
-type ItemRelisted @entity(immutable: true) {
-  id: Bytes!
-  nftAddress: Bytes! # address
-  tokenId: BigInt! # uint256
-  seller: Bytes! # address
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
@@ -60,11 +80,34 @@ type ItemRelisted @entity(immutable: true) {
 
 type ItemSold @entity(immutable: true) {
   id: Bytes!
-  nftAddress: Bytes! # address
-  tokenId: BigInt! # uint256
-  nftPrice: BigInt! # uint256
-  seller: Bytes! # address
-  buyer: Bytes! # address
+  nftAddress: Bytes!
+  tokenId: BigInt!
+  nftPrice: BigInt!
+  seller: Bytes!
+  buyer: Bytes!
+
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type ItemDelisted @entity(immutable: true) {
+  id: Bytes!
+  nftAddress: Bytes!
+  tokenId: BigInt!
+  seller: Bytes!
+
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type ItemRelisted @entity(immutable: true) {
+  id: Bytes!
+  nftAddress: Bytes!
+  tokenId: BigInt!
+  seller: Bytes!
+
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
@@ -72,8 +115,21 @@ type ItemSold @entity(immutable: true) {
 
 type MarketplaceApprovalRemoved @entity(immutable: true) {
   id: Bytes!
-  nftAddress: Bytes! # address
-  tokenId: BigInt! # uint256
+  nftAddress: Bytes!
+  tokenId: BigInt!
+  seller: Bytes!
+
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type ItemCurrentlyUnavailable @entity(immutable: true) {
+  id: Bytes!
+  nftAddress: Bytes!
+  tokenId: BigInt!
+  buyer: Bytes!
+
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
@@ -81,8 +137,8 @@ type MarketplaceApprovalRemoved @entity(immutable: true) {
 
 type OwnershipTransferred @entity(immutable: true) {
   id: Bytes!
-  previousOwner: Bytes! # address
-  newOwner: Bytes! # address
+  previousOwner: Bytes!
+  newOwner: Bytes!
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
@@ -90,16 +146,171 @@ type OwnershipTransferred @entity(immutable: true) {
 
 type PlatformListingFeeUpdated @entity(immutable: true) {
   id: Bytes!
-  newPlatformListingFeePercentage: BigInt! # uint256
+  newPlatformListingFeePercentage: BigInt!
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
 }
 
+# Emitted by openzeppelin on successful withdrawl
 type WithdrawalSuccessful @entity(immutable: true) {
   id: Bytes!
-  owner: Bytes! # address
-  amount: BigInt! # uint256
+  owner: Bytes!
+  amount: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+# Emitted by smart contract when the owner withdraws the amount from the listing contract
+type BalanceWithdrawn @entity(immutable: true) {
+  id: Bytes!
+  amount: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+#----- Auction Related Schemas -----#
+
+type AuctionStarted @entity(immutable: true) {
+  id: Bytes!
+  nftAddress: Bytes!
+  tokenId: BigInt!
+  startingPrice: BigInt!
+  seller: Bytes!
+  endTime: BigInt!
+  highestBidder: Bytes!
+  highestBid: BigInt!
+
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type NewBidMade @entity(immutable: true) {
+  id: Bytes!
+  nftAddress: Bytes!
+  tokenId: BigInt!
+  newHighestBidder: Bytes!
+  newHighestBid: BigInt!
+  auctionTransactionHash: Bytes!
+
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type AuctionSettled @entity(immutable: true) {
+  id: Bytes!
+  nftAddress: Bytes!
+  tokenId: BigInt!
+  highestBidder: Bytes!
+  highestBid: BigInt!
+  seller: Bytes!
+  auctionTransactionHash: Bytes!
+
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type AuctionCanceled @entity(immutable: true) {
+  id: Bytes!
+  nftAddress: Bytes!
+  tokenId: BigInt!
+  seller: Bytes!
+
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type AuctionEnded @entity(immutable: true) {
+  id: Bytes!
+  nftAddress: Bytes!
+  tokenId: BigInt!
+  highestBidder: Bytes!
+  highestBid: BigInt!
+  seller: Bytes!
+
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type AuctionSettlementFailedMarketplaceApprovalRemoved @entity(immutable: true) {
+  id: Bytes!
+  nftAddress: Bytes!
+  tokenId: BigInt!
+  highestBidder: Bytes!
+  highestBid: BigInt!
+  seller: Bytes!
+  auctionTransactionHash: Bytes!
+
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type AuctionIntervalsUpdated @entity(immutable: true) {
+  id: Bytes!
+  oldMin: BigInt!
+  oldMax: BigInt!
+  newMin: BigInt!
+  newMax: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type AutomationIntervalUpdated @entity(immutable: true) {
+  id: Bytes!
+  oldInterval: BigInt!
+  newInterval: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type MinBidIncrementUpdated @entity(immutable: true) {
+  id: Bytes!
+  oldIncrement: BigInt!
+  newIncrement: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type MinContractBalanceUpdated @entity(immutable: true) {
+  id: Bytes!
+  newMinContractBalance: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type ContractOwnershipTransferred @entity(immutable: true) {
+  id: Bytes!
+  previousOwner: Bytes!
+  newOwner: Bytes!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type PlatformFeeUpdated @entity(immutable: true) {
+  id: Bytes!
+  oldFee: BigInt!
+  newFee: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type ContractBalanceWithdrawn @entity(immutable: true) {
+  id: Bytes!
+  amount: BigInt!
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!

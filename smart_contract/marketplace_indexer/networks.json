@@ -3,6 +3,9 @@
     "Marketplace_Listing": {
       "address": "0x7ddf7F103C1563a6C4a138D30EbcD6F775D93b2A",
       "startBlock": 8110566
+    },
+    "Contract": {
+      "address": "0x2b1dFEFe93b8a0220c1aC9609Ae4ddbD32109b4E"
     }
   }
 }

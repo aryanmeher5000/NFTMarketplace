@@ -1,8 +1,0 @@
-{
-  "sepolia": {
-    "NFT_Marketplace_Auction": {
-      "address": "0x68a733593c36D5dbC21170e0Ad6Fd7d11AFf3785",
-      "startBlock": 7685314
-    }
-  }
-}

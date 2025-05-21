@@ -1,7 +1,7 @@
-import { assert, describe, test, clearStore, beforeAll, afterAll } from "matchstick-as";
+import { assert, describe, test, clearStore, beforeAll, afterAll } from "matchstick-as/assembly/index";
 import { Address, BigInt } from "@graphprotocol/graph-ts";
 import { AuctionCanceled } from "../generated/schema";
-import { AuctionCanceled as AuctionCanceledEvent } from "../generated/marketplace_auction/marketplace_auction";
+import { AuctionCanceled as AuctionCanceledEvent } from "../generated/Marketplace_Auction/Marketplace_Auction";
 import { handleAuctionCanceled } from "../src/marketplace-auction";
 import { createAuctionCanceledEvent } from "./marketplace-auction-utils";
 
