@@ -1,4 +1,11 @@
 /*----- Basic Interfaces -----*/
+interface BasicNFTData {
+  id: string;
+  nftAddress: string;
+  tokenId: string;
+  seller: string;
+  blockTimestamp: string;
+}
 
 interface BasicMetadata {
   contract: { address: string; name?: string; symbol?: string };
@@ -9,12 +16,18 @@ interface BasicMetadata {
   collection?: { name?: string; bannerImageUrl?: string };
 }
 
-interface BasicNFTData {
-  id: string;
-  nftAddress: string;
-  tokenId: string;
-  seller: string;
-  blockTimestamp: string;
+interface BasicContractMetdata {
+  address: string;
+  name: string;
+  symbol: string;
+  totalSupply: string;
+  contractDeployer: string;
+  openseaMetadata: {
+    collectionName: "foo";
+    imageUrl: "foo";
+    description: "foo";
+    externalUrl: "foo";
+  };
 }
 
 interface Token {
@@ -47,4 +60,13 @@ interface AuctionData extends AuctionGraphdata {
 
 /*----- Export Things -----*/
 
-export type { BasicMetadata, BasicNFTData, Token, ListingGraphdata, ListingData, AuctionGraphdata, AuctionData };
+export type {
+  BasicNFTData,
+  BasicMetadata,
+  BasicContractMetdata,
+  Token,
+  ListingGraphdata,
+  ListingData,
+  AuctionGraphdata,
+  AuctionData,
+};

@@ -1,81 +1,40 @@
-import { graphApiClient, metadataApiClient } from "./apiClients";
+import fetchGraphDataBulk from "./fetchGraphdataBulk";
+import { fetchNFTMetadataBulk } from "./fetchNFTMetadataBulk";
 import { BasicMetadata, BasicNFTData, Token } from "./interfaces";
 
-interface GraphDataBulk<G extends BasicNFTData> {
-  [key: string]: G[];
-}
-
-interface NFTMetadataBulk {
-  nfts: BasicMetadata[];
-}
+type ReturnDataBulk<T extends BasicNFTData> = Array<T & { metadata?: BasicMetadata }>;
 
 async function fetchDataBulk<G extends BasicNFTData>(
-  endpoint: "listing" | "auction",
   query: string,
   keyName: string,
   variables: Record<string, string | number>
-) {
-  const queryEndpoint = `/marketplace_${endpoint}/version/latest`;
-
+): Promise<ReturnDataBulk<G>> {
   try {
     // Fetch basic NFT data
-    const graphResponse = await graphApiClient.post<{ data: GraphDataBulk<G> }>(
-      queryEndpoint,
-      { query, variables },
-      {
-        headers: { "Content-Type": "application/json" },
-      }
-    );
-
-    // Check data integrity with better error message
-    console.log(graphResponse.data.data[keyName]);
-    if (!graphResponse?.data?.data) {
-      console.error(graphResponse?.data);
-      throw new Error(`Failed to fetch basic NFT data from ${queryEndpoint}. Response: ${JSON.stringify(graphResponse)}`);
-    }
-
-    const nftData = graphResponse.data.data[keyName];
-
-    // Handle empty result case gracefully
-    if (!nftData || nftData.length === 0) {
-      return [];
-    }
+    const graphResponse = await fetchGraphDataBulk<G>(query, variables, keyName);
+    if (!graphResponse || graphResponse[keyName]?.length === 0) return [];
 
     // Prepare token data for metadata batch request
-    const tokenQueries: Token[] = nftData.map((item) => ({
+    const tokenQueries: Token[] = graphResponse[keyName].map((item) => ({
       contractAddress: item.nftAddress,
       tokenId: item.tokenId,
       tokenType: "ERC721",
     }));
 
-    // Fetch metadata for NFTs
-    const metadataResponse = await metadataApiClient.post<NFTMetadataBulk>(
-      "/getNFTMetadataBatch",
-      { tokens: tokenQueries },
-      {
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-      }
-    );
-
-    // Check metadata response integrity
-    console.log(metadataResponse.data.nfts[0]);
-    if (!metadataResponse?.data?.nfts) {
-      console.error(metadataResponse?.data);
-      throw new Error("Failed to fetch NFT metadata batch. Invalid response structure.");
-    }
+    const metadata = await fetchNFTMetadataBulk(tokenQueries);
+    if (!metadata) return graphResponse[keyName];
 
     // Index metadata for faster retrieval
     const metadataMap = new Map<string, BasicMetadata>();
-    metadataResponse.data.nfts.forEach((nft) => {
+    metadata.forEach((nft) => {
       const key = `${nft.contract.address}-${nft.tokenId}`;
       metadataMap.set(key.toLowerCase(), nft);
     });
 
     // Combine NFT data with metadata
-    return nftData.map((item) => {
+    return graphResponse[keyName].map((item) => {
       const metadataKey = `${item.nftAddress}-${item.tokenId}`.toLowerCase();
-      const metadata = metadataMap.get(metadataKey);
-      return { ...item, metadata: metadata };
+      return { ...item, metadata: metadataMap.get(metadataKey) };
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
