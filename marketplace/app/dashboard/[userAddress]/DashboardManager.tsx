@@ -2,40 +2,41 @@
 
 import CardGrid from "@/components/CardGrid";
 import SearchFilters from "@/components/SearchFilters";
-import { fetchDashboardBulk, paramToQueryMap, queryTypeToKeyName } from "@/fetchers/fetchDashboard";
+import DataNotAvailable from "@/components/DataNotAvailable";
+import { CONFIGS, fetchDashboardBulk } from "@/fetchers/fetchDashboard";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useAccount } from "wagmi";
 import DashboardCard from "./DashboardCard";
-import DataNotAvailable from "@/components/DataNotAvailable";
+
+const LISTING_TYPES = ["activeListings", "delistings", "listingsFailed", "sold", "boughtListings"];
 
 const DashboardManager = ({ queryKey }: { queryKey: string[] }) => {
   const { address } = useAccount();
-  const srchParams = useSearchParams();
-  const queryType: string = srchParams.get("queryType") || "activeListings";
+  const params = useSearchParams();
+  const queryType = params.get("queryType") || "activeListings";
+  const [keyName, , countField] = CONFIGS[queryType as keyof typeof CONFIGS];
 
-  const filterOptions = [
+  const sortOptions = [
     { label: "Time", value: "time" },
-    ...(queryType && ["activeListings", "delistings", "listingsFailed", "sold", "boughtListings"].includes(queryType)
-      ? [{ label: "End Time", value: "endtime" }]
-      : []),
+    ...(LISTING_TYPES.includes(queryType) ? [{ label: "End Time", value: "endtime" }] : []),
     { label: "Price", value: "price" },
   ];
 
   const { data } = useQuery({
     queryKey,
-    queryFn: () => fetchDashboardBulk(address!, Object.fromEntries(srchParams)),
+    queryFn: () => fetchDashboardBulk(address!, Object.fromEntries(params)),
   });
-  const key = paramToQueryMap[queryType as keyof typeof paramToQueryMap];
 
   if (!data) return <DataNotAvailable />;
+
   return (
     <div>
-      <SearchFilters sortOptions={filterOptions} />
+      <SearchFilters sortOptions={sortOptions} />
       <CardGrid
         DisplayCard={DashboardCard}
-        displayData={data[key?.keyName]}
-        totalActiveItems={data?.user?.[queryTypeToKeyName[queryType] as keyof typeof data.user]}
+        displayData={data[keyName]}
+        totalActiveItems={data.user?.[countField as keyof typeof data.user]}
       />
     </div>
   );

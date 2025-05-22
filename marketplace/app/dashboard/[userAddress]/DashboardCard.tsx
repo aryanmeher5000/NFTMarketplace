@@ -25,120 +25,118 @@ interface DashboardAuctionData extends BasicNFTData {
   metadata?: BasicMetadata;
 }
 
+const QUERY_CONFIGS = {
+  activeListings: { route: (id: string) => `/listing/${id}`, queryKey: (id: string) => ["listing", id], isListing: true },
+  delistings: {
+    route: (_: string, nftAddress: string, tokenId: string) => `/token/${nftAddress}/${tokenId}`,
+    queryKey: (_: string, nftAddress: string, tokenId: string) => ["token", nftAddress, tokenId],
+    isListing: true,
+  },
+  listingsFailed: {
+    route: (_: string, nftAddress: string, tokenId: string) => `/failedListing/${nftAddress}/${tokenId}`,
+    queryKey: (_: string, nftAddress: string, tokenId: string) => ["token", nftAddress, tokenId],
+    isListing: true,
+  },
+  sold: { route: (id: string) => `/sold/${id}`, queryKey: (id: string) => ["sold", id], isListing: true },
+  boughtListings: { route: (id: string) => `/sold/${id}`, queryKey: (id: string) => ["sold", id], isListing: true },
+  activeAuctions: { route: (id: string) => `/auction/${id}`, queryKey: (id: string) => ["auction", id], isListing: false },
+  auctionsSettled: {
+    route: (id: string) => `/auctioned/${id}`,
+    queryKey: (id: string) => ["auctioned", id],
+    isListing: false,
+  },
+  auctionsCanceled: {
+    route: (_: string, nftAddress: string, tokenId: string) => `/token/${nftAddress}/${tokenId}`,
+    queryKey: (_: string, nftAddress: string, tokenId: string) => ["token", nftAddress, tokenId],
+    isListing: false,
+  },
+  auctionsEnded: {
+    route: (_: string, nftAddress: string, tokenId: string) => `/token/${nftAddress}/${tokenId}`,
+    queryKey: (_: string, nftAddress: string, tokenId: string) => ["token", nftAddress, tokenId],
+    isListing: false,
+  },
+  auctionsFailed: {
+    route: (id: string) => `/failedAuction/${id}`,
+    queryKey: (id: string) => ["failedAuction", id],
+    isListing: false,
+  },
+  boughtAuctions: {
+    route: (id: string) => `/auctioned/${id}`,
+    queryKey: (id: string) => ["auctioned", id],
+    isListing: false,
+  },
+} as const;
+
 const DashboardCard = ({ data }: { data: DashboardListingData | DashboardAuctionData }) => {
   const { id, nftAddress, tokenId } = data;
   const searchParams = useSearchParams();
   const queryType = searchParams.get("queryType");
   const { push } = useRouter();
 
-  const style = "w-full px-2 pb-2";
-
-  const queryMap: {
-    [key: string]: {
-      route: string;
-      queryKey: string[];
-      ExtraComponent?: React.ReactNode;
-      isListing?: boolean;
-    };
-  } = {
-    activeListings: {
-      route: `/listing/${id}`,
-      queryKey: ["listing", id],
-      isListing: true,
-      ExtraComponent: (
-        <div className={`${style} flex gap-2`}>
-          <UpdateItemPrice listing={data as ListingData} />
-          <DelistItem listing={data as ListingData} />
-        </div>
-      ),
-    },
-    delistings: {
-      route: `/token/${nftAddress}/${tokenId}`,
-      queryKey: ["token", nftAddress, tokenId],
-      isListing: true,
-      ExtraComponent: (
-        <Button className={`${style} sellButton`} onClick={() => push("/create")}>
-          Relist Item
-        </Button>
-      ),
-    },
-    listingsFailed: {
-      route: `/failedListing/${nftAddress}/${tokenId}`,
-      queryKey: ["token", nftAddress, tokenId],
-      isListing: true,
-    },
-    sold: {
-      route: `/sold/${id}`,
-      queryKey: ["sold", id],
-      isListing: true,
-    },
-    boughtListings: {
-      route: `/sold/${id}`,
-      queryKey: ["sold", id],
-      isListing: true,
-    },
-    activeAuctions: {
-      route: `/auction/${id}`,
-      queryKey: ["auction", id],
-      isListing: false,
-      ExtraComponent: (
-        <div className={`${style} flex gap-2`}>
-          <CancelAuction auction={data as AuctionData} />
-          <SettleAuctionImmediately auction={data as AuctionData} />
-        </div>
-      ),
-    },
-    auctionsSettled: {
-      route: `/auctioned/${id}`,
-      queryKey: ["auctioned", id],
-      isListing: false,
-    },
-    auctionsCanceled: {
-      route: `/token/${nftAddress}/${tokenId}`,
-      queryKey: ["token", nftAddress, tokenId],
-      isListing: false,
-      ExtraComponent: (
-        <Button className={`${style} sellButton`} onClick={() => push("/create")}>
-          Reauction Item
-        </Button>
-      ),
-    },
-    auctionsFailed: {
-      route: `/failedAuction/${id}`,
-      queryKey: ["failedAuction", id],
-      isListing: false,
-    },
-    boughtAuctions: {
-      route: `/auctioned/${id}`,
-      queryKey: ["auctioned", id],
-      isListing: false,
-      ExtraComponent: (
-        <Button className={`${style} sellButton`} onClick={() => push("/create")}>
-          Auction Item
-        </Button>
-      ),
-    },
-  } as const;
-
-  if (!queryType || !(queryType in queryMap)) {
+  if (!queryType || !(queryType in QUERY_CONFIGS)) {
     return <p className="w-full p-4 text-center text-lg">Please select a valid Query!</p>;
   }
 
+  const config = QUERY_CONFIGS[queryType as keyof typeof QUERY_CONFIGS];
   const queryClient = getQueryClient();
-  const { route, queryKey, ExtraComponent, isListing } = queryMap[queryType];
+
+  const route = config.route(id, nftAddress, tokenId);
+  const queryKey = config.queryKey(id, nftAddress, tokenId);
 
   const onClick = () => {
     queryClient.setQueryData(queryKey, data);
     push(route);
   };
 
-  const CardComponent = isListing ? (
+  const getExtraComponent = () => {
+    const btnClass = "w-full px-2 pb-2";
+
+    switch (queryType) {
+      case "activeListings":
+        return (
+          <div className={`${btnClass} flex gap-2`}>
+            <UpdateItemPrice listing={data as ListingData} />
+            <DelistItem listing={data as ListingData} />
+          </div>
+        );
+      case "delistings":
+        return (
+          <Button className={`${btnClass} sellButton`} onClick={() => push("/create")}>
+            Relist Item
+          </Button>
+        );
+      case "activeAuctions":
+        return (
+          <div className={`${btnClass} flex gap-2`}>
+            <CancelAuction auction={data as AuctionData} />
+            <SettleAuctionImmediately auction={data as AuctionData} />
+          </div>
+        );
+      case "auctionsCanceled":
+      case "auctionsEnded":
+        return (
+          <Button className={`${btnClass} sellButton`} onClick={() => push("/create")}>
+            Reauction Item
+          </Button>
+        );
+      case "boughtAuctions":
+        return (
+          <Button className={`${btnClass} sellButton`} onClick={() => push("/create")}>
+            Auction Item
+          </Button>
+        );
+      default:
+        return null;
+    }
+  };
+
+  const CardComponent = config.isListing ? (
     <BasicListingInfoDisplay listing={data as DashboardListingData} />
   ) : (
     <BasicAuctionInfoDisplay auction={data as DashboardAuctionData} />
   );
 
-  return <CardTemplate onClick={onClick} CardContent={CardComponent} ExtraButtons={ExtraComponent} />;
+  return <CardTemplate onClick={onClick} CardContent={CardComponent} ExtraButtons={getExtraComponent()} />;
 };
 
 function ItemInfoDisplay({ name, collectionName, price }: { name?: string; collectionName?: string; price?: string }) {
@@ -146,7 +144,6 @@ function ItemInfoDisplay({ name, collectionName, price }: { name?: string; colle
     <motion.div className="flex flex-col p-2 space-y-2 font-bold" initial="hidden" animate="visible" variants={slideIn}>
       <div className="flex flex-row justify-between items-center font-bold">
         <p className={`truncate ${price ? "max-w-[75%]" : "max-w-[100%]"}`}>{name || "(Item Name Unavailable)"}</p>
-
         {price && (
           <div className="flex flex-row gap-1 items-center truncate max-w-[25%]">
             <p className="truncate">{formatEther(BigInt(price))}</p>

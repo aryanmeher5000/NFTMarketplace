@@ -18,7 +18,7 @@ const CardGrid = <T,>({ DisplayCard, displayData, totalActiveItems }: InputProps
         ))}
       </div>
       <div className="flex justify-center mt-6">
-        <GridPagination totalActiveItems={totalActiveItems} hasNextPage={displayData.length < 12} />
+        <GridPagination totalActiveItems={totalActiveItems} hasNextPage={displayData && displayData.length >= 12} />
       </div>
     </div>
   );

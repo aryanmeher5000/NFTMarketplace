@@ -14,150 +14,55 @@ type QueryType =
   | "auctionsFailed"
   | "boughtAuctions";
 
-type SortBy = "time" | "endtime" | "price";
-type Order = "asc" | "desc";
-
 export interface InputParams {
   queryType?: QueryType;
   page?: string;
-  sortBy?: SortBy;
-  order?: Order;
+  sortBy?: "time" | "endtime" | "price";
+  order?: "asc" | "desc";
 }
 
 const PAGE_SIZE = 12;
+const BASIC_FIELDS = "id nftAddress tokenId seller blockTimestamp";
 
-// Consolidated configuration object
-const QUERY_CONFIG = {
-  activeListings: {
-    keyName: "itemListeds",
-    isListing: true,
-    userField: "seller",
-    countField: "totalActiveListings",
-  },
-  delistings: {
-    keyName: "itemDelisteds",
-    isListing: true,
-    userField: "seller",
-    countField: "totalDelistings",
-  },
-  listingsFailed: {
-    keyName: "marketplaceApprovalRemoveds",
-    isListing: true,
-    userField: "seller",
-    countField: "totalFailedListings",
-  },
-  sold: {
-    keyName: "itemSolds",
-    isListing: true,
-    userField: "seller",
-    countField: "totalItemsSold",
-  },
-  boughtListings: {
-    keyName: "itemSolds",
-    isListing: true,
-    userField: "buyer",
-    countField: "totalListingsBought",
-  },
-  activeAuctions: {
-    keyName: "auctionStarteds",
-    isListing: false,
-    userField: "seller",
-    countField: "totalActiveAuctions",
-  },
-  auctionsSettled: {
-    keyName: "auctionSettleds",
-    isListing: false,
-    userField: "seller",
-    countField: "totalItemsAuctioned",
-  },
-  auctionsEnded: {
-    keyName: "auctionEndeds",
-    isListing: false,
-    userField: "seller",
-    countField: "totalAuctionsEnded",
-  },
-  auctionsCanceled: {
-    keyName: "auctionCanceleds",
-    isListing: false,
-    userField: "seller",
-    countField: "totalAuctionsCanceled",
-  },
-  auctionsFailed: {
-    keyName: "auctionSettlementFailedMarketplaceApprovalRemoveds",
-    isListing: false,
-    userField: "seller",
-    countField: "totalFailedAuctions",
-  },
-  boughtAuctions: {
-    keyName: "auctionSettleds",
-    isListing: false,
-    userField: "highestBidder",
-    countField: "totalAuctionsWon",
-  },
+export const CONFIGS = {
+  activeListings: ["itemListeds", "seller", "totalActiveListings", "price"],
+  delistings: ["itemDelisteds", "seller", "", "price"],
+  listingsFailed: ["marketplaceApprovalRemoveds", "seller", "totalFailedListings", "price"],
+  sold: ["itemSolds", "seller", "totalItemsSold", "price"],
+  boughtListings: ["itemSolds", "buyer", "totalListingsBought", "price"],
+  activeAuctions: ["auctionStarteds", "seller", "totalActiveAuctions", "highestBid highestBidder startingPrice"],
+  auctionsSettled: ["auctionSettleds", "seller", "totalItemsAuctioned", "highestBid highestBidder startingPrice"],
+  auctionsEnded: ["auctionEndeds", "seller", "", "startingPrice"],
+  auctionsCanceled: ["auctionCanceleds", "seller", "", "startingPrice"],
+  auctionsFailed: [
+    "auctionSettlementFailedMarketplaceApprovalRemoveds",
+    "seller",
+    "totalFailedAuctions",
+    "highestBid highestBidder",
+  ],
+  boughtAuctions: ["auctionSettleds", "highestBidder", "totalAuctionsWon", "highestBid highestBidder startingPrice"],
 } as const;
 
-const SORT_FIELD_MAP: Record<SortBy, string> = {
-  time: "blockTimestamp",
-  endtime: "endTime",
-  price: "price", // Will be adjusted based on listing type
-};
+function buildQuery(queryType: QueryType, sortBy?: string, order?: string): string {
+  const [keyName, userField, countField, extraFields] = CONFIGS[queryType];
 
-function getSortField(sortBy: SortBy, isListing: boolean): string {
-  if (sortBy === "price") {
-    return isListing ? "price" : "startingPrice";
-  }
-  return SORT_FIELD_MAP[sortBy];
-}
+  const sortField =
+    sortBy === "price"
+      ? keyName.includes("auction")
+        ? "startingPrice"
+        : "price"
+      : sortBy === "endtime"
+      ? "endTime"
+      : "blockTimestamp";
 
-function buildGraphQLFields(isListing: boolean, queryType: QueryType): string {
-  const baseFields = `
-    id
-    nftAddress
-    tokenId
-    seller
-    blockTimestamp`;
-
-  if (isListing) {
-    return (
-      baseFields +
-      `
-    price`
-    );
-  }
-
-  // For auctions, conditionally include highestBid
-  const includeHighestBid = !["auctionsEnded", "auctionsCanceled"].includes(queryType);
-
-  return (
-    baseFields +
-    `
-    startingPrice
-    endTime${
-      includeHighestBid
-        ? `
-    highestBid`
-        : ""
-    }`
-  );
-}
-
-function buildQuery(config: (typeof QUERY_CONFIG)[QueryType], queryType: QueryType, sortBy?: SortBy, order?: Order): string {
-  const { keyName, isListing, userField, countField } = config;
-
-  const orderBy = sortBy ? `, orderBy: ${getSortField(sortBy, isListing)}` : "";
-  const direction = sortBy ? `, orderDirection: ${order || "asc"}` : "";
-  const fields = buildGraphQLFields(isListing, queryType);
+  const orderClause = sortBy ? `, orderBy: ${sortField}, orderDirection: ${order || "asc"}` : "";
+  const userQuery = countField ? `user(id: $profileId) { ${countField} }` : "";
 
   return `query GetDashboardBulk($skip: Int!, $profileId: String!) {
-    ${keyName}(
-      first: ${PAGE_SIZE},
-      skip: $skip${orderBy}${direction}
-      where: { ${userField}: $profileId }
-    ) {${fields}
+    ${keyName}(first: ${PAGE_SIZE}, skip: $skip${orderClause}, where: { ${userField}: $profileId }) {
+      ${BASIC_FIELDS} ${extraFields}
     }
-    user(id: $profileId) {
-      ${countField}
-    }
+    ${userQuery}
   }`;
 }
 
@@ -165,11 +70,10 @@ export async function fetchDashboardBulk(
   profileId: string,
   { queryType = "activeListings", page = "1", sortBy, order }: InputParams = {}
 ) {
-  const config = QUERY_CONFIG[queryType];
-  const graphQuery = buildQuery(config, queryType, sortBy, order);
+  const query = buildQuery(queryType, sortBy, order);
   const skip = PAGE_SIZE * (Number(page) - 1);
 
-  return await fetchDataBulk(graphQuery, config.keyName, { profileId, skip }, { includesUser: true });
+  return await fetchDataBulk(query, CONFIGS[queryType][0], { profileId, skip }, { includesUser: true });
 }
 
 export async function prefetchDashboardBulk(
