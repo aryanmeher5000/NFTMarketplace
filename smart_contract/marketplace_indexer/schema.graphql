@@ -82,7 +82,7 @@ type ItemSold @entity(immutable: true) {
   id: Bytes!
   nftAddress: Bytes!
   tokenId: BigInt!
-  nftPrice: BigInt!
+  price: BigInt!
   seller: Bytes!
   buyer: Bytes!
 
@@ -96,6 +96,7 @@ type ItemDelisted @entity(immutable: true) {
   nftAddress: Bytes!
   tokenId: BigInt!
   seller: Bytes!
+  price: BigInt!
 
   blockNumber: BigInt!
   blockTimestamp: BigInt!
@@ -107,6 +108,7 @@ type ItemRelisted @entity(immutable: true) {
   nftAddress: Bytes!
   tokenId: BigInt!
   seller: Bytes!
+  price: BigInt!
 
   blockNumber: BigInt!
   blockTimestamp: BigInt!
@@ -118,6 +120,7 @@ type MarketplaceApprovalRemoved @entity(immutable: true) {
   nftAddress: Bytes!
   tokenId: BigInt!
   seller: Bytes!
+  price: BigInt!
 
   blockNumber: BigInt!
   blockTimestamp: BigInt!
@@ -207,6 +210,7 @@ type AuctionSettled @entity(immutable: true) {
   tokenId: BigInt!
   highestBidder: Bytes!
   highestBid: BigInt!
+  startingPrice: BigInt!
   seller: Bytes!
   auctionTransactionHash: Bytes!
 
@@ -220,6 +224,7 @@ type AuctionCanceled @entity(immutable: true) {
   nftAddress: Bytes!
   tokenId: BigInt!
   seller: Bytes!
+  startingPrice: BigInt!
 
   blockNumber: BigInt!
   blockTimestamp: BigInt!
@@ -230,9 +235,8 @@ type AuctionEnded @entity(immutable: true) {
   id: Bytes!
   nftAddress: Bytes!
   tokenId: BigInt!
-  highestBidder: Bytes!
-  highestBid: BigInt!
   seller: Bytes!
+  startingPrice: BigInt!
 
   blockNumber: BigInt!
   blockTimestamp: BigInt!

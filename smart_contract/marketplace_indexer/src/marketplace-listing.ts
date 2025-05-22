@@ -122,7 +122,7 @@ export function handleItemSold(event: ItemSoldEvent): void {
   let entity = new ItemSold(event.transaction.hash.concatI32(event.logIndex.toI32()));
   entity.nftAddress = event.params.nftAddress;
   entity.tokenId = event.params.tokenId;
-  entity.nftPrice = event.params.nftPrice;
+  entity.price = event.params.nftPrice;
   entity.seller = event.params.seller;
   entity.buyer = event.params.buyer;
 
@@ -150,12 +150,16 @@ export function handleItemDelisted(event: ItemDelistedEvent): void {
   if (!user) return;
   user.totalActiveListings = user.totalActiveListings.minus(BigInt.fromI32(1));
 
-  store.remove("ItemListed", getItemId(event.params.nftAddress, event.params.tokenId).toHex());
+  let listingId = getItemId(event.params.nftAddress, event.params.tokenId);
+  let listing = ItemListed.load(listingId);
+  if (!listing) return;
+  store.remove("ItemListed", listingId.toHex());
 
   let entity = new ItemDelisted(event.transaction.hash.concatI32(event.logIndex.toI32()));
   entity.nftAddress = event.params.nftAddress;
   entity.tokenId = event.params.tokenId;
   entity.seller = event.params.seller;
+  entity.price = listing.price;
 
   entity.blockNumber = event.block.number;
   entity.blockTimestamp = event.block.timestamp;
@@ -188,6 +192,7 @@ export function handleItemRelisted(event: ItemRelistedEvent): void {
   entity.nftAddress = event.params.nftAddress;
   entity.tokenId = event.params.tokenId;
   entity.seller = event.params.seller;
+  entity.price = listing.price;
 
   entity.blockNumber = event.block.number;
   entity.blockTimestamp = event.block.timestamp;
@@ -222,6 +227,7 @@ export function handleMarketplaceApprovalRemoved(event: MarketplaceApprovalRemov
   entity.nftAddress = event.params.nftAddress;
   entity.tokenId = event.params.tokenId;
   entity.seller = listing.seller;
+  entity.price = listing.price;
 
   entity.blockNumber = event.block.number;
   entity.blockTimestamp = event.block.timestamp;

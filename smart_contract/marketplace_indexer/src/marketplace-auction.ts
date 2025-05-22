@@ -138,6 +138,7 @@ export function handleAuctionSettled(event: AuctionSettledEvent): void {
   entity.tokenId = event.params.tokenId;
   entity.highestBidder = event.params.highestBidder;
   entity.highestBid = event.params.highestBid;
+  entity.startingPrice = auction.startingPrice;
   entity.seller = event.params.seller;
   entity.auctionTransactionHash = auction.transactionHash;
 
@@ -165,12 +166,16 @@ export function handleAuctionCanceled(event: AuctionCanceledEvent): void {
   if (!user) return;
   user.totalActiveAuctions = user.totalActiveAuctions.minus(ONE_BI);
 
-  store.remove("AuctionStarted", getItemId(event.params.nftAddress, event.params.tokenId).toHex());
+  let auctionId = getItemId(event.params.nftAddress, event.params.tokenId);
+  let auction = AuctionStarted.load(auctionId);
+  if (!auction) return;
+  store.remove("AuctionStarted", auctionId.toHex());
 
   let entity = new AuctionCanceled(event.transaction.hash.concatI32(event.logIndex.toI32()));
   entity.nftAddress = event.params.nftAddress;
   entity.tokenId = event.params.tokenId;
   entity.seller = event.params.seller;
+  entity.startingPrice = auction.startingPrice;
 
   entity.blockNumber = event.block.number;
   entity.blockTimestamp = event.block.timestamp;
@@ -195,13 +200,15 @@ export function handleAuctionEnded(event: AuctionEndedEvent): void {
   if (!user) return;
   user.totalActiveAuctions = user.totalActiveAuctions.minus(ONE_BI);
 
-  store.remove("AuctionStarted", getItemId(event.params.nftAddress, event.params.tokenId).toHex());
+  let auctionId = getItemId(event.params.nftAddress, event.params.tokenId);
+  let auction = AuctionStarted.load(auctionId);
+  if (!auction) return;
+  store.remove("AuctionStarted", auctionId.toHex());
 
   let entity = new AuctionEnded(event.transaction.hash.concatI32(event.logIndex.toI32()));
   entity.nftAddress = event.params.nftAddress;
   entity.tokenId = event.params.tokenId;
-  entity.highestBidder = event.params.highestBidder;
-  entity.highestBid = event.params.highestBid;
+  entity.startingPrice = auction.startingPrice;
   entity.seller = event.params.seller;
 
   entity.blockNumber = event.block.number;
