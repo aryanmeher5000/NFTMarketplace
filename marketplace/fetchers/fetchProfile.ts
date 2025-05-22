@@ -3,53 +3,53 @@ import fetchDataBulk from "./helpers/fetchDataBulk";
 
 interface InputParams {
   queryType?: "listing" | "auction" | "sold" | "auctioned";
-  page?: number;
-  searchQuery?: string;
+  page?: string;
+  sortBy?: "price" | "endtime" | "time";
+  order?: "asc" | "desc";
 }
 
-async function fetchProfileBulk(profileId: string, { queryType, page = 1, searchQuery }: InputParams) {
-  const PAGE_SIZE = 12;
-  const skip = PAGE_SIZE * (page - 1);
-  const endpoint = queryType === "listing" || queryType === "sold" ? "listing" : "auction";
+const PAGE_SIZE = 12;
+const BASIC_FIELDS = "id nftAddress tokenId seller blockTimestamp";
 
-  const keyNameToQueryMap: { [key in "listing" | "auction" | "sold" | "auctioned"]: string } = {
-    listing: "itemListeds",
-    sold: "itemSolds",
-    auction: "auctionStarteds",
-    auctioned: "itemAuctioneds",
-  };
+const CONFIGS = {
+  listing: ["itemListeds", "totalActiveListings", "price"],
+  auction: ["auctionStarteds", "totalActiveAuctions", "highestBid highestBidder startingPrice"],
+  sold: ["itemSolds", "totalItemsSold", "price"],
+  auctioned: ["auctionSettleds", "totalItemsAuctioned", "startingPrice highestBid highestBidder"],
+} as const;
 
-  const safeQueryType = queryType || "listing";
-  const keyName = keyNameToQueryMap[safeQueryType];
+async function fetchProfileBulk(profileId: string, { queryType = "listing", page = "1", sortBy, order }: InputParams = {}) {
+  const [keyName, countField, extraFields] = CONFIGS[queryType];
+
+  const sortField =
+    sortBy === "price"
+      ? queryType === "auction"
+        ? "startingPrice"
+        : "price"
+      : sortBy === "endtime"
+      ? "endTime"
+      : "blockTimestamp";
+
+  const orderClause = sortBy ? `, orderBy: ${sortField}, orderDirection: ${order || "asc"}` : "";
+  const skip = PAGE_SIZE * (Number(page) - 1);
 
   const graphQuery = `
-    query GetProfileBulk($profileId: String!, $skip: Int!${searchQuery ? ", $searchQuery: String!" : ""}) {
-      ${keyName}(
-        skip: $skip, 
-        first: ${PAGE_SIZE}, 
-        where: { seller_contains: $profileId${searchQuery ? ", nftAddress_contains: $searchQuery" : ""} }
-      ) {
-        id
-        nftAddress
-        tokenId
+    query GetProfileBulk($profileId: String!, $skip: Int!) {
+      ${keyName}(skip: $skip, first: ${PAGE_SIZE}${orderClause}, where: { seller: $profileId }) {
+        ${BASIC_FIELDS} ${extraFields}
       }
+      user(id: $profileId) { ${countField} }
     }
   `;
 
-  const variables = {
-    profileId,
-    skip,
-    ...(searchQuery ? { searchQuery } : {}),
-  };
-
-  return await fetchDataBulk(endpoint, graphQuery, keyName, variables);
+  return await fetchDataBulk(graphQuery, keyName, { profileId, skip }, { includesUser: true });
 }
 
 async function prefetchProfileBulk(
   queryClient: QueryClient,
   queryKey: string[],
   profileId: string,
-  searchParams: InputParams
+  searchParams: InputParams = {}
 ) {
   return await queryClient.prefetchQuery({
     queryKey,
