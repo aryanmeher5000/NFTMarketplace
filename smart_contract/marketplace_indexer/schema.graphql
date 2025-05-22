@@ -1,6 +1,6 @@
 #----- Marketplace Stats Related Schemas -----#
 
-type User @entity(immutable: true) {
+type User @entity {
   id: Bytes!
 
   totalActiveListings: BigInt!
@@ -22,7 +22,7 @@ type User @entity(immutable: true) {
   blockTimestamp: BigInt!
 }
 
-type Collection @entity(immutable: true) {
+type Collection @entity {
   id: Bytes!
 
   totalActiveListings: BigInt!
@@ -35,7 +35,7 @@ type Collection @entity(immutable: true) {
   blockTimestamp: BigInt!
 }
 
-type Marketplace @entity(immutable: true) {
+type Marketplace @entity {
   id: String!
 
   totalActiveListings: BigInt!
@@ -52,7 +52,7 @@ type Marketplace @entity(immutable: true) {
 
 #----- Listing Related Schemas -----#
 
-type ItemListed @entity(immutable: true) {
+type ItemListed @entity {
   id: Bytes!
   nftAddress: Bytes!
   tokenId: BigInt!
@@ -176,7 +176,7 @@ type BalanceWithdrawn @entity(immutable: true) {
 
 #----- Auction Related Schemas -----#
 
-type AuctionStarted @entity(immutable: true) {
+type AuctionStarted @entity {
   id: Bytes!
   nftAddress: Bytes!
   tokenId: BigInt!

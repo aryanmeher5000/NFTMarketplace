@@ -11,7 +11,7 @@ const DelistItem = ({ listing }: { listing: ListingData }) => {
   return (
     <ConfirmationPopupTemplate
       title="Delist This Item"
-      buttonText="Delist This Item"
+      buttonText="Delist Item"
       buttonStyle="deleteButton"
       data={listing}
       isSuccess={isSuccess}

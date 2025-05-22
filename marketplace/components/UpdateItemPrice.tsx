@@ -31,7 +31,7 @@ const UpdateItemPrice = ({ listing }: { listing: ListingData }) => {
   return (
     <ConfirmationPopupTemplate
       title="Update Item Price"
-      buttonText="Update Item Price"
+      buttonText="Update Price"
       buttonStyle="updateButton"
       data={listing}
       error={error}

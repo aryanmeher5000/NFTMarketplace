@@ -10,6 +10,17 @@ type GraphDataBulk<G extends BasicNFTData = BasicNFTData> = {
   marketplace: MarketplaceStats;
 } & {
   [entity: string]: G[];
+} & {
+  user?: {
+    totalActiveListings?: string;
+    totalActiveAuctions?: string;
+    totalFailedListings?: string;
+    totalFailedAuctions?: string;
+    totalItemsSold?: string;
+    totalItemsAuctioned?: string;
+    totalListingsBought?: string;
+    totalAuctionsWon?: string;
+  };
 };
 
 type GraphResponse<T extends BasicNFTData> = { data: GraphDataBulk<T> };

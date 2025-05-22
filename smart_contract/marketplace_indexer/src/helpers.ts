@@ -50,5 +50,5 @@ export function initializedUser(userId: Bytes, timestamp: BigInt): User {
 }
 
 export function getItemId(nftAddress: Bytes, tokenId: BigInt): Bytes {
-  return nftAddress.concat(Bytes.fromI32(tokenId.toI32()));
+  return nftAddress.concat(Bytes.fromByteArray(Bytes.fromBigInt(tokenId)));
 }

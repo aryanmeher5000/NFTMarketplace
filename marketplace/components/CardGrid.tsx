@@ -3,7 +3,7 @@ import GridPagination from "./Pagination";
 
 interface InputProps<T> {
   displayData: T[] | null;
-  totalActiveItems: string;
+  totalActiveItems?: string;
   DisplayCard: React.FC<{ data: T }>;
 }
 
@@ -18,7 +18,7 @@ const CardGrid = <T,>({ DisplayCard, displayData, totalActiveItems }: InputProps
         ))}
       </div>
       <div className="flex justify-center mt-6">
-        <GridPagination totalActiveItems={totalActiveItems} />
+        <GridPagination totalActiveItems={totalActiveItems} hasNextPage={displayData.length < 12} />
       </div>
     </div>
   );

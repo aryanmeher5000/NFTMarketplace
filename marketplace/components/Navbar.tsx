@@ -19,9 +19,10 @@ import { LuScrollText } from "react-icons/lu";
 import { MdOutlineSell } from "react-icons/md";
 import { RiAuctionLine, RiDashboard2Line } from "react-icons/ri";
 import { RxHamburgerMenu } from "react-icons/rx";
+import { useAccount } from "wagmi";
 
 const NAV_OPTIONS: { name: string; href: string; Icon: FC }[] = [
-  { name: "Dashboard", href: "/dashboard?queryType=listing", Icon: RiDashboard2Line },
+  { name: "Dashboard", href: "/dashboard", Icon: RiDashboard2Line },
   { name: "Listings", href: "/listing?page=1", Icon: LuScrollText },
   { name: "Auctions", href: "/auction?page=1", Icon: RiAuctionLine },
   { name: "Activity", href: "/activity", Icon: RiAuctionLine },
@@ -69,13 +70,15 @@ const Navbar: FC = () => {
 
         <DarkLightMode />
 
-        {/* <ConnectionButton /> */}
+        <ConnectionButton />
       </div>
     </div>
   );
 };
 
 function DesktopNavigation() {
+  const { address } = useAccount();
+
   return (
     <div className="hidden md:flex gap-8">
       {NAV_OPTIONS.map(
@@ -83,7 +86,7 @@ function DesktopNavigation() {
           name !== "Create" && (
             <Link
               className="text-secondary-foreground opacity-85 hover:opacity-100 transition-opacity font-semibold"
-              href={href}
+              href={href === "/dashboard" ? `/dashboard/${address}?queryType=activeListings` : href}
               key={name}
             >
               {name}
@@ -96,6 +99,7 @@ function DesktopNavigation() {
 
 function MobileNavigation() {
   const { push } = useRouter();
+  const { address } = useAccount();
 
   return (
     <DropdownMenu>
@@ -110,7 +114,7 @@ function MobileNavigation() {
           {NAV_OPTIONS.map(({ name, href, Icon }) => (
             <DropdownMenuItem
               key={name}
-              onClick={() => push(href)}
+              onClick={() => push(href === "/dashboard" ? `/dashboard/${address}?queryType=activeListings` : href)}
               className="p-4 border-b-2 border-border rounded-none flex items-center ml-2 gap-4 font-bold"
             >
               {<Icon />}

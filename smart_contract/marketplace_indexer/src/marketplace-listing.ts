@@ -28,27 +28,27 @@ import {
   Marketplace,
   Collection,
 } from "../generated/schema";
-import { MARKETPLACE_ID, PERCENTAGE_BASIS } from "./constants";
+import { MARKETPLACE_ID, ONE_BI, PERCENTAGE_BASIS } from "./constants";
 import { getItemId, initializedCollection, initializedMarketplace, initializedUser } from "./helpers";
 
 export function handleItemListed(event: ItemListedEvent): void {
   let marketplace = Marketplace.load(MARKETPLACE_ID);
   if (!marketplace) marketplace = initializedMarketplace(MARKETPLACE_ID);
-  marketplace.totalActiveListings = marketplace.totalActiveListings.plus(BigInt.fromI32(1));
+  marketplace.totalActiveListings = marketplace.totalActiveListings.plus(ONE_BI);
 
   let collection = Collection.load(event.params.nftAddress);
   if (!collection) {
     collection = initializedCollection(event.params.nftAddress, event.block.timestamp);
-    marketplace.totalCollections = BigInt.fromI32(1);
+    marketplace.totalCollections = marketplace.totalCollections.plus(ONE_BI);
   }
-  collection.totalActiveListings = collection.totalActiveListings.plus(BigInt.fromI32(1));
+  collection.totalActiveListings = collection.totalActiveListings.plus(ONE_BI);
 
   let user = User.load(event.params.seller);
   if (!user) {
     user = initializedUser(event.params.seller, event.block.timestamp);
-    marketplace.totalUsers = marketplace.totalUsers.plus(BigInt.fromI32(1));
+    marketplace.totalUsers = marketplace.totalUsers.plus(ONE_BI);
   }
-  user.totalActiveListings = user.totalActiveListings.plus(BigInt.fromI32(1));
+  user.totalActiveListings = user.totalActiveListings.plus(ONE_BI);
 
   let entity = new ItemListed(getItemId(event.params.nftAddress, event.params.tokenId));
   entity.nftAddress = event.params.nftAddress;
@@ -91,30 +91,30 @@ export function handleItemSold(event: ItemSoldEvent): void {
   let marketplace = Marketplace.load(MARKETPLACE_ID);
   if (!marketplace) return;
   marketplace.totalVolume = marketplace.totalVolume.plus(event.params.nftPrice);
-  marketplace.totalActiveListings = marketplace.totalActiveListings.minus(BigInt.fromI32(1));
+  marketplace.totalActiveListings = marketplace.totalActiveListings.minus(ONE_BI);
 
   let collection = Collection.load(event.params.nftAddress);
   if (!collection) return;
-  collection.totalItemsSold = collection.totalItemsSold.plus(BigInt.fromI32(1));
+  collection.totalItemsSold = collection.totalItemsSold.plus(ONE_BI);
   collection.totalCollectionVolume = collection.totalCollectionVolume.plus(event.params.nftPrice);
-  collection.totalActiveListings = collection.totalActiveListings.minus(BigInt.fromI32(1));
+  collection.totalActiveListings = collection.totalActiveListings.minus(ONE_BI);
 
   let seller = User.load(event.params.seller);
   if (!seller) return;
-  seller.totalItemsSold = seller.totalItemsSold.plus(BigInt.fromI32(1));
+  seller.totalItemsSold = seller.totalItemsSold.plus(ONE_BI);
 
   let fee = event.params.nftPrice.times(marketplace.marketplacePlatformListingFee).div(BigInt.fromI32(PERCENTAGE_BASIS));
   let netEarnings = event.params.nftPrice.minus(fee);
   seller.totalAmountEarned = seller.totalAmountEarned.plus(netEarnings);
 
-  seller.totalActiveListings = seller.totalActiveListings.minus(BigInt.fromI32(1));
+  seller.totalActiveListings = seller.totalActiveListings.minus(ONE_BI);
 
   let buyer = User.load(event.params.buyer);
   if (!buyer) {
     buyer = initializedUser(event.params.buyer, event.block.timestamp);
-    marketplace.totalUsers = marketplace.totalUsers.plus(BigInt.fromI32(1));
+    marketplace.totalUsers = marketplace.totalUsers.plus(ONE_BI);
   }
-  buyer.totalListingsBought = buyer.totalListingsBought.plus(BigInt.fromI32(1));
+  buyer.totalListingsBought = buyer.totalListingsBought.plus(ONE_BI);
   buyer.totalAmountSpent = buyer.totalAmountSpent.plus(event.params.nftPrice);
 
   store.remove("ItemListed", getItemId(event.params.nftAddress, event.params.tokenId).toHex());
@@ -140,15 +140,15 @@ export function handleItemSold(event: ItemSoldEvent): void {
 export function handleItemDelisted(event: ItemDelistedEvent): void {
   let marketplace = Marketplace.load(MARKETPLACE_ID);
   if (!marketplace) return;
-  marketplace.totalActiveListings = marketplace.totalActiveListings.minus(BigInt.fromI32(1));
+  marketplace.totalActiveListings = marketplace.totalActiveListings.minus(ONE_BI);
 
   let collection = Collection.load(event.params.nftAddress);
   if (!collection) return;
-  collection.totalActiveListings = collection.totalActiveListings.minus(BigInt.fromI32(1));
+  collection.totalActiveListings = collection.totalActiveListings.minus(ONE_BI);
 
   let user = User.load(event.params.seller);
   if (!user) return;
-  user.totalActiveListings = user.totalActiveListings.minus(BigInt.fromI32(1));
+  user.totalActiveListings = user.totalActiveListings.minus(ONE_BI);
 
   let listingId = getItemId(event.params.nftAddress, event.params.tokenId);
   let listing = ItemListed.load(listingId);
@@ -174,15 +174,15 @@ export function handleItemDelisted(event: ItemDelistedEvent): void {
 export function handleItemRelisted(event: ItemRelistedEvent): void {
   let marketplace = Marketplace.load(MARKETPLACE_ID);
   if (!marketplace) return;
-  marketplace.totalActiveListings = marketplace.totalActiveListings.plus(BigInt.fromI32(1));
+  marketplace.totalActiveListings = marketplace.totalActiveListings.plus(ONE_BI);
 
   let collection = Collection.load(event.params.nftAddress);
   if (!collection) return;
-  collection.totalActiveListings = collection.totalActiveListings.plus(BigInt.fromI32(1));
+  collection.totalActiveListings = collection.totalActiveListings.plus(ONE_BI);
 
   let user = User.load(event.params.seller);
   if (!user) return;
-  user.totalActiveListings = user.totalActiveListings.plus(BigInt.fromI32(1));
+  user.totalActiveListings = user.totalActiveListings.plus(ONE_BI);
 
   let listing = ItemListed.load(getItemId(event.params.nftAddress, event.params.tokenId));
   if (!listing) return;
@@ -208,11 +208,11 @@ export function handleItemRelisted(event: ItemRelistedEvent): void {
 export function handleMarketplaceApprovalRemoved(event: MarketplaceApprovalRemovedEvent): void {
   let marketplace = Marketplace.load(MARKETPLACE_ID);
   if (!marketplace) return;
-  marketplace.totalActiveListings = marketplace.totalActiveListings.minus(BigInt.fromI32(1));
+  marketplace.totalActiveListings = marketplace.totalActiveListings.minus(ONE_BI);
 
   let collection = Collection.load(event.params.nftAddress);
   if (!collection) return;
-  collection.totalActiveListings = collection.totalActiveListings.minus(BigInt.fromI32(1));
+  collection.totalActiveListings = collection.totalActiveListings.minus(ONE_BI);
 
   let listing = ItemListed.load(getItemId(event.params.nftAddress, event.params.tokenId));
   if (!listing) return;
@@ -220,8 +220,8 @@ export function handleMarketplaceApprovalRemoved(event: MarketplaceApprovalRemov
 
   let user = User.load(listing.seller);
   if (!user) return;
-  user.totalActiveListings = user.totalActiveListings.minus(BigInt.fromI32(1));
-  user.totalFailedListings = user.totalFailedListings.plus(BigInt.fromI32(1));
+  user.totalActiveListings = user.totalActiveListings.minus(ONE_BI);
+  user.totalFailedListings = user.totalFailedListings.plus(ONE_BI);
 
   let entity = new MarketplaceApprovalRemoved(event.transaction.hash.concatI32(event.logIndex.toI32()));
   entity.nftAddress = event.params.nftAddress;

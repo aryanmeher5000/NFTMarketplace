@@ -3,16 +3,28 @@ import { fetchNFTMetadataBulk } from "./fetchNFTMetadataBulk";
 import { BasicMetadata, BasicNFTData, Token } from "./interfaces";
 
 export type ReturnDataBulk<T extends BasicNFTData> = {
-  [key in Exclude<string, "marketplace">]: Array<T & { metadata?: BasicMetadata }>;
+  [key in Exclude<string, ["marketplace", "user"]>]: Array<T & { metadata?: BasicMetadata }>;
 } & {
   totalActiveListings: string;
   totalActiveAuctions: string;
+} & {
+  user?: {
+    totalActiveListings?: string;
+    totalActiveAuctions?: string;
+    totalFailedListings?: string;
+    totalFailedAuctions?: string;
+    totalItemsSold?: string;
+    totalItemsAuctioned?: string;
+    totalListingsBought?: string;
+    totalAuctionsWon?: string;
+  };
 };
 
 async function fetchDataBulk<G extends BasicNFTData>(
   query: string,
   keyName: string,
-  variables: Record<string, string | number>
+  variables: Record<string, string | number>,
+  includesUser: boolean = false
 ): Promise<ReturnDataBulk<G>> {
   try {
     // 1. Fetch data from The Graph
@@ -53,6 +65,7 @@ async function fetchDataBulk<G extends BasicNFTData>(
       return {
         ...item,
         metadata: metadataMap.get(metadataKey),
+        ...(includesUser ? { user: graphResponse?.user } : {}),
       };
     });
 

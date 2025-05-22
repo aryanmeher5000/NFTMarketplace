@@ -1,4 +1,4 @@
-import { BigInt, Bytes, store } from "@graphprotocol/graph-ts";
+import { Address, BigInt, Bytes, store } from "@graphprotocol/graph-ts";
 import {
   AuctionCanceled as AuctionCanceledEvent,
   AuctionEnded as AuctionEndedEvent,
@@ -43,7 +43,7 @@ export function handleAuctionStarted(event: AuctionStartedEvent): void {
   let collection = Collection.load(event.params.nftAddress);
   if (!collection) {
     collection = initializedCollection(event.params.nftAddress, event.block.timestamp);
-    marketplace.totalCollections = ONE_BI;
+    marketplace.totalCollections = marketplace.totalCollections.plus(ONE_BI);
   }
   collection.totalActiveAuctions = collection.totalActiveAuctions.plus(ONE_BI);
 
@@ -60,6 +60,8 @@ export function handleAuctionStarted(event: AuctionStartedEvent): void {
   entity.startingPrice = event.params.startingPrice;
   entity.seller = event.params.seller;
   entity.endTime = event.params.endTime;
+  entity.highestBid = BigInt.fromI32(0);
+  entity.highestBidder = Address.zero();
 
   entity.blockNumber = event.block.number;
   entity.blockTimestamp = event.block.timestamp;

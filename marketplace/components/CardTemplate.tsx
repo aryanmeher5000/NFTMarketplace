@@ -7,8 +7,8 @@ import { scaleUp, slideIn } from "./animations";
 interface InputProps {
   imgSrc?: string;
   onClick: () => void;
-  CardContent: React.ReactElement;
-  ExtraButtons?: React.ReactElement;
+  CardContent: React.ReactNode;
+  ExtraButtons?: React.ReactNode;
 }
 
 function CardTemplate({ imgSrc, onClick, CardContent, ExtraButtons = undefined }: InputProps) {
