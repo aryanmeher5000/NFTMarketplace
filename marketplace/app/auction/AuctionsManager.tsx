@@ -29,7 +29,7 @@ const AuctionsManager = ({ queryKey }: { queryKey: string[] }) => {
       <CardGrid
         DisplayCard={AuctionCard}
         displayData={auctions["auctionStarteds"]}
-        totalActiveItems={auctions.totalActiveAuctions}
+        totalActiveItems={auctions?.marketplace?.totalActiveAuctions}
       />
     </div>
   );

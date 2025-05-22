@@ -2,23 +2,12 @@
 
 import CardGrid from "@/components/CardGrid";
 import SearchFilters from "@/components/SearchFilters";
-import { fetchDashboardBulk, paramToQueryMap } from "@/fetchers/fetchDashboard";
+import { fetchDashboardBulk, paramToQueryMap, queryTypeToKeyName } from "@/fetchers/fetchDashboard";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useAccount } from "wagmi";
 import DashboardCard from "./DashboardCard";
 import DataNotAvailable from "@/components/DataNotAvailable";
-
-const queryTypeToKeyName: { [key: string]: string } = {
-  activeListings: "totalActiveListings",
-  activeAuctionss: "totalActiveAuctions",
-  listingsFailed: "totalFailedListings",
-  auctionsFailed: "totalFailedAuctions",
-  sold: "totalItemsSold",
-  auctionsSettled: "totalItemsAuctioned",
-  boughtListings: "totalListingsBought",
-  boughtAuctins: "totalAuctionsWon",
-};
 
 const DashboardManager = ({ queryKey }: { queryKey: string[] }) => {
   const { address } = useAccount();

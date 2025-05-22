@@ -7,6 +7,7 @@ import { useState } from "react";
 import { becomeVisible, glowUp, slideRight } from "./animations";
 import ImgWithFallback from "./ImgWithFallback";
 import { Separator } from "./ui/separator";
+import Link from "next/link";
 
 interface InputData extends BasicNFTData {
   seller: string;
@@ -41,9 +42,12 @@ const ItemBasicInfoDisplay = ({
         <motion.div className="mt-4 lg:mt-0" initial="hidden" animate="visible" variants={glowUp}>
           <h1 className="text-3xl font-extrabold">{data?.metadata?.raw.metadata.name || "(Name Not Provided)"}</h1>
 
-          <p className="text-muted-foreground text-sm mt-2 truncate max-w-full">
+          <Link
+            href={`/profile/${data.seller}?queryType=listing`}
+            className="text-muted-foreground text-sm mt-2 truncate max-w-full hover:underline"
+          >
             Seller: <span className="text-foreground font-bold">{data?.seller}</span>
-          </p>
+          </Link>
 
           <p className="text-muted-foreground text-sm mt-2">
             Created on: <span className="text-foreground">{date.toLocaleDateString()}</span>
@@ -98,7 +102,12 @@ const ContractInfoDisplay = ({ metadata, tokenId }: { metadata?: BasicMetadata; 
       <div className="space-y-2 font-medium border-2 border-border p-3 rounded-lg w-fit bg-card/50 max-w-full">
         <div className="text-xs md:text-sm flex items-center gap-2">
           <p className="text-muted-foreground">Contract: </p>
-          <p className="bg-blue-500/10 px-2 py-1 rounded text-blue-300 truncate">{metadata?.contract.address}</p>
+          <Link
+            href={`/collection/${metadata?.contract.address}?queryType=listing`}
+            className="bg-blue-500/10 px-2 py-1 rounded text-blue-300 truncate hover:underline"
+          >
+            {metadata?.contract.address}
+          </Link>
         </div>
 
         <div className="text-xs md:text-sm flex items-center gap-2">

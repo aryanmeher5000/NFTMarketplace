@@ -39,7 +39,7 @@ async function fetchAuctionBulk({ page = "1", sortBy, order = "asc" }: InputPara
     }
   `;
 
-  return await fetchDataBulk<AuctionGraphdata>(graphQuery, keyName, { skip });
+  return await fetchDataBulk<AuctionGraphdata>(graphQuery, keyName, { skip }, { includesMarketplace: true });
 }
 
 async function prefetchAuctionBulk(queryClient: QueryClient, queryKey: string[], searchParams: InputParams) {

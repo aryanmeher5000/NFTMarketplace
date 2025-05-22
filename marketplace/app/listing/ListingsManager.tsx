@@ -28,7 +28,7 @@ const ListingsManager = ({ queryKey }: { queryKey: string[] }) => {
       <CardGrid
         DisplayCard={ListingCard}
         displayData={listings["itemListeds"]}
-        totalActiveItems={listings.totalActiveListings}
+        totalActiveItems={listings.marketplace?.totalActiveListings}
       />
     </div>
   );

@@ -3,7 +3,7 @@ import { BasicContractMetdata } from "./interfaces";
 
 export default async function fetchContractMetadata(contractAddress: string): Promise<BasicContractMetdata | undefined> {
   try {
-    const metaData = await metadataApiClient.get<BasicContractMetdata>("/getNFTMetadata", {
+    const metaData = await metadataApiClient.get<BasicContractMetdata>("/getContractMetadata", {
       params: { contractAddress },
       headers: { "Content-Type": "application/json", Accept: "application/json" },
     });

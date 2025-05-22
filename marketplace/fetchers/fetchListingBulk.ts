@@ -37,7 +37,7 @@ async function fetchListingBulk({ page = "1", sortBy, order = "asc" }: InputPara
   }
 `;
 
-  return fetchDataBulk<ListingGraphdata>(graphQuery, keyName, { skip });
+  return fetchDataBulk<ListingGraphdata>(graphQuery, keyName, { skip }, { includesMarketplace: true });
 }
 
 async function prefetchListingBulk(queryClient: QueryClient, queryKey: string[], searchParams: InputParams) {

@@ -8,7 +8,6 @@ import { FaArrowLeft, FaArrowRight } from "react-icons/fa6";
 const PAGE_SIZE = 12; // adjust as needed
 
 function GridPagination({ totalActiveItems, hasNextPage }: { totalActiveItems?: string; hasNextPage?: boolean }) {
-  console.log(totalActiveItems);
   const params = useSearchParams();
   const { push } = useRouter();
   const currentPage = parseInt(params.get("page") || "1");
