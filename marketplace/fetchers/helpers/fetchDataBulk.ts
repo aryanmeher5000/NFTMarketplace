@@ -5,27 +5,9 @@ import { BasicMetadata, BasicNFTData, Token } from "./interfaces";
 export type ReturnDataBulk<T extends BasicNFTData> = {
   [key: string]: Array<T & { metadata?: BasicMetadata }>;
 } & {
-  marketplace?: {
-    totalActiveListings: string;
-    totalActiveAuctions: string;
-  };
-  user?: {
-    totalActiveListings: string;
-    totalActiveAuctions: string;
-    totalFailedListings: string;
-    totalFailedAuctions: string;
-    totalItemsSold: string;
-    totalItemsAuctioned: string;
-    totalListingsBought: string;
-    totalAuctionsWon: string;
-  };
-  collection?: {
-    totalActiveListings: string;
-    totalActiveAuctions: string;
-    totalCollectionVolume: string;
-    totalItemSold: string;
-    totalItemAuctioned: string;
-  };
+  marketplace?: { [key: string]: string };
+  user?: { [key: string]: string };
+  collection?: { [key: string]: string };
 };
 
 async function fetchDataBulk<G extends BasicNFTData>(

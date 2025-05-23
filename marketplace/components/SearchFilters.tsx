@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { MdClear, MdSort } from "react-icons/md";
 import {
   DropdownMenu,
@@ -16,115 +16,149 @@ type Option = {
   value: string;
 };
 
-const orderOptions: Option[] = [
-  { label: "Ascending", value: "asc" },
-  { label: "Descending", value: "desc" },
-];
+type Props = {
+  sortOptionsType?: "listing" | "auction";
+  extraFilters?: Option[];
+  extraFilterQueryName?: string;
+};
 
-export function SearchFilters({ sortOptions }: { sortOptions: Option[] }) {
+export function SearchFilters({ sortOptionsType, extraFilters = [], extraFilterQueryName = "" }: Props) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
-  const router = useRouter();
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const { push } = useRouter();
 
   const [filters, setFilters] = useState({
     sortBy: searchParams.get("sortBy") || "",
     order: searchParams.get("order") || "asc",
   });
 
-  useEffect(() => {
-    if (searchInputRef.current && searchParams.get("searchQuery"))
-      searchInputRef.current.value = searchParams.get("searchQuery") || "";
-  }, [searchParams]);
+  const sortOptions: Option[] = [
+    { label: "Time", value: "time" },
+    { label: "Price", value: "price" },
+    ...(sortOptionsType === "auction" ? [{ label: "End Time", value: "endtime" }] : []),
+  ];
 
-  const createQueryString = (updates: Record<string, string | null>) => {
-    const params = new URLSearchParams(searchParams.toString());
+  const orderOptions: Option[] = [
+    { label: "Ascending", value: "asc" },
+    { label: "Descending", value: "desc" },
+  ];
 
-    Object.entries(updates).forEach(([key, value]) => {
-      if (value === null) params.delete(key);
-      else params.set(key, value);
-    });
+  const updateURL = (newFilters: typeof filters) => {
+    const params = new URLSearchParams();
 
-    return params.toString();
+    if (newFilters.sortBy) params.set("sortBy", newFilters.sortBy);
+    if (newFilters.order !== "asc") params.set("order", newFilters.order);
+
+    // Preserve extra filter if it exists
+    const extraFilter = searchParams.get(extraFilterQueryName);
+    if (extraFilter && extraFilterQueryName) {
+      params.set(extraFilterQueryName, extraFilter);
+    }
+
+    push(`${pathname}${params.toString() ? `?${params.toString()}` : ""}`);
   };
 
-  const handleSort = (value: string) => {
-    const newFilters = { ...filters, sortBy: value };
+  const updateFilter = (update: Partial<typeof filters>) => {
+    const newFilters = { ...filters, ...update };
     setFilters(newFilters);
-
-    router.push(`${pathname}?${createQueryString({ sortBy: value, order: filters.order })}`);
-  };
-
-  const handleOrder = (value: string) => {
-    const newFilters = { ...filters, order: value };
-    setFilters(newFilters);
-
-    router.push(`${pathname}?${createQueryString({ sortBy: filters.sortBy || "price", order: value })}`);
+    updateURL(newFilters);
   };
 
   const clearFilters = () => {
-    if (searchInputRef.current) searchInputRef.current.value = "";
+    const clearedFilters = { sortBy: "", order: "asc" };
+    setFilters(clearedFilters);
 
-    setFilters({ sortBy: "", order: "asc" });
-    router.push(pathname);
+    // Only preserve extra filter, clear sort filters
+    const params = new URLSearchParams();
+    const extraFilter = searchParams.get(extraFilterQueryName);
+    if (extraFilter && extraFilterQueryName) {
+      params.set(extraFilterQueryName, extraFilter);
+    }
+
+    push(`${pathname}${params.toString() ? `?${params.toString()}` : ""}`);
   };
 
+  const updateExtraFilter = (value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set(extraFilterQueryName, value);
+    push(`${pathname}?${params.toString()}`);
+  };
+
+  const selectedExtraFilter = searchParams.get(extraFilterQueryName);
+  const hasActiveFilters = filters.sortBy;
+
   return (
-    <div className="mb-4">
-      <div className="flex items-center gap-3">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" aria-label="Sort options">
-              <MdSort />
-              {filters.sortBy && (
-                <span className="ml-2 hidden sm:inline">
-                  {sortOptions.find((opt) => opt.value === filters.sortBy)?.label}
-                  {filters.order === "asc" ? " ↑" : " ↓"}
-                </span>
-              )}
-            </Button>
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent>
-            <DropdownMenuGroup>
-              <div className="px-2 py-1 text-sm font-semibold">Sort By</div>
-              {sortOptions.map(({ label, value }) => (
-                <DropdownMenuItem
-                  key={value}
-                  className={filters.sortBy === value ? "bg-accent font-medium" : ""}
-                  onClick={() => handleSort(value)}
-                >
-                  {label}
-                  {filters.sortBy === value && <span className="ml-2">{filters.order === "asc" ? "↑" : "↓"}</span>}
-                </DropdownMenuItem>
-              ))}
-
-              {filters.sortBy && (
-                <>
-                  <Separator className="my-2" />
-
-                  <div className="px-2 py-1 text-sm font-semibold">Order</div>
-                  {orderOptions.map(({ label, value }) => (
-                    <DropdownMenuItem
-                      key={value}
-                      className={filters.order === value ? "bg-accent font-medium" : ""}
-                      onClick={() => handleOrder(value)}
-                    >
-                      {label}
-                    </DropdownMenuItem>
-                  ))}
-                </>
-              )}
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        {filters.sortBy && (
-          <Button variant="outline" aria-label="Clear filters" onClick={clearFilters} className="text-red-400">
-            <MdClear />
+    <div className="flex overflow-x-scroll gap-2 items-center customScrollbar mb-4">
+      {/* Sort Dropdown */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" aria-label="Sort options">
+            <MdSort />
+            {filters.sortBy && (
+              <span className="ml-2 hidden sm:inline">
+                {sortOptions.find((opt) => opt.value === filters.sortBy)?.label}
+                {filters.order === "asc" ? " ↑" : " ↓"}
+              </span>
+            )}
           </Button>
-        )}
-      </div>
+        </DropdownMenuTrigger>
+
+        <DropdownMenuContent>
+          <DropdownMenuGroup>
+            <div className="px-2 py-1 text-sm font-semibold">Sort By</div>
+            {sortOptions.map(({ label, value }) => (
+              <DropdownMenuItem
+                key={value}
+                className={filters.sortBy === value ? "bg-accent font-medium" : ""}
+                onClick={() => updateFilter({ sortBy: value })}
+              >
+                {label}
+                {filters.sortBy === value && <span className="ml-2">{filters.order === "asc" ? "↑" : "↓"}</span>}
+              </DropdownMenuItem>
+            ))}
+
+            {filters.sortBy && (
+              <>
+                <Separator className="my-2" />
+                <div className="px-2 py-1 text-sm font-semibold">Order</div>
+                {orderOptions.map(({ label, value }) => (
+                  <DropdownMenuItem
+                    key={value}
+                    className={filters.order === value ? "bg-accent font-medium" : ""}
+                    onClick={() => updateFilter({ order: value })}
+                  >
+                    {label}
+                  </DropdownMenuItem>
+                ))}
+              </>
+            )}
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      {/* Clear Button */}
+      {hasActiveFilters && (
+        <Button variant="outline" aria-label="Clear filters" onClick={clearFilters} className="text-red-400">
+          <MdClear />
+        </Button>
+      )}
+
+      {/* Extra Filters */}
+      {extraFilters.length > 0 && (
+        <div className="flex gap-2 w-full">
+          {extraFilters.map(({ label, value }) => (
+            <button
+              key={value}
+              className={`cursor-pointer px-3 py-2 rounded-md text-sm hover:bg-option-selected min-w-fit ${
+                selectedExtraFilter === value ? "bg-option-selected" : "bg-option text-muted-foreground"
+              }`}
+              onClick={() => updateExtraFilter(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,39 +1,40 @@
 "use client";
 
 import CardGrid from "@/components/CardGrid";
-import SearchFilters from "@/components/SearchFilters";
 import { CONFIGS, fetchProfileBulk } from "@/fetchers/fetchProfile";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useSearchParams } from "next/navigation";
 import ProfileCard from "./ProfileCard";
-import DataNotAvailable from "@/components/DataNotAvailable";
 
 const ProfileManager = ({ queryKey }: { queryKey: string[] }) => {
   const searchParams = useSearchParams();
   const queryType = searchParams.get("queryType") || "listing";
   const { profileId } = useParams<{ profileId: string }>();
 
-  const { data, error } = useQuery({
+  const { data, refetch, error } = useQuery({
     queryKey,
     queryFn: () => fetchProfileBulk(profileId, Object.fromEntries(searchParams)),
   });
-
-  if (!data) return <DataNotAvailable />;
-  if (error) return null;
-
   const [keyName, countField] = CONFIGS[queryType as keyof typeof CONFIGS];
-  const sortOptions = [
-    { label: "Time", value: "time" },
-    ...(queryType === "auction" ? [{ label: "End Time", value: "endtime" }] : []),
-    { label: "Price", value: "price" },
+  const sortOptionsType = queryType === "listing" || "sold" ? "listing" : "auction";
+  const extraFilters = [
+    { label: "Listings", value: "listing" },
+    { label: "Listings Sold", value: "sold" },
+    { label: "Auctions", value: "auction" },
+    { label: "Auctioned NFT's", value: "auctioned" },
   ];
 
   return (
-    <div>
-      <SearchFilters sortOptions={sortOptions} />
-
-      <CardGrid DisplayCard={ProfileCard} displayData={data[keyName]} totalActiveItems={data.user?.[countField]} />
-    </div>
+    <CardGrid
+      DisplayCard={ProfileCard}
+      displayData={data?.[keyName]}
+      totalActiveItems={data?.user?.[countField]}
+      error={error}
+      refetch={refetch}
+      sortOptionsType={sortOptionsType}
+      extraFiltersName="queryType"
+      extraFilters={extraFilters}
+    />
   );
 };
 

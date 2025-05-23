@@ -1,6 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import Navbar from "@/components/Navbar";
-import { Toaster } from "sonner";
 import "@rainbow-me/rainbowkit/styles.css";
 import QueryClientProvider from "@/providers/QueryClientProvider";
 import WalletProvider from "@/providers/WalletProvider";
@@ -35,8 +34,6 @@ export default function RootLayout({
             <div className="h-[65px] w-full" />
 
             <main className="p-4 bg-background">{children}</main>
-
-            <Toaster />
           </WalletProvider>
         </QueryClientProvider>
       </body>

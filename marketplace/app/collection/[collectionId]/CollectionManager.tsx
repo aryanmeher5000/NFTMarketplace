@@ -24,6 +24,11 @@ interface CollectionStats {
 
 type QueryType = "listing" | "auction";
 
+const extraFilters = [
+  { label: "Listings", value: "listing" },
+  { label: "Auction", value: "auction" },
+];
+
 const CollectionManager = ({ queryKey }: { queryKey: string[] }) => {
   const params = useParams<{ collectionId: `0x${string}` }>();
   const searchParams = useSearchParams();
@@ -32,30 +37,36 @@ const CollectionManager = ({ queryKey }: { queryKey: string[] }) => {
   const page = searchParams.get("page") || "1";
   const collectionId = params.collectionId;
 
-  const { data } = useQuery({
+  const { data, error, refetch } = useQuery({
     queryKey,
     queryFn: () => fetchCollectionBulk(collectionId, { page }, queryType),
   });
 
-  if (!data || !collectionId || !["listing", "auction"].includes(queryType)) {
-    return <DataNotFound />;
-  }
+  if (!collectionId || !["listing", "auction"].includes(queryType)) return <DataNotFound />;
 
   return (
     <div>
-      <DisplayCollectionMetadata collectionId={collectionId} collectionStats={data.collection} />
-
       {queryType === "listing" ? (
         <CardGrid
           DisplayCard={ListingCard}
-          displayData={data["itemListeds"] as ListingData[]}
-          totalActiveItems={data.collection?.totalActiveListings}
+          displayData={data?.["itemListeds"] as ListingData[]}
+          totalActiveItems={data?.collection?.totalActiveListings}
+          error={error}
+          refetch={refetch}
+          sortOptionsType="listing"
+          extraFilters={extraFilters}
+          extraFiltersName="queryType"
         />
       ) : (
         <CardGrid
           DisplayCard={AuctionCard}
-          displayData={data["auctionStarteds"] as AuctionData[]}
-          totalActiveItems={data.collection?.totalActiveAuctions}
+          displayData={data?.["auctionStarteds"] as AuctionData[]}
+          totalActiveItems={data?.collection?.totalActiveAuctions}
+          error={error}
+          refetch={refetch}
+          sortOptionsType="listing"
+          extraFilters={extraFilters}
+          extraFiltersName="queryType"
         />
       )}
     </div>
