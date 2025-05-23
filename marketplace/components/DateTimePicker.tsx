@@ -14,7 +14,7 @@ export function DateTimePicker({
   date,
   setDate,
 }: {
-  date: Date;
+  date?: Date;
   setDate: React.Dispatch<React.SetStateAction<Date | undefined>>;
 }) {
   const handleSelect = (newDay: Date | undefined) => {

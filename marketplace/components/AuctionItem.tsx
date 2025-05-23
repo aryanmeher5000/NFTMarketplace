@@ -9,10 +9,10 @@ import useAuctionItem from "@/hooks/useAuctionItem";
 const AuctionItem = ({
   data,
 }: {
-  data: { nftAddress: string; tokenId: string; startingprice: number; endTime: string; metadata?: BasicMetadata };
+  data: { nftAddress: string; tokenId: string; startingPrice: string; endTime: string; metadata?: BasicMetadata };
 }) => {
-  const { nftAddress, tokenId, startingprice, endTime } = data;
-  const nftPrice = parseEther(startingprice.toString()).toString();
+  const { nftAddress, tokenId, startingPrice, endTime } = data;
+  const nftPrice = parseEther(startingPrice.toString()).toString();
   const {
     targetAction: auctionItem,
     isPending,
@@ -35,7 +35,7 @@ const AuctionItem = ({
         <>
           <p className="text-lg text-center font-bold">
             <span className="text-muted-foreground text-sm">Listing Price</span>
-            {startingprice}
+            {startingPrice}
             <FaEthereum className="inline-block" />
           </p>
 

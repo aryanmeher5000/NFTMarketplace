@@ -4,7 +4,7 @@ import ConfirmationPopupTemplate from "./ConfirmationPopupTemplate";
 import { Button } from "./ui/button";
 import { Separator } from "./ui/separator";
 
-const ListItem = ({
+const ApproveItem = ({
   data,
   contractToApprove,
 }: {
@@ -42,4 +42,4 @@ const ListItem = ({
   );
 };
 
-export default ListItem;
+export default ApproveItem;
