@@ -24,10 +24,18 @@ interface CleanedDataItem {
   date: string;
 }
 
-const DisplayInsights = ({ nftAddress, tokenId, sellerId }: { nftAddress: string; tokenId: string; sellerId: string }) => {
+const DisplayInsights = ({
+  nftAddress,
+  tokenId,
+  sellerId,
+}: {
+  nftAddress?: string;
+  tokenId?: string;
+  sellerId?: string;
+}) => {
   const [queryType, setQueryType] = useState<QueryType>("listing");
 
-  const { data, error, isLoading, refetch } = useGetInsights(nftAddress, tokenId, sellerId, queryType);
+  const { data, error, isLoading, refetch } = useGetInsights(queryType, nftAddress, tokenId, sellerId);
 
   const getCleanedData = (): CleanedDataItem[] => {
     if (!data) return [];

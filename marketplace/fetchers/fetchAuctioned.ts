@@ -1,13 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import fetchData from "./helpers/fetchData";
-import { BasicNFTData } from "./helpers/interfaces";
-
-interface AuctionedGraphdata extends BasicNFTData {
-  seller: string;
-  highestBid: string;
-  highestBidder: string;
-  blockTimestamp: string;
-}
+import { AuctionedGraphdata } from "./helpers/interfaces";
 
 async function fetchAuctioned(id: string) {
   const keyName = "auctionSettled";
@@ -23,7 +16,7 @@ async function fetchAuctioned(id: string) {
         }
     }`;
 
-  return await fetchData<AuctionedGraphdata>("auction", graphQuery, keyName, { id });
+  return await fetchData<AuctionedGraphdata>(graphQuery, keyName, { id });
 }
 
 async function prefetchAuctioned(queryClient: QueryClient, queryKey: string[], id: string) {

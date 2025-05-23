@@ -1,16 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import fetchData from "./helpers/fetchData";
-import { BasicMetadata, BasicNFTData } from "./helpers/interfaces";
-
-interface SoldGraphdata extends BasicNFTData {
-  seller: string;
-  buyer: string;
-  nftPrice: string;
-}
-
-interface SoldData extends SoldGraphdata {
-  metadata?: BasicMetadata;
-}
+import { SoldGraphdata } from "./helpers/interfaces";
 
 async function fetchSold(id: string) {
   const keyName = "itemSold";
@@ -21,15 +11,15 @@ async function fetchSold(id: string) {
             tokenId
             seller
             buyer
-            nftPrice
+            price
         }
     }`;
 
-  return await fetchData<SoldGraphdata>("listing", graphQuery, keyName, { id });
+  return await fetchData<SoldGraphdata>(graphQuery, keyName, { id });
 }
 
 async function prefetchSold(queryClient: QueryClient, queryKey: string[], id: string) {
   return await queryClient.prefetchQuery({ queryKey, queryFn: () => fetchSold(id) });
 }
 
-export { fetchSold, prefetchSold, type SoldData };
+export { fetchSold, prefetchSold };

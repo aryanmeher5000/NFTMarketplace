@@ -12,14 +12,12 @@ import { Separator } from "@/components/ui/separator";
 import { fetchAuction } from "@/fetchers/fetchAuction";
 import { AuctionData } from "@/fetchers/helpers/interfaces";
 import { useQuery } from "@tanstack/react-query";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { FaEthereum } from "react-icons/fa";
 import { formatEther, zeroAddress } from "viem";
 
 const AuctionInfoDisplay = () => {
   const { id } = useParams<{ id: string }>();
-  const queryParams = useSearchParams();
-  const auctionTransactionHash = queryParams.get("auctionTransactionHash");
 
   const { data: auction } = useQuery({
     queryKey: ["auction", id, auctionTransactionHash],

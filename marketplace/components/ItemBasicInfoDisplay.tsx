@@ -19,7 +19,7 @@ const ItemBasicInfoDisplay = ({
   MainComponent,
   ExtraComponent,
 }: {
-  data: InputData;
+  data?: InputData;
   MainComponent?: React.ReactNode;
   ExtraComponent?: React.ReactNode;
 }) => {
@@ -28,7 +28,7 @@ const ItemBasicInfoDisplay = ({
   const date = new Date(Number(data.blockTimestamp) * 1000);
 
   return (
-    <div className="lg:h-[calc(100vh-98px)] lg:grid lg:gap-6 lg:grid-cols-3">
+    <div className="md:h-[calc(100vh-98px)] md:grid md:gap-6 md:grid-cols-3 w-full">
       <motion.div
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -38,13 +38,13 @@ const ItemBasicInfoDisplay = ({
         <ImgWithFallback imgSrc={data?.metadata?.raw.metadata?.image} style="w-full h-auto rounded-lg" />
       </motion.div>
 
-      <div className="lg:col-span-2 space-y-4 lg:overflow-y-auto lg:h-full lg:sticky lg:top-0 pr-2 customScrollbar">
+      <div className="md:col-span-2 space-y-4 md:overflow-y-auto md:h-full md:sticky md:top-0 customScrollbar">
         <motion.div className="mt-4 lg:mt-0" initial="hidden" animate="visible" variants={glowUp}>
           <h1 className="text-3xl font-extrabold">{data?.metadata?.raw.metadata.name || "(Name Not Provided)"}</h1>
 
           <Link
             href={`/profile/${data.seller}?queryType=listing`}
-            className="text-muted-foreground text-sm mt-2 truncate max-w-full hover:underline"
+            className="text-muted-foreground text-sm mt-3 hover:underline"
           >
             Seller: <span className="text-foreground font-bold">{data?.seller}</span>
           </Link>
@@ -177,20 +177,20 @@ function DisplayTraits({ traits }: { traits?: { trait_type: string; value: strin
   return (
     <div className="space-y-4 border-2 border-border rounded-lg p-4">
       <motion.div initial="hidden" animate="visible" variants={becomeVisible} className="flex items-center gap-2">
-        <p className="text-md text-muted-foreground font-medium mb-2">Traits</p>
+        <p className="text-md text-muted-foreground font-medium">Traits</p>
       </motion.div>
 
       {traits && traits?.length > 0 ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
           {traits.map((trait, index) => (
             <motion.div
               key={index}
-              className={`flex flex-col bg-${getTraitColor(index)} rounded-lg space-y-2 border border-border p-2`}
+              className={`flex flex-col bg-${getTraitColor(index)} rounded-lg space-y-2 border border-border p-4`}
               initial="hidden"
               animate="visible"
               variants={slideRight}
             >
-              <p className="text-sm uppercase truncate">{trait.trait_type}</p>
+              <p className="text-xs uppercase truncate text-muted-foreground">{trait.trait_type}</p>
               <p className="text-lg font-semibold truncate">{trait.value}</p>
             </motion.div>
           ))}

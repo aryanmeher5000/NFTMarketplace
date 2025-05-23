@@ -1,5 +1,5 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { BasicMetadata, BasicNFTData } from "@/fetchers/helpers/interfaces";
+import { BasicMetadata } from "@/fetchers/helpers/interfaces";
 import errorIndicator from "@/public/errorIndicator.png";
 import successIndicator from "@/public/successTickMark.png";
 import processingIndicator from "@/public/processing.png";
@@ -11,12 +11,14 @@ import ImgWithFallback from "./ImgWithFallback";
 import { Button } from "./ui/button";
 import { Separator } from "./ui/separator";
 
-interface InputData extends BasicNFTData {
+interface InputData {
+  nftAddress: string;
+  tokenId: string;
   metadata?: BasicMetadata;
 }
 
-interface InputProps {
-  data: InputData;
+interface InputProps<T extends InputData> {
+  data: T;
   title: string;
   buttonText: string;
   buttonStyle: "buyButton" | "sellButton" | "updateButton" | "deleteButton";
@@ -27,7 +29,7 @@ interface InputProps {
   isLoading?: boolean;
 }
 
-const ConfirmationPopupTemplate = ({
+function ConfirmationPopupTemplate<T extends InputData>({
   data: { nftAddress, tokenId, metadata },
   title,
   buttonText,
@@ -37,7 +39,7 @@ const ConfirmationPopupTemplate = ({
   isSuccess,
   error,
   isLoading = false,
-}: InputProps) => {
+}: InputProps<T>) {
   const { isConnected } = useAccount();
 
   const getDialogContent = () => {
@@ -137,7 +139,7 @@ const ConfirmationPopupTemplate = ({
       </DialogContent>
     </Dialog>
   );
-};
+}
 
 function SuccessIndicator() {
   return (

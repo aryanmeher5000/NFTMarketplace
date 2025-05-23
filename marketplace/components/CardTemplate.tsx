@@ -1,11 +1,11 @@
 "use client";
 
+import { BasicMetadata, BasicNFTData } from "@/fetchers/helpers/interfaces";
 import { motion } from "framer-motion";
+import { FaEthereum } from "react-icons/fa6";
+import { formatEther } from "viem";
 import ImgWithFallback from "./ImgWithFallback";
 import { scaleUp, slideIn } from "./animations";
-import { BasicMetadata, BasicNFTData } from "@/fetchers/helpers/interfaces";
-import { formatEther } from "viem";
-import { FaEthereum } from "react-icons/fa6";
 import { Separator } from "./ui/separator";
 
 interface InputProps {
@@ -42,11 +42,7 @@ function CardTemplate({ imgSrc, onClick, CardContent, ExtraButtons = undefined }
         </motion.div>
       </div>
 
-      {ExtraButtons && (
-        <motion.div initial="hidden" animate="visible" variants={slideIn}>
-          {ExtraButtons}
-        </motion.div>
-      )}
+      {ExtraButtons && <div>{ExtraButtons}</div>}
     </motion.div>
   );
 }

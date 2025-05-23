@@ -22,7 +22,7 @@ export function Create() {
             <CardHeader>
               <CardTitle>List NFT</CardTitle>
               <CardDescription>
-                Just fill the information below and you'r NFT will be listed on the marketplace, as easy as that!
+                Just fill the information below and your NFT will be listed on the marketplace, as easy as that!
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">

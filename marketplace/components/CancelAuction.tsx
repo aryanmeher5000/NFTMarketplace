@@ -13,7 +13,7 @@ const CancelAuction = ({ auction }: { auction: AuctionData }) => {
 
   const hasABid: boolean = highestBidder !== zeroAddress;
 
-  const { cancelAuction, error, isError, isPending, isSuccess, reset } = useCancelAuction(nftAddress, tokenId);
+  const { targetAction: cancelAuction, error, isError, isPending, isSuccess, reset } = useCancelAuction(nftAddress, tokenId);
 
   return (
     <ConfirmationPopupTemplate
