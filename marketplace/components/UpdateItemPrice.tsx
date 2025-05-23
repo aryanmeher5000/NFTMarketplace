@@ -13,11 +13,14 @@ const UpdateItemPrice = ({ listing }: { listing: ListingData }) => {
   const newPriceRef = useRef<HTMLInputElement>(null);
   const [newPriceError, setNewPriceError] = useState<string | null>(null);
 
-  const { updateItemPrice, error, isError, isSuccess, isPending, reset } = useUpdateItemPrice(
-    listing.nftAddress,
-    listing.tokenId,
-    newPriceRef.current?.value || ""
-  );
+  const {
+    targetAction: updateItemPrice,
+    error,
+    isError,
+    isSuccess,
+    isPending,
+    reset,
+  } = useUpdateItemPrice(listing.nftAddress, listing.tokenId, newPriceRef.current?.value || "");
 
   function onClickHandler() {
     const value = newPriceRef.current?.value?.trim();

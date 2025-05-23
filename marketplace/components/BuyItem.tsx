@@ -9,11 +9,14 @@ import ConfirmationPopupTemplate from "./ConfirmationPopupTemplate";
 import useBuyItem from "@/hooks/useBuyItem";
 
 const BuyItem = ({ listing }: { listing: ListingData }) => {
-  const { buyItem, error, isError, isSuccess, isPending, reset } = useBuyItem(
-    listing.nftAddress,
-    listing.tokenId,
-    listing.price
-  );
+  const {
+    targetAction: buyItem,
+    error,
+    isError,
+    isSuccess,
+    isPending,
+    reset,
+  } = useBuyItem(listing.nftAddress, listing.tokenId, listing.price);
 
   return (
     <ConfirmationPopupTemplate

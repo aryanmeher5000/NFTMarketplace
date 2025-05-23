@@ -14,7 +14,14 @@ const SettleAuctionImmediately = ({ auction }: { auction: AuctionData }) => {
   const hasABid: boolean = highestBidder !== zeroAddress;
   const highestBidVal = formatEther(BigInt(highestBid));
 
-  const { settleAuction, error, isError, isPending, isSuccess, reset } = useSettleAuctionImmediately(nftAddress, tokenId);
+  const {
+    targetAction: settleAuction,
+    error,
+    isError,
+    isPending,
+    isSuccess,
+    reset,
+  } = useSettleAuctionImmediately(nftAddress, tokenId);
 
   return (
     <ConfirmationPopupTemplate

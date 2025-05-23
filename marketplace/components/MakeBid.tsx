@@ -26,7 +26,14 @@ const MakeBid = ({ auction }: { auction: AuctionData }) => {
 
   const [bidAmount, setBidAmount] = useState<string>("0");
 
-  const { makeBid, error, isError, isPending, isSuccess, reset } = useBidOnAuction(nftAddress, tokenId, bidAmount);
+  const {
+    targetAction: makeBid,
+    error,
+    isError,
+    isPending,
+    isSuccess,
+    reset,
+  } = useBidOnAuction(nftAddress, tokenId, bidAmount);
 
   const onClickHandler = () => {
     const currentVal = bidInpRef.current?.value.trim();
