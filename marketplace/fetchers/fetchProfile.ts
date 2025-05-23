@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import fetchDataBulk from "./helpers/fetchDataBulk";
+import { BasicNFTData } from "./helpers/interfaces";
 
 interface InputParams {
   queryType?: "listing" | "auction" | "sold" | "auctioned";
@@ -8,10 +9,16 @@ interface InputParams {
   order?: "asc" | "desc";
 }
 
+interface ProfileGraphdata extends BasicNFTData {
+  price: string;
+  highestBid: string;
+  startingPrice: string;
+}
+
 const PAGE_SIZE = 12;
 const BASIC_FIELDS = "id nftAddress tokenId seller blockTimestamp";
 
-const CONFIGS = {
+export const CONFIGS = {
   listing: ["itemListeds", "totalActiveListings", "price"],
   auction: ["auctionStarteds", "totalActiveAuctions", "highestBid highestBidder startingPrice"],
   sold: ["itemSolds", "totalItemsSold", "price"],
@@ -42,7 +49,7 @@ async function fetchProfileBulk(profileId: string, { queryType = "listing", page
     }
   `;
 
-  return await fetchDataBulk(graphQuery, keyName, { profileId, skip }, { includesUser: true });
+  return await fetchDataBulk<ProfileGraphdata>(graphQuery, keyName, { profileId, skip }, { includesUser: true });
 }
 
 async function prefetchProfileBulk(
