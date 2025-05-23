@@ -82,7 +82,7 @@ const auctionGraphQuery = `
   }
 `;
 
-function useGetInsights(nftAddress: string, tokenId: string, sellerId: string, type: "listing" | "auction") {
+function useGetInsights(type: "listing" | "auction", nftAddress?: string, tokenId?: string, sellerId?: string) {
   const endpoint = `/marketplace-indexer/version/latest`;
   const query = type === "listing" ? listingGraphQuery : auctionGraphQuery;
 
