@@ -65,12 +65,21 @@ export default function Home() {
       <div className="w-full flex items-center justify-center min-h-screen px-4 py-8">
         <div className="flex flex-col md:flex-row gap-6 w-full max-w-7xl bg-card rounded-2xl px-8 py-12">
           {/* Left Image: Listings */}
-          <motion.div variants={fadeInLeft} className="flex items-center justify-center">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={fadeInLeft}
+            className="flex items-center justify-center"
+          >
             <Image src={hpListing} alt="Top NFT Listings" className="object-cover rounded-xl w-[500px]" />
           </motion.div>
 
           {/* Center Content */}
           <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
             className="flex flex-col justify-center items-center md:items-start space-y-6 text-center md:text-left"
             variants={staggerContainer}
           >
@@ -96,7 +105,13 @@ export default function Home() {
                 { text: "Sell NFT", linkTo: "create", class: "sellButton" },
                 { text: "Make Bid", linkTo: "auction", class: "buyButton" },
               ].map((opt) => (
-                <motion.div key={opt.text} variants={fadeInUp}>
+                <motion.div
+                  key={opt.text}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true, amount: 0.2 }}
+                  variants={fadeInUp}
+                >
                   <Button variant="default" className={`${opt.class} w-[150px]`} onClick={() => push(opt.linkTo)}>
                     {opt.text}
                   </Button>
@@ -106,7 +121,13 @@ export default function Home() {
           </motion.div>
 
           {/* Right Image: Auctions */}
-          <motion.div variants={fadeInLeft} className="flex items-center justify-center">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={fadeInLeft}
+            className="flex items-center justify-center"
+          >
             <Image src={hpAuction} alt="Top NFT Auctions" className="object-cover rounded-xl w-[500px]" />
           </motion.div>
         </div>
@@ -120,11 +141,20 @@ export default function Home() {
 
       <div className="flex flex-col items-center justify-center w-full min-h-screen p-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full md:bg-card md:rounded-2xl p-4 md:p-8">
-          <motion.div variants={fadeInLeft} className="col-span-1">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={fadeInLeft}
+            className="col-span-1"
+          >
             <Image src={hpInsight} alt="Top NFT Insights" className="w-full rounded-2xl" />
           </motion.div>
 
           <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
             className="col-span-1 md:col-span-2 w-full flex flex-col justify-center space-y-6"
             variants={staggerContainer}
           >
@@ -149,6 +179,9 @@ export default function Home() {
       <div className="flex flex-col items-center justify-center w-full min-h-screen p-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full md:bg-card md:rounded-2xl p-4 md:p-8">
           <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
             className="col-span-1 md:col-span-2 w-full flex flex-col justify-center space-y-6"
             variants={staggerContainer}
           >
@@ -167,7 +200,13 @@ export default function Home() {
             </ul>
           </motion.div>
 
-          <motion.div variants={fadeInLeft} className="col-span-1">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={fadeInLeft}
+            className="col-span-1"
+          >
             <Image src={hpTrust} alt="Must Trusted" className="w-full rounded-2xl" />
           </motion.div>
         </div>
