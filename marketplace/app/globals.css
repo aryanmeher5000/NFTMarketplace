@@ -111,3 +111,12 @@ body {
   font-size: medium;
   color: oklch(96.8% 0.007 247.896);
 }
+
+.connectButton {
+  background-color: oklch(58.8% 0.158 241.966);
+  font-weight: 600;
+  font-size: medium;
+  border-radius: 12px;
+  padding: 0.4rem 0.8rem 0.4rem 0.8rem;
+  color: oklch(96.8% 0.007 247.896);
+}

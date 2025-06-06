@@ -2,6 +2,7 @@ import { clientKeyCreator } from "@/lib/clientNKeyCreator";
 import HydrationProvider from "@/providers/HydrationProvider";
 import DashboardManager from "./DashboardManager";
 import { InputParams, prefetchDashboardBulk } from "@/fetchers/fetchDashboard";
+import getUserAddress from "@/lib/getUserAddress";
 
 const Pages = async ({
   params,
@@ -12,6 +13,9 @@ const Pages = async ({
 }) => {
   const { userAddress } = await params;
   const srchPrms = await searchParams;
+  const address = await getUserAddress();
+
+  console.log(address);
 
   const { queryClient, queryKey } = clientKeyCreator("dashboard", srchPrms, { profileId: userAddress });
   await prefetchDashboardBulk(queryClient, queryKey, userAddress, srchPrms);

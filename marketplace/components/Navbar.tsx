@@ -3,7 +3,6 @@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import useGetCurrentTheme from "@/hooks/useGetCurrentTheme";
 import logo from "@/public/artOceanLogo.svg";
-import { ConnectButton } from "@rainbow-me/rainbowkit";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,6 +11,7 @@ import { FaMoon, FaSun } from "react-icons/fa6";
 import { MdOutlineSell } from "react-icons/md";
 import { RxHamburgerMenu } from "react-icons/rx";
 import { useAccount } from "wagmi";
+import ConnectionStatus from "./ConnectionStatus";
 
 export default function Navbar() {
   const { push } = useRouter();
@@ -88,7 +88,7 @@ export default function Navbar() {
 
         <ThemeToggle />
 
-        <ConnectButton label="Connect" chainStatus="none" accountStatus="avatar" />
+        <ConnectionStatus />
       </div>
     </nav>
   );
