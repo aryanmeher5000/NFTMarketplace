@@ -1,6 +1,5 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import Navbar from "@/components/Navbar";
-import "@rainbow-me/rainbowkit/styles.css";
 import QueryClientProvider from "@/providers/QueryClientProvider";
 import WalletProvider from "@/providers/WalletProvider";
 import "./globals.css";
