@@ -1,13 +1,17 @@
+"use client";
+
+import ConnectWallet from "@/components/ConnectWallet";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import CreateListing from "./CreateListing";
-import CreateAuction from "./CreateAuction";
+import { useAccount } from "wagmi";
 import ApproveMarketplace from "./ApproveMarketplace";
-
-const numericRegex = RegExp(/^\d+$/);
-const floatNumericRegex = /^\d+(\.\d+)?$/;
+import CreateAuction from "./CreateAuction";
+import CreateListing from "./CreateListing";
 
 export function Create() {
+  const { isConnected } = useAccount();
+  if (!isConnected) return <ConnectWallet isPopUp={false} />;
+
   return (
     <div className="grid place-items-center w-full h-full">
       <Tabs defaultValue="listing" className="sm:w-full md:w-[70%] lg:w-[50%]">

@@ -120,8 +120,6 @@ function CreateListing() {
         </div>
       </div>
 
-      <ApprovalAlert />
-
       {err && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
@@ -131,7 +129,7 @@ function CreateListing() {
       )}
 
       {!showPreview && (
-        <Button type="submit" disabled={isLoading}>
+        <Button type="submit" disabled={isLoading} className="w-full">
           {isLoading ? "Loading Metadata..." : "Check Details"}
         </Button>
       )}
@@ -146,6 +144,8 @@ function CreateListing() {
           }}
         />
       )}
+
+      <ApprovalAlert />
     </form>
   );
 }

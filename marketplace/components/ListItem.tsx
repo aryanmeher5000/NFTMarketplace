@@ -24,7 +24,7 @@ const ListItem = ({ data }: { data: { nftAddress: string; tokenId: string; price
       MainComponent={
         <>
           <p className="text-lg text-center font-bold">
-            <span className="text-muted-foreground text-sm">Listing Price</span>
+            <span className="text-muted-foreground text-sm">Listing Price: </span>
             {price}
             <FaEthereum className="inline-block" />
           </p>

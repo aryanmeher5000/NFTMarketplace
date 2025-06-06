@@ -8,7 +8,6 @@ import { AlertCircle } from "lucide-react";
 import { FaEthereum } from "react-icons/fa6";
 import ApprovalAlert from "./ApprovalAlert";
 import { Button } from "@/components/ui/button";
-import { DateTimePicker } from "@/components/DateTimePicker";
 import AuctionItem from "@/components/AuctionItem";
 import useGetNFTMetadata from "@/hooks/useGetNFTMetadata";
 import { isAddress } from "viem";
@@ -118,7 +117,7 @@ function CreateAuction() {
 
       <div className="space-y-1">
         <Label htmlFor="endTime">Auction End Time</Label>
-        <DateTimePicker date={endtime} setDate={setEndtime} />
+        <Input type="datetime-local" className="w-fit" />
       </div>
 
       {err && (
@@ -129,9 +128,9 @@ function CreateAuction() {
         </Alert>
       )}
 
-      <ApprovalAlert />
-
-      <Button type="submit">Start Auction</Button>
+      <Button type="submit" className="w-full">
+        Start Auction
+      </Button>
 
       {showPreview && endtime && (
         <AuctionItem
@@ -144,6 +143,8 @@ function CreateAuction() {
           }}
         />
       )}
+
+      <ApprovalAlert />
     </form>
   );
 }
