@@ -1,6 +1,6 @@
 import Image from "next/image";
 import walletNotConnected from "@/public/connectWallet.png";
-import { ConnectButton } from "@rainbow-me/rainbowkit";
+import ConnectionStatus from "./ConnectionStatus";
 
 const ConnectWallet = ({ isPopUp = false }: { isPopUp: boolean }) => {
   const msgHeight = isPopUp ? "" : "h-[calc(100vh - 150px)]";
@@ -12,7 +12,7 @@ const ConnectWallet = ({ isPopUp = false }: { isPopUp: boolean }) => {
         To continue, please connect your wallet. This ensures a secure and personalized experience.
       </p>
 
-      {!isPopUp && <ConnectButton />}
+      {!isPopUp && <ConnectionStatus />}
     </div>
   );
 };

@@ -1,6 +1,5 @@
 "use client";
 
-import { RainbowKitProvider } from "@rainbow-me/rainbowkit";
 import { PropsWithChildren } from "react";
 import { WagmiProvider } from "wagmi";
 import { createConfig, http } from "wagmi";
@@ -49,11 +48,7 @@ export const config = createConfig({
 
 // Custom Provider wrapper
 const WalletProvider = ({ children }: PropsWithChildren) => {
-  return (
-    <WagmiProvider config={config}>
-      <RainbowKitProvider>{children}</RainbowKitProvider>
-    </WagmiProvider>
-  );
+  return <WagmiProvider config={config}>{children}</WagmiProvider>;
 };
 
 export default WalletProvider;
