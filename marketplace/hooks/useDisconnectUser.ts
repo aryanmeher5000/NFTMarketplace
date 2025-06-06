@@ -20,7 +20,7 @@ export default function useDisconnectUser() {
     if (!isConnected) return;
 
     try {
-      await logoutMutation.mutateAsync();
+      logoutMutation.mutate();
     } catch (err) {
       console.error("Logout failed:", err);
     } finally {

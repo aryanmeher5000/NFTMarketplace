@@ -2,13 +2,15 @@
 
 import useConnectSignUser from "@/hooks/useConnectSignUser";
 import useDisconnectUser from "@/hooks/useDisconnectUser";
+
 import braveWalletLogo from "@/public/braveWalletLogo.png";
 import coinbaseWalletLogo from "@/public/coinbaseWalletLogo.png";
 import injectedWalletLogo from "@/public/injectedWalletLogo.png";
 import metamaskLogo from "@/public/metamaskLogo.png";
 import walletConnectLogo from "@/public/walletConnectLogo.png";
+
 import Image, { StaticImageData } from "next/image";
-import { useAccount, useConnect } from "wagmi";
+import { Connector, CreateConnectorFn, useAccount, useConnect } from "wagmi";
 import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
 import LoadingSpinner from "./LoadingSpinner";
@@ -24,70 +26,88 @@ const walletLogoMapper: Record<string, StaticImageData> = {
 
 const ConnectionStatus = () => {
   const { isConnected, address } = useAccount();
+  const { connectAndSignIn, isLoading, error } = useConnectSignUser();
+
+  const isAuthenticated = isConnected && !!address && !isLoading;
+  const formattedAddress = `${address?.slice(0, 4)}...${address?.slice(-3)}`;
 
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button className="connectButton">Connect</Button>
+      <DialogTrigger asChild key={isAuthenticated ? "connected" : "disconnected"}>
+        <Button className="connectButton">{isAuthenticated ? formattedAddress : "Connect"}</Button>
       </DialogTrigger>
 
-      <DialogContent>
+      <DialogContent onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader className="items-center">
-          <DialogTitle>Connect Wallet & Sign Message</DialogTitle>
-          <DialogDescription>Connect wallet and sign a message so that we know its you!</DialogDescription>
+          <DialogTitle>{isAuthenticated ? "Wallet Connected & Verified!" : "Connect Wallet & Sign Message"}</DialogTitle>
+          <DialogDescription className="text-center">
+            {isAuthenticated
+              ? "You're fully connected to the Web3 world!"
+              : "Please connect your wallet and sign a message to verify your identity."}
+          </DialogDescription>
         </DialogHeader>
 
-        {isConnected && address ? <ConnectionInfo address={address} /> : <Connection />}
+        {isAuthenticated ? (
+          <ConnectionInfo formattedAddress={formattedAddress!} />
+        ) : (
+          <ConnectionOptions connectAndSignIn={connectAndSignIn} isLoading={isLoading} error={error} />
+        )}
       </DialogContent>
     </Dialog>
   );
 };
 
-function Connection() {
+function ConnectionOptions({
+  connectAndSignIn,
+  isLoading,
+  error,
+}: {
+  connectAndSignIn: (option: Connector<CreateConnectorFn>) => void;
+  isLoading: boolean;
+  error: string | null;
+}) {
   const { connectors } = useConnect();
-  const { connectAndSignIn, isLoading, error } = useConnectSignUser();
+
+  if (isLoading) {
+    return <LoadingSpinner loadingText="Connecting..." />;
+  }
 
   return (
     <div className="grid grid-cols-2 gap-4">
-      {isLoading ? (
-        <LoadingSpinner />
-      ) : (
-        connectors.map((option) => {
-          const logo = walletLogoMapper[option.name] ?? injectedWalletLogo;
-          return (
-            <div
-              key={option.id}
-              className="flex flex-col items-center cursor-pointer transition bg-option hover:bg-option-selected rounded-md py-4"
-              onClick={() => connectAndSignIn(option)}
-            >
-              <Image src={logo} alt={`${option.name} logo`} width={40} height={40} />
-              <p className="text-sm mt-2">{option.name}</p>
-            </div>
-          );
-        })
-      )}
+      {connectors.map((option) => {
+        const logo = walletLogoMapper[option.name] ?? injectedWalletLogo;
+        return (
+          <div
+            key={option.id}
+            className="flex flex-col items-center cursor-pointer transition bg-option hover:bg-option-selected rounded-md py-4"
+            onClick={() => connectAndSignIn(option)}
+          >
+            <Image src={logo} alt={`${option.name} logo`} width={40} height={40} />
+            <p className="text-sm mt-2">{option.name}</p>
+          </div>
+        );
+      })}
 
-      <p className="text-center text-red-500 text-sm">{error}</p>
+      {error && <p className="col-span-2 text-center text-red-500 text-sm">{error}</p>}
     </div>
   );
 }
 
-function ConnectionInfo({ address }: { address: `0x${string}` }) {
+function ConnectionInfo({ formattedAddress }: { formattedAddress: string }) {
   const { disconnectUser, isLoading, error } = useDisconnectUser();
 
-  return (
-    <>
-      {isLoading ? (
-        <LoadingSpinner />
-      ) : (
-        <div className="flex flex-col items-center justify-center">
-          <p>{address}</p>
-          <Button>
-            <LogOut /> Disconnect
-          </Button>
-        </div>
-      )}
-    </>
+  return isLoading ? (
+    <LoadingSpinner loadingText="Signing Out..." />
+  ) : (
+    <div className="flex flex-col items-center justify-center">
+      <p className="text-muted-foreground text-sm mb-1">Current Address</p>
+      <p className="mb-4 font-semibold text-xl">{formattedAddress}</p>
+      <Button className="deleteButton" onClick={disconnectUser}>
+        <LogOut className="mr-2 h-4 w-4" />
+        Disconnect
+      </Button>
+      {error && <p className="mt-4 text-sm text-center text-red-500">{error.message}</p>}
+    </div>
   );
 }
 
