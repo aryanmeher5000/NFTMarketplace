@@ -3,19 +3,13 @@ import HydrationProvider from "@/providers/HydrationProvider";
 import DashboardManager from "./DashboardManager";
 import { InputParams, prefetchDashboardBulk } from "@/fetchers/fetchDashboard";
 import getUserAddress from "@/lib/getUserAddress";
+import ConnectWallet from "@/components/ConnectWallet";
 
-const Pages = async ({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ userAddress: `0x${string}` }>;
-  searchParams: Promise<InputParams>;
-}) => {
-  const { userAddress } = await params;
+const Pages = async ({ searchParams }: { searchParams: Promise<InputParams> }) => {
   const srchPrms = await searchParams;
-  const address = await getUserAddress();
+  const userAddress: `0x${string}` | null = await getUserAddress();
 
-  console.log(address);
+  if (!userAddress) return <ConnectWallet isPopUp={false} />;
 
   const { queryClient, queryKey } = clientKeyCreator("dashboard", srchPrms, { profileId: userAddress });
   await prefetchDashboardBulk(queryClient, queryKey, userAddress, srchPrms);

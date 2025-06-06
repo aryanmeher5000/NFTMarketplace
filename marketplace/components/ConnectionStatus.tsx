@@ -11,6 +11,8 @@ import Image, { StaticImageData } from "next/image";
 import { useAccount, useConnect } from "wagmi";
 import { Button } from "./ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
+import LoadingSpinner from "./LoadingSpinner";
+import { LogOut } from "lucide-react";
 
 const walletLogoMapper: Record<string, StaticImageData> = {
   Injected: injectedWalletLogo,
@@ -35,7 +37,7 @@ const ConnectionStatus = () => {
           <DialogDescription>Connect wallet and sign a message so that we know its you!</DialogDescription>
         </DialogHeader>
 
-        {isConnected ? <ConnectionInfo /> : <Connection />}
+        {isConnected && address ? <ConnectionInfo address={address} /> : <Connection />}
       </DialogContent>
     </Dialog>
   );
@@ -47,28 +49,46 @@ function Connection() {
 
   return (
     <div className="grid grid-cols-2 gap-4">
-      {connectors.map((option) => {
-        const logo = walletLogoMapper[option.name] ?? injectedWalletLogo;
-        return (
-          <div
-            key={option.id}
-            className="flex flex-col items-center cursor-pointer transition bg-option hover:bg-option-selected rounded-md py-4"
-            onClick={() => connectAndSignIn(option)}
-          >
-            <Image src={logo} alt={`${option.name} logo`} width={40} height={40} />
-            <p className="text-sm mt-2">{option.name}</p>
-          </div>
-        );
-      })}
+      {isLoading ? (
+        <LoadingSpinner />
+      ) : (
+        connectors.map((option) => {
+          const logo = walletLogoMapper[option.name] ?? injectedWalletLogo;
+          return (
+            <div
+              key={option.id}
+              className="flex flex-col items-center cursor-pointer transition bg-option hover:bg-option-selected rounded-md py-4"
+              onClick={() => connectAndSignIn(option)}
+            >
+              <Image src={logo} alt={`${option.name} logo`} width={40} height={40} />
+              <p className="text-sm mt-2">{option.name}</p>
+            </div>
+          );
+        })
+      )}
+
+      <p className="text-center text-red-500 text-sm">{error}</p>
     </div>
   );
 }
 
-function ConnectionInfo() {
-  const { isConnected, address } = useAccount();
+function ConnectionInfo({ address }: { address: `0x${string}` }) {
   const { disconnectUser, isLoading, error } = useDisconnectUser();
 
-  return <div></div>;
+  return (
+    <>
+      {isLoading ? (
+        <LoadingSpinner />
+      ) : (
+        <div className="flex flex-col items-center justify-center">
+          <p>{address}</p>
+          <Button>
+            <LogOut /> Disconnect
+          </Button>
+        </div>
+      )}
+    </>
+  );
 }
 
 export default ConnectionStatus;
