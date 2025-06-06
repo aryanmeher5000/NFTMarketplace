@@ -13,16 +13,21 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Separator } from "@/components/ui/separator";
 import { fadeInUp, staggerContainer, fadeInLeft } from "@/components/animations";
-import { FaInstagram } from "react-icons/fa6";
+import { FaInstagram, FaLinkedin, FaTwitch, FaTwitter } from "react-icons/fa6";
+import useGetHomepageInsights from "@/hooks/useGetHomepageInsights";
 
 export default function Home() {
   const { push } = useRouter();
 
-  // Social media links
-  const socialLinks = [{ name: "Instagram", href: "https://instagram.com/artocean", icon: FaInstagram }];
+  const socialLinks = [
+    { name: "Instagram", href: "https://instagram.com", icon: FaInstagram },
+    { name: "Twitter", href: "https://twitter.com", icon: FaTwitter },
+    { name: "Twitch", href: "https://twitch.com", icon: FaTwitch },
+    { name: "LinkedIn", href: "https://linkedin.com", icon: FaLinkedin },
+  ];
 
   return (
-    <div className="m-[-16px] mt-[-75px]">
+    <div className="m-[-16px] mt-[-78px]">
       <div
         className="relative flex items-center justify-center h-screen w-full bg-cover bg-center"
         style={{ backgroundImage: `url(${bgImg.src})` }}
@@ -57,109 +62,79 @@ export default function Home() {
         </div>
       </div>
 
-      <Separator />
-
-      <div className="flex flex-col items-center justify-center w-full min-h-screen">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full md:bg-card md:rounded-2xl p-4 md:p-8">
-          <motion.div variants={fadeInLeft} className="col-span-1">
-            <Image src={hpListing} alt="Top NFT Listings" className="w-full" />
+      <div className="w-full flex items-center justify-center min-h-screen px-4 py-8">
+        <div className="flex flex-col md:flex-row gap-6 w-full max-w-7xl bg-card rounded-2xl px-8 py-12">
+          {/* Left Image: Listings */}
+          <motion.div variants={fadeInLeft} className="flex items-center justify-center">
+            <Image src={hpListing} alt="Top NFT Listings" className="object-cover rounded-xl w-[500px]" />
           </motion.div>
 
+          {/* Center Content */}
           <motion.div
-            className="col-span-1 md:col-span-2 w-full flex flex-col justify-center space-y-6"
+            className="flex flex-col justify-center items-center md:items-start space-y-6 text-center md:text-left"
             variants={staggerContainer}
           >
-            <h1 className="text-4xl font-extrabold text-orange-400">Top Listings</h1>
+            <h1 className="text-3xl font-extrabold text-gradient bg-gradient-to-r from-orange-400 to-blue-400 bg-clip-text text-transparent">
+              Discover & Bid on Exclusive NFTs
+            </h1>
 
-            <p className="text-lg">
-              Discover the latest NFTs as soon as they hit the market. Our Top Listings give you a head start on the most
-              exciting drops from top creators.
+            <p className="text-lg text-muted-foreground">
+              Whether youre looking to snag the newest NFT drop or win a high-stakes auction, our platform connects you to
+              the digital art world’s hottest opportunities.
             </p>
 
-            <ul className="list-disc list-inside text-text space-y-2">
-              <li>Get early access to newly listed NFTs</li>
-              <li>Explore a curated selection of digital art and collectibles</li>
-              <li>Be the first to discover and collect standout pieces</li>
-              <li>Stay ahead of emerging trends in the NFT space</li>
+            <ul className="list-disc list-inside text-muted-foreground space-y-2 text-left">
+              <li>Early access to new listings & drops</li>
+              <li>Participate in global live auctions</li>
+              <li>Explore rare art and top-tier collectibles</li>
+              <li>Stay ahead of NFT trends and creators</li>
             </ul>
+
+            <div className="w-full flex justify-center items-center flex-wrap gap-4 pt-2">
+              {[
+                { text: "Buy NFT", linkTo: "listing", class: "buyButton" },
+                { text: "Sell NFT", linkTo: "create", class: "sellButton" },
+                { text: "Make Bid", linkTo: "auction", class: "buyButton" },
+              ].map((opt) => (
+                <motion.div key={opt.text} variants={fadeInUp}>
+                  <Button variant="default" className={`${opt.class} w-[150px]`} onClick={() => push(opt.linkTo)}>
+                    {opt.text}
+                  </Button>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Right Image: Auctions */}
+          <motion.div variants={fadeInLeft} className="flex items-center justify-center">
+            <Image src={hpAuction} alt="Top NFT Auctions" className="object-cover rounded-xl w-[500px]" />
           </motion.div>
         </div>
-
-        <motion.div className="mt-6 flex gap-4" initial="hidden" animate="visible" variants={staggerContainer}>
-          {[
-            { text: "Buy NFT", linkTo: "listing" },
-            { text: "Sell NFT", linkTo: "create" },
-          ].map((opt) => (
-            <motion.div key={opt.text} variants={fadeInUp}>
-              <Button className="w-[150px]" onClick={() => push(opt.linkTo)}>
-                {opt.text}
-              </Button>
-            </motion.div>
-          ))}
-        </motion.div>
       </div>
 
       <Separator />
 
-      <div className="flex flex-col items-center justify-center w-full min-h-screen px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full md:bg-card md:rounded-2xl p-4 md:p-8">
-          <motion.div
-            className="col-span-1 md:col-span-2 w-full flex flex-col justify-center space-y-6"
-            variants={staggerContainer}
-          >
-            <h1 className="text-4xl font-extrabold text-blue-400">Top Auctions</h1>
-
-            <p className="text-lg text-text">
-              Compete for exclusive digital treasures in real-time. Our auction house features high-value NFTs from renowned
-              creators.
-            </p>
-
-            <ul className="list-disc list-inside text-text space-y-2">
-              <li>Live bidding wars with global participants</li>
-              <li>Time-limited opportunities to grab rare assets</li>
-              <li>Transparent bidding history and fair competition</li>
-              <li>Stay on top of hot auctions ending soon</li>
-            </ul>
-          </motion.div>
-
-          <motion.div variants={fadeInLeft} className="col-span-1">
-            <Image src={hpAuction} alt="Top NFT Auctions" className="w-full rounded-2xl shadow-lg" />
-          </motion.div>
-        </div>
-
-        <motion.div className="mt-6 flex gap-4" initial="hidden" animate="visible" variants={staggerContainer}>
-          {[
-            { text: "Make Bid", linkTo: "auction" },
-            { text: "Auction NFT", linkTo: "create" },
-          ].map((opt) => (
-            <motion.div key={opt.text} variants={fadeInUp}>
-              <Button className="w-[150px]" onClick={() => push(opt.linkTo)}>
-                {opt.text}
-              </Button>
-            </motion.div>
-          ))}
-        </motion.div>
-      </div>
+      <MarketplaceStats />
 
       <Separator />
 
-      <div className="flex flex-col items-center justify-center w-full min-h-screen px-4 py-8">
+      <div className="flex flex-col items-center justify-center w-full min-h-screen p-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full md:bg-card md:rounded-2xl p-4 md:p-8">
           <motion.div variants={fadeInLeft} className="col-span-1">
-            <Image src={hpInsight} alt="Top NFT Insights" className="w-full rounded-2xl shadow-lg" />
+            <Image src={hpInsight} alt="Top NFT Insights" className="w-full rounded-2xl" />
           </motion.div>
 
           <motion.div
             className="col-span-1 md:col-span-2 w-full flex flex-col justify-center space-y-6"
             variants={staggerContainer}
           >
-            <h1 className="text-4xl font-extrabold text-orange-400">Insightful Data</h1>
+            <h1 className="text-4xl font-extrabold text-orange-300">Insightful Data</h1>
 
             <p className="text-lg">
               Make informed NFT decisions with real-time analytics, trends, and market sentiment data at your fingertips.
             </p>
 
-            <ul className="list-disc list-inside text-text space-y-2">
+            <ul className="list-disc list-inside text-text space-y-2 text-muted-foreground">
               <li>Analyze price history and ownership patterns</li>
               <li>Track floor price changes and demand metrics</li>
               <li>Monitor top performers and market shifts</li>
@@ -171,20 +146,20 @@ export default function Home() {
 
       <Separator />
 
-      <div className="flex flex-col items-center justify-center w-full min-h-screen px-4 py-8">
+      <div className="flex flex-col items-center justify-center w-full min-h-screen p-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl w-full md:bg-card md:rounded-2xl p-4 md:p-8">
           <motion.div
             className="col-span-1 md:col-span-2 w-full flex flex-col justify-center space-y-6"
             variants={staggerContainer}
           >
-            <h1 className="text-4xl font-extrabold text-blue-400">Most Trusted</h1>
+            <h1 className="text-4xl font-extrabold text-blue-300">Most Trusted</h1>
 
             <p className="text-lg">
               Your trust matters. All NFTs and creators are verified through rigorous checks to ensure authenticity and
               integrity.
             </p>
 
-            <ul className="list-disc list-inside space-y-2">
+            <ul className="list-disc list-inside space-y-2 text-muted-foreground">
               <li>Verified creator identities and listings</li>
               <li>Secure transactions with blockchain proof</li>
               <li>Zero-tolerance for plagiarism or scams</li>
@@ -193,42 +168,33 @@ export default function Home() {
           </motion.div>
 
           <motion.div variants={fadeInLeft} className="col-span-1">
-            <Image src={hpTrust} alt="Must Trusted" className="w-full rounded-2xl shadow-lg" />
+            <Image src={hpTrust} alt="Must Trusted" className="w-full rounded-2xl" />
           </motion.div>
         </div>
       </div>
 
       {/* Enhanced Footer Section */}
-      <footer className="bg-slate-900 text-slate-200">
-        <div className="max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
-          {/* Top Footer Section with Logo and Newsletter */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-8">
-            <div className="flex flex-col space-y-4 max-w-md">
-              <div className="flex gap-3 items-center">
-                <Image src={logo} alt="Art Ocean Logo" className="rounded-full size-12" />
-                <h2 className="text-2xl font-bold text-white">Art Ocean</h2>
-              </div>
-              <p className="text-slate-400">
-                Discover, collect, and sell extraordinary NFTs. Art Ocean is the largest NFT marketplace for all collectors
-                and creators.
-              </p>
-
-              <p>Created by: Aryan Meher</p>
+      <footer className="bg-slate-950 text-slate-200">
+        <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+          <div className="mb-4">
+            <div className="flex gap-3 items-center mb-2">
+              <Image src={logo} alt="Art Ocean Logo" className="rounded-full size-12" />
+              <h2 className="text-2xl font-bold text-white">Art Ocean</h2>
             </div>
+            <p className="text-slate-300 font-semibold text-sm">Discover a marketplace made for you - Art Ocean.</p>
           </div>
 
           {/* Social Links */}
           <div className="flex flex-col sm:flex-row justify-between items-center border-t border-slate-800 pt-8">
             <div className="flex space-x-6 mb-4 sm:mb-0">
-              {socialLinks.map((social) => (
+              {socialLinks.map(({ name, href, icon: Icon }) => (
                 <Link
-                  key={social.name}
-                  href={social.href}
+                  key={name}
+                  href={href}
                   className="text-slate-400 hover:text-blue-300 transition-colors"
-                  aria-label={social.name}
+                  aria-label={name}
                 >
-                  <span className="sr-only">{social.name}</span>
-                  Ico <span className="uppercase text-sm">{social.name.substring(0, 1)}</span>
+                  {<Icon />}
                 </Link>
               ))}
             </div>
@@ -239,6 +205,36 @@ export default function Home() {
           </div>
         </div>
       </footer>
+    </div>
+  );
+}
+
+function MarketplaceStats() {
+  const { data } = useGetHomepageInsights();
+
+  if (!data?.marketplace) return null;
+
+  return (
+    <div className="relative flex flex-col items-center justify-center py-16 w-full p-4">
+      {/* Glowing background */}
+      <div className="absolute inset-0 flex justify-center items-center pointer-events-none">
+        <div className="w-[500px] h-[500px] bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 rounded-full blur-3xl opacity-20" />
+      </div>
+
+      {/* Gradient Heading */}
+      <h1 className="text-4xl text-center font-extrabold mb-10 bg-gradient-to-r from-orange-400 via-pink-500 to-purple-600 bg-clip-text text-transparent z-10">
+        Marketplace Stats
+      </h1>
+
+      {/* Stats Grid */}
+      <div className="flex flex-wrap gap-6 w-full max-w-5xl px-4 justify-center items-center">
+        {Object.entries(data.marketplace).map(([key, value]) => (
+          <div key={key} className="bg-card p-6 rounded-xl shadow-md text-center w-[250px]">
+            <p className="text-md text-muted-foreground capitalize">{key.replace(/([A-Z])/g, " $1")}</p>
+            <p className="text-3xl font-bold">{value}</p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

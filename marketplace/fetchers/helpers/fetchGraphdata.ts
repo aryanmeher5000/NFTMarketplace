@@ -1,15 +1,14 @@
 import { graphApiClient } from "./apiClients";
-import { BasicNFTData } from "./interfaces";
 
-interface GraphData<T extends BasicNFTData> {
+interface GraphData<T> {
   [key: string]: T;
 }
 
-interface GraphResponse<T extends BasicNFTData> {
+interface GraphResponse<T> {
   data: GraphData<T>;
 }
 
-export default async function fetchGraphData<T extends BasicNFTData>(
+export default async function fetchGraphData<T>(
   query: string,
   variables: Record<string, string | number>,
   keyName: string

@@ -36,6 +36,14 @@ interface Token {
   tokenType: "ERC721";
 }
 
+interface MarketplaceInsights {
+  totalActiveListings: string;
+  totalActiveAuctions: string;
+  totalVolume: string;
+  totalUsers: string;
+  totalCollections: string;
+}
+
 /*----- Listing Related Interfaces -----*/
 interface ListingGraphdata extends BasicNFTData {
   price: string;
@@ -135,6 +143,7 @@ export type {
   BasicMetadata,
   BasicContractMetdata,
   Token,
+  MarketplaceInsights,
   ListingGraphdata,
   ListingData,
   AuctionGraphdata,
