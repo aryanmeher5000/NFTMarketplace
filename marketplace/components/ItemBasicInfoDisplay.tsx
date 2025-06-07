@@ -74,7 +74,9 @@ const ItemBasicInfoDisplay = ({
   );
 };
 
-const ContractInfoDisplay = ({ metadata, tokenId }: { metadata?: BasicMetadata; tokenId: string }) => {
+export default ItemBasicInfoDisplay;
+
+export function ContractInfoDisplay({ metadata, tokenId }: { metadata?: BasicMetadata; tokenId: string }) {
   return (
     <motion.div className="mt-4 space-y-4 lg:mt-0" initial="hidden" animate="visible" variants={glowUp}>
       <p className="text-muted-foreground text-sm ">About Contract</p>
@@ -117,11 +119,9 @@ const ContractInfoDisplay = ({ metadata, tokenId }: { metadata?: BasicMetadata; 
       </div>
     </motion.div>
   );
-};
+}
 
-export default ItemBasicInfoDisplay;
-
-function ItemInfoDisplay({ metadata }: { metadata?: BasicMetadata }) {
+export function ItemInfoDisplay({ metadata }: { metadata?: BasicMetadata }) {
   return (
     <div className="space-y-4">
       <p className="text-muted-foreground text-sm">About NFT</p>
@@ -162,7 +162,7 @@ export function DisplayDescription({ description }: { description?: string }) {
   );
 }
 
-function DisplayTraits({ traits }: { traits?: { trait_type: string; value: string }[] }) {
+export function DisplayTraits({ traits }: { traits?: { trait_type: string; value: string }[] }) {
   const getTraitColor = (index: number) => {
     const colors = [
       "from-blue-400 to-blue-600",
