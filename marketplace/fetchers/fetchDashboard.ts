@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import fetchDataBulk from "./helpers/fetchDataBulk";
 
-type QueryType =
+export type DashboardQueryType =
   | "activeListings"
   | "delistings"
   | "listingsFailed"
@@ -15,7 +15,7 @@ type QueryType =
   | "boughtAuctions";
 
 export interface InputParams {
-  queryType?: QueryType;
+  queryType?: DashboardQueryType;
   page?: string;
   sortBy?: "time" | "endtime" | "price";
   order?: "asc" | "desc";
@@ -43,7 +43,7 @@ export const CONFIGS = {
   boughtAuctions: ["auctionSettleds", "highestBidder", "totalAuctionsWon", "highestBid highestBidder startingPrice"],
 } as const;
 
-function buildQuery(queryType: QueryType, sortBy?: string, order?: string): string {
+function buildQuery(queryType: DashboardQueryType, sortBy?: string, order?: string): string {
   const [keyName, userField, countField, extraFields] = CONFIGS[queryType];
 
   const sortField =
@@ -70,6 +70,7 @@ export async function fetchDashboardBulk(
   profileId: string,
   { queryType = "activeListings", page = "1", sortBy, order }: InputParams = {}
 ) {
+  if (!Object.keys(CONFIGS).includes(queryType)) return null;
   const query = buildQuery(queryType, sortBy, order);
   const skip = PAGE_SIZE * (Number(page) - 1);
 
