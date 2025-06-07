@@ -40,7 +40,7 @@ export default function Navbar() {
     },
     { name: "Listings", href: "/listing", searchParam: "?page=1", Icon: LuScrollText },
     { name: "Auctions", href: "/auction", searchParam: "?page=1", Icon: GiFlatHammer },
-    { name: "Activity", href: "/activity", searchParam: "", Icon: LuSquareActivity },
+    { name: "Activity", href: "/activity", searchParam: "?queryType=listing", Icon: LuSquareActivity },
   ];
 
   return (

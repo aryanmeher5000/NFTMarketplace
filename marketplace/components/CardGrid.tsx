@@ -28,13 +28,7 @@ const CardGrid = <T,>({
 
   return (
     <div>
-      {sortOptionsType && (
-        <SearchFilters
-          sortOptionsType={sortOptionsType}
-          extraFilters={extraFilters}
-          extraFilterQueryName={extraFiltersName}
-        />
-      )}
+      <SearchFilters sortOptionsType={sortOptionsType} extraFilters={extraFilters} extraFilterQueryName={extraFiltersName} />
 
       {!displayData || displayData.length === 0 ? (
         <DataNotAvailable />

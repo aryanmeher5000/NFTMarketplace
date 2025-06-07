@@ -11,12 +11,12 @@ const Pages = async ({ searchParams }: { searchParams: Promise<InputParams> }) =
 
   if (!userAddress) return <ConnectWallet isPopUp={false} />;
 
-  const { queryClient, queryKey } = clientKeyCreator("dashboard", srchPrms, { profileId: userAddress });
+  const { queryClient, queryKey } = clientKeyCreator("dashboard", srchPrms);
   await prefetchDashboardBulk(queryClient, queryKey, userAddress, srchPrms);
 
   return (
     <HydrationProvider queryClient={queryClient}>
-      <DashboardManager queryKey={queryKey} />
+      <DashboardManager queryKey={queryKey} profileId={userAddress} />
     </HydrationProvider>
   );
 };

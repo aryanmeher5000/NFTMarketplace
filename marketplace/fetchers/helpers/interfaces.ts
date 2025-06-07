@@ -30,6 +30,15 @@ interface BasicContractMetdata {
   };
 }
 
+interface BasicTransactionData {
+  id: string;
+  nftAddress: string;
+  tokenId: string;
+  blockNumber: string;
+  blockTimestamp: string;
+  transactionHash: string;
+}
+
 interface Token {
   contractAddress: string;
   tokenId: string;
@@ -142,6 +151,7 @@ export type {
   BasicNFTData,
   BasicMetadata,
   BasicContractMetdata,
+  BasicTransactionData,
   Token,
   MarketplaceInsights,
   ListingGraphdata,

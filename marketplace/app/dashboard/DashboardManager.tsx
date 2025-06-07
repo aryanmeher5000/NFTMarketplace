@@ -5,7 +5,6 @@ import DataNotAvailable from "@/components/DataNotAvailable";
 import { CONFIGS, fetchDashboardBulk } from "@/fetchers/fetchDashboard";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
-import { useAccount } from "wagmi";
 import DashboardCard from "./DashboardCard";
 
 const extraFilters = [
@@ -22,8 +21,7 @@ const extraFilters = [
   { label: "Auctions Bought", value: "boughtAuctions" },
 ];
 
-const DashboardManager = ({ queryKey }: { queryKey: string[] }) => {
-  const { address } = useAccount();
+const DashboardManager = ({ queryKey, profileId }: { queryKey: string[]; profileId: string }) => {
   const params = useSearchParams();
   const queryType = params.get("queryType") || "activeListings";
   const [keyName, , countField] = CONFIGS[queryType as keyof typeof CONFIGS];
@@ -31,7 +29,7 @@ const DashboardManager = ({ queryKey }: { queryKey: string[] }) => {
 
   const { data, error, refetch } = useQuery({
     queryKey,
-    queryFn: () => fetchDashboardBulk(address!, Object.fromEntries(params)),
+    queryFn: () => fetchDashboardBulk(profileId, Object.fromEntries(params)),
   });
 
   if (!data) return <DataNotAvailable />;

@@ -22,7 +22,7 @@ type Props = {
   extraFilterQueryName?: string;
 };
 
-export function SearchFilters({ sortOptionsType, extraFilters = [], extraFilterQueryName = "" }: Props) {
+export function SearchFilters({ sortOptionsType = undefined, extraFilters = [], extraFilterQueryName = "" }: Props) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { push } = useRouter();
@@ -90,57 +90,61 @@ export function SearchFilters({ sortOptionsType, extraFilters = [], extraFilterQ
   return (
     <div className="flex overflow-x-scroll gap-2 items-center customScrollbar mb-4">
       {/* Sort Dropdown */}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" aria-label="Sort options">
-            <MdSort />
-            {filters.sortBy && (
-              <span className="ml-2 hidden sm:inline">
-                {sortOptions.find((opt) => opt.value === filters.sortBy)?.label}
-                {filters.order === "asc" ? " ↑" : " ↓"}
-              </span>
-            )}
-          </Button>
-        </DropdownMenuTrigger>
+      {sortOptionsType && (
+        <>
+          {" "}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" aria-label="Sort options">
+                <MdSort />
+                {filters.sortBy && (
+                  <span className="ml-2 hidden sm:inline">
+                    {sortOptions.find((opt) => opt.value === filters.sortBy)?.label}
+                    {filters.order === "asc" ? " ↑" : " ↓"}
+                  </span>
+                )}
+              </Button>
+            </DropdownMenuTrigger>
 
-        <DropdownMenuContent>
-          <DropdownMenuGroup>
-            <div className="px-2 py-1 text-sm font-semibold">Sort By</div>
-            {sortOptions.map(({ label, value }) => (
-              <DropdownMenuItem
-                key={value}
-                className={filters.sortBy === value ? "bg-accent font-medium" : ""}
-                onClick={() => updateFilter({ sortBy: value })}
-              >
-                {label}
-                {filters.sortBy === value && <span className="ml-2">{filters.order === "asc" ? "↑" : "↓"}</span>}
-              </DropdownMenuItem>
-            ))}
-
-            {filters.sortBy && (
-              <>
-                <Separator className="my-2" />
-                <div className="px-2 py-1 text-sm font-semibold">Order</div>
-                {orderOptions.map(({ label, value }) => (
+            <DropdownMenuContent>
+              <DropdownMenuGroup>
+                <div className="px-2 py-1 text-sm font-semibold">Sort By</div>
+                {sortOptions.map(({ label, value }) => (
                   <DropdownMenuItem
                     key={value}
-                    className={filters.order === value ? "bg-accent font-medium" : ""}
-                    onClick={() => updateFilter({ order: value })}
+                    className={filters.sortBy === value ? "bg-accent font-medium" : ""}
+                    onClick={() => updateFilter({ sortBy: value })}
                   >
                     {label}
+                    {filters.sortBy === value && <span className="ml-2">{filters.order === "asc" ? "↑" : "↓"}</span>}
                   </DropdownMenuItem>
                 ))}
-              </>
-            )}
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
 
-      {/* Clear Button */}
-      {hasActiveFilters && (
-        <Button variant="outline" aria-label="Clear filters" onClick={clearFilters} className="text-red-400">
-          <MdClear />
-        </Button>
+                {filters.sortBy && (
+                  <>
+                    <Separator className="my-2" />
+                    <div className="px-2 py-1 text-sm font-semibold">Order</div>
+                    {orderOptions.map(({ label, value }) => (
+                      <DropdownMenuItem
+                        key={value}
+                        className={filters.order === value ? "bg-accent font-medium" : ""}
+                        onClick={() => updateFilter({ order: value })}
+                      >
+                        {label}
+                      </DropdownMenuItem>
+                    ))}
+                  </>
+                )}
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {/* Clear Button */}
+          {hasActiveFilters && (
+            <Button variant="outline" aria-label="Clear filters" onClick={clearFilters} className="text-red-400">
+              <MdClear />
+            </Button>
+          )}
+        </>
       )}
 
       {/* Extra Filters */}

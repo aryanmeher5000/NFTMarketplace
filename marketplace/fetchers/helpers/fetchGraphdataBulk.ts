@@ -6,7 +6,7 @@ type MarketplaceStats = {
   totalActiveAuctions: string;
 };
 
-type GraphDataBulk<G extends BasicNFTData = BasicNFTData> = {
+type GraphDataBulk<G = BasicNFTData> = {
   marketplace: MarketplaceStats;
 } & {
   [entity: string]: G[];
@@ -23,9 +23,9 @@ type GraphDataBulk<G extends BasicNFTData = BasicNFTData> = {
   };
 };
 
-type GraphResponse<T extends BasicNFTData> = { data: GraphDataBulk<T> };
+type GraphResponse<T> = { data: GraphDataBulk<T> };
 
-export default async function fetchGraphDataBulk<T extends BasicNFTData>(
+export default async function fetchGraphDataBulk<T>(
   query: string,
   variables: Record<string, string | number>,
   keyName: string
