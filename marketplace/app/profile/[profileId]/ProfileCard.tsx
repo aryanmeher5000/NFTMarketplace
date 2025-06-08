@@ -19,7 +19,7 @@ interface ProfileCardAuctionData extends BasicNFTData {
 
 const ProfileCard = ({ data }: { data: ProfileCardListingData | ProfileCardAuctionData }) => {
   const searchParams = useSearchParams();
-  const queryType = searchParams.get("queryType");
+  const queryType = searchParams.get("queryType") || "listing";
   const { push } = useRouter();
 
   const CONFIGS = {

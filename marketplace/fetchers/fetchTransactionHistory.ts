@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import fetchGraphDataBulk from "./helpers/fetchGraphdataBulk";
 import { BasicTransactionData } from "./helpers/interfaces";
+import { isAddress } from "viem";
 
 type QueryType = "listing" | "auction" | "delisting" | "relisting" | "price_update" | "cancel_auction" | "bids" | "bought";
 
@@ -21,6 +22,8 @@ export const queryToKeynameMap = {
 };
 
 export function fetchTransactionHistory(profileId: string, { queryType = "listing", page = "1" }: InputParams) {
+  if (!profileId || !isAddress(profileId) || !Object.keys(queryToKeynameMap).includes(queryType)) return null;
+
   const PAGE_SIZE = 12;
   const skip = PAGE_SIZE * (Number(page) - 1);
   const keyName = queryToKeynameMap[queryType];

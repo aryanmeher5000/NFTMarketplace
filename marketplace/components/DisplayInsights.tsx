@@ -5,11 +5,11 @@ import useGetInsights, {
   AuctionInsightResponse,
   ListingInsight,
   ListingInsightResponse,
-  UserStats,
 } from "@/hooks/useGetInsights";
 import { useState } from "react";
 import { FaEthereum } from "react-icons/fa6";
 import { formatEther } from "viem";
+import DisplayTrustScore from "./DisplayTrustScore";
 import ErrorMessage from "./ErrorMessage";
 import LineGraph from "./LineGraph";
 import LoadingSpinner from "./LoadingSpinner";
@@ -69,25 +69,25 @@ const DisplayInsights = ({ nftAddress, tokenId, sellerId }: { nftAddress: string
   if (error) return <ErrorMessage message="Error fetching insights, please try again later!" refetch={refetch} />;
 
   return (
-    <div className="p-4 space-y-4">
-      <div className="flex gap-2 items-center">
-        {(["listing", "auction"] as QueryType[]).map((type) => (
-          <button
-            key={type}
-            className={`text-sm px-2 py-1 rounded-md cursor-pointer font-bold transition-colors ${
-              queryType === type ? "bg-option-selected" : "bg-option hover:bg-option-selected"
-            }`}
-            onClick={() => setQueryType(type)}
-          >
-            {type.charAt(0).toUpperCase() + type.slice(1)}
-          </button>
-        ))}
-      </div>
-
-      <DisplayTrustScore sellerId={sellerId} data={data?.user} />
+    <div className="space-y-4">
+      {sellerId && <DisplayTrustScore data={data?.user} />}
 
       {cleanedData.length > 0 && (
         <>
+          <div className="flex gap-2 items-center">
+            {(["listing", "auction"] as QueryType[]).map((type) => (
+              <button
+                key={type}
+                className={`text-sm px-2 py-1 rounded-md cursor-pointer font-bold transition-colors ${
+                  queryType === type ? "bg-option-selected" : "bg-option hover:bg-option-selected"
+                }`}
+                onClick={() => setQueryType(type)}
+              >
+                {type.charAt(0).toUpperCase() + type.slice(1)}
+              </button>
+            ))}
+          </div>
+
           <LineGraph chartConfig={chartConfig} xAxisDataKey="date" linedataKey="price" chartData={cleanedData} />
 
           <Table className="bg-card rounded-md">
@@ -127,26 +127,5 @@ const DisplayInsights = ({ nftAddress, tokenId, sellerId }: { nftAddress: string
     </div>
   );
 };
-
-function DisplayTrustScore({ sellerId, data }: { sellerId?: string; data?: UserStats }) {
-  if (!sellerId || !data) return null;
-
-  const totalFailedListings = parseInt(data.totalFailedListings || "0", 10);
-  const totalFailedAuctions = parseInt(data.totalFailedAuctions || "0", 10);
-  const totalItemsSold = parseInt(data.totalItemsSold || "0", 10);
-  const totalItemsAuctioned = parseInt(data.totalItemsAuctioned || "0", 10);
-
-  const totalAttempts = totalItemsSold + totalItemsAuctioned;
-  const totalFailures = totalFailedListings + totalFailedAuctions;
-
-  const trustRate = totalAttempts > 0 ? (((totalAttempts - totalFailures) / totalAttempts) * 100).toFixed(2) : "N/A";
-
-  return (
-    <div className="bg-card p-4 rounded-md w-fit">
-      <p className="mb-2 text-muted-foreground text-sm">Seller Trust Rate</p>
-      <p className="text-lg font-bold  text-green-500">{trustRate}%</p>
-    </div>
-  );
-}
 
 export default DisplayInsights;

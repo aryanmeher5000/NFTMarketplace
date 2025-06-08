@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import fetchDataBulk from "./helpers/fetchDataBulk";
+import { isAddress } from "viem";
 
 export type DashboardQueryType =
   | "activeListings"
@@ -70,7 +71,7 @@ export async function fetchDashboardBulk(
   profileId: string,
   { queryType = "activeListings", page = "1", sortBy, order }: InputParams = {}
 ) {
-  if (!Object.keys(CONFIGS).includes(queryType)) return null;
+  if (!Object.keys(CONFIGS).includes(queryType) || !profileId || !isAddress(profileId)) return null;
   const query = buildQuery(queryType, sortBy, order);
   const skip = PAGE_SIZE * (Number(page) - 1);
 

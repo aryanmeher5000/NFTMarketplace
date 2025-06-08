@@ -1,7 +1,6 @@
 "use client";
 
 import CardGrid from "@/components/CardGrid";
-import DataNotAvailable from "@/components/DataNotAvailable";
 import ActivityCard from "./ActivityCard";
 import { fetchTransactionHistory, queryToKeynameMap } from "@/fetchers/fetchTransactionHistory";
 import { useQuery } from "@tanstack/react-query";
@@ -20,18 +19,21 @@ const extraFilters = [
 
 const ActivityManager = ({ queryKey, profileId }: { queryKey: string[]; profileId: string }) => {
   const params = useSearchParams();
-  const queryType = params.get("queryType");
-  const keyName = queryToKeynameMap[queryType as keyof typeof queryToKeynameMap];
+  const queryType = params.get("queryType") || "listing";
   const { data, error, refetch } = useQuery({
     queryKey,
     queryFn: () => fetchTransactionHistory(profileId, Object.fromEntries(params)),
   });
 
-  if (!data) return <DataNotAvailable />;
+  //Here if queryType is wrong data will be null and if querytype wrong keyname wont be assigned
+  let keyName;
+  if (Object.keys(queryToKeynameMap).includes(queryType))
+    keyName = queryToKeynameMap[queryType as keyof typeof queryToKeynameMap];
+
   return (
     <CardGrid
       DisplayCard={ActivityCard}
-      displayData={data[keyName]}
+      displayData={data ? data?.[keyName!] : data}
       error={error}
       refetch={refetch}
       extraFiltersName="queryType"

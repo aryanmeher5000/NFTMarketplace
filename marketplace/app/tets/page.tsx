@@ -1,9 +1,9 @@
 "use client";
 
-import InformationPageSkeleton from "@/components/InformationPageSkeleton";
+import CardGridSkeleton from "@/components/CardGridSkeleton";
 
 const Tets = () => {
-  return <InformationPageSkeleton />;
+  return <CardGridSkeleton />;
 };
 
 export default Tets;

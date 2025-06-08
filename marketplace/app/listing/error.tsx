@@ -1,0 +1,6 @@
+import SomethingWentWrong from "@/components/SomethingWentWrong";
+
+const ListingError = ({ error, reset }: { error: Error; reset: () => void }) => (
+  <SomethingWentWrong error={error} reset={reset} />
+);
+export default ListingError;

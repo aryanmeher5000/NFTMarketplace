@@ -1,8 +1,5 @@
-import NFTPageLoading from "@/components/InformationPageSkeleton";
-import React from "react";
+import InformationPageSkeleton from "@/components/InformationPageSkeleton";
 
-const PageLoading = () => {
-  return <NFTPageLoading />;
-};
+const AuctionPageLoading = () => <InformationPageSkeleton />;
 
-export default PageLoading;
+export default AuctionPageLoading;

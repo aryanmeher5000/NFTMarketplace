@@ -10,7 +10,7 @@ const Listings = async ({ searchParams }: { searchParams: Promise<InputParams> }
 
   return (
     <HydrationProvider queryClient={queryClient}>
-      <ListingsManager queryKey={[]} />
+      <ListingsManager queryKey={queryKey} />
     </HydrationProvider>
   );
 };

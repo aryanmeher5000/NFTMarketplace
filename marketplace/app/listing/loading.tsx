@@ -1,8 +1,5 @@
 import CardGridSkeleton from "@/components/CardGridSkeleton";
-import React from "react";
 
-const ListingsLoading = () => {
-  return <CardGridSkeleton />;
-};
+const ListingsLoading = () => <CardGridSkeleton includeFilters />;
 
 export default ListingsLoading;
