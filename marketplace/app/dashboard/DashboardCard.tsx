@@ -51,7 +51,7 @@ const QUERY_CONFIGS = {
   },
   auctionsFailed: {
     route: (_: string, nftAddress: string, tokenId: string) => `/token/${nftAddress}/${tokenId}`,
-    queryKey: (id: string) => ["failedAuction", id],
+    queryKey: (_: string, nftAddress: string, tokenId: string) => ["token", nftAddress, tokenId],
     isListing: false,
   },
   boughtAuctions: {

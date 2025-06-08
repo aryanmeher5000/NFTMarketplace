@@ -4,6 +4,7 @@ import BuyItem from "@/components/BuyItem";
 import CardTemplate, { DisplayAuctionCardContent, DisplayListingCardContent } from "@/components/CardTemplate";
 import MakeBid from "@/components/MakeBid";
 import { AuctionData, BasicMetadata, BasicNFTData, ListingData } from "@/fetchers/helpers/interfaces";
+import getQueryClient from "@/lib/getQueryClient";
 import { useRouter, useSearchParams } from "next/navigation";
 
 interface ProfileCardListingData extends BasicNFTData {
@@ -23,13 +24,22 @@ const ProfileCard = ({ data }: { data: ProfileCardListingData | ProfileCardAucti
   const { push } = useRouter();
 
   const CONFIGS = {
-    listing: { route: `/listing/${data.id}`, ExtraComponent: <BuyItem listing={data as ListingData} /> },
-    auction: { route: `/auction/${data.id}`, ExtraComponent: <MakeBid auction={data as AuctionData} /> },
-    sold: { route: `/sold/${data.id}`, ExtraComponent: undefined },
-    auctioned: { route: `/auctioned/${data.id}`, ExtraComponent: undefined },
+    listing: {
+      route: `/listing/${data.id}`,
+      ExtraComponent: <BuyItem listing={data as ListingData} />,
+      queryKey: ["listing", data.id],
+    },
+    auction: {
+      route: `/auction/${data.id}`,
+      ExtraComponent: <MakeBid auction={data as AuctionData} />,
+      queryKey: ["auction", data.id],
+    },
+    sold: { route: `/sold/${data.id}`, ExtraComponent: undefined, queryKey: ["sold", data.id] },
+    auctioned: { route: `/auctioned/${data.id}`, ExtraComponent: undefined, queryKey: ["auctioned", data.id] },
   };
 
   const params = CONFIGS[queryType as keyof typeof CONFIGS];
+  const queryClient = getQueryClient();
 
   return (
     <CardTemplate
@@ -41,7 +51,10 @@ const ProfileCard = ({ data }: { data: ProfileCardListingData | ProfileCardAucti
           <DisplayAuctionCardContent auction={data as ProfileCardAuctionData} />
         )
       }
-      onClick={() => push(params.route)}
+      onClick={() => {
+        queryClient.setQueryData(params.queryKey, data);
+        push(params.route);
+      }}
       ExtraButtons={params.ExtraComponent}
     />
   );
