@@ -4,6 +4,7 @@ import DashboardManager from "./DashboardManager";
 import { InputParams, prefetchDashboardBulk } from "@/fetchers/fetchDashboard";
 import getUserAddress from "@/lib/getUserAddress";
 import ConnectWallet from "@/components/ConnectWallet";
+import { Metadata } from "next";
 import { isAddress } from "viem";
 
 const Dashboard = async ({ searchParams }: { searchParams: Promise<InputParams> }) => {
@@ -23,3 +24,9 @@ const Dashboard = async ({ searchParams }: { searchParams: Promise<InputParams> 
 };
 
 export default Dashboard;
+
+export const metadata: Metadata = {
+  title: "Your NFT Dashboard | Art Ocean",
+  description: "Manage your NFT listings, auctions, and profile on Art Ocean’s personalized dashboard.",
+  keywords: ["NFT dashboard", "manage NFT listings", "NFT auctions", "user profile", "Art Ocean"],
+};

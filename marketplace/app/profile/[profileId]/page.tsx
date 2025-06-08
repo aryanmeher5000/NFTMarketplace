@@ -3,6 +3,7 @@ import ProfileManager from "./ProfileManager";
 import HydrationProvider from "@/providers/HydrationProvider";
 import { isAddress } from "viem";
 import DataNotFound from "@/components/DataNotFound";
+import { Metadata } from "next";
 
 const Profile = async ({
   params,
@@ -25,3 +26,9 @@ const Profile = async ({
 };
 
 export default Profile;
+
+export const metadata: Metadata = {
+  title: "User Profile | Art Ocean",
+  description: "View NFT collections, auctions, and activities for this user on Art Ocean.",
+  keywords: ["user profile", "NFT collections", "NFT auctions", "Art Ocean", "NFT marketplace"],
+};

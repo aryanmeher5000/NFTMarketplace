@@ -4,6 +4,7 @@ import { clientKeyCreator } from "@/lib/clientNKeyCreator";
 import HydrationProvider from "@/providers/HydrationProvider";
 import { isAddress } from "viem";
 import TokenInfoDisplay from "./TokenInfoDisplay";
+import { Metadata } from "next";
 
 const Token = async ({ params }: { params: Promise<{ slug: string[] }> }) => {
   const { slug } = await params;
@@ -23,3 +24,9 @@ const Token = async ({ params }: { params: Promise<{ slug: string[] }> }) => {
 };
 
 export default Token;
+
+export const metadata: Metadata = {
+  title: "NFT Token Details | Art Ocean",
+  description: "Explore detailed metadata and ownership information for this NFT token on Art Ocean marketplace.",
+  keywords: ["NFT token", "NFT metadata", "token details", "Art Ocean", "NFT marketplace"],
+};
