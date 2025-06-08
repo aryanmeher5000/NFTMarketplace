@@ -19,7 +19,6 @@ const ListingInfoDisplay = ({ listingId }: { listingId: string }) => {
     queryFn: () => fetchListing(listingId),
   });
 
-  console.log(listing);
   if (!listing) return <DataNotFound />;
 
   return (

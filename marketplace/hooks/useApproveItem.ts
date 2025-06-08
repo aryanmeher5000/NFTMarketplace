@@ -35,7 +35,6 @@ function useApproveItem(nftAddress: string, tokenId: string, approveContract: "l
 
       writeContract(simulationResult.request);
     } catch (err) {
-      console.error("Simulation failed:", err);
       setSimulationError(err instanceof Error ? err : new Error(String(err)));
     }
   };

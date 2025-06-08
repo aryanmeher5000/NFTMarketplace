@@ -69,7 +69,6 @@ export default function useConnectSignUser() {
       refresh();
     } catch (err) {
       disconnect();
-      console.error("Connection error:", err);
       setError(err instanceof Error ? err.message : "Something went wrong, please try again later!");
       setIsLoading(false);
       throw err;

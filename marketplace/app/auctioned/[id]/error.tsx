@@ -1,3 +1,5 @@
+"use client";
+
 import SomethingWentWrong from "@/components/SomethingWentWrong";
 
 const AuctionedPageLoading = ({ error, reset }: { error: Error; reset: () => void }) => (

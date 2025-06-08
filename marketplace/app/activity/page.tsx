@@ -4,10 +4,11 @@ import { clientKeyCreator } from "@/lib/clientNKeyCreator";
 import getUserAddress from "@/lib/getUserAddress";
 import HydrationProvider from "@/providers/HydrationProvider";
 import ActivityManager from "./ActivityManager";
+import { isAddress } from "viem";
 
 const page = async ({ searchParams }: { searchParams: Promise<InputParams> }) => {
   const userAddress = await getUserAddress();
-  if (!userAddress) return <ConnectWallet isPopUp={false} />;
+  if (!userAddress || !isAddress(userAddress)) return <ConnectWallet isPopUp={false} />;
 
   const srchParams = await searchParams;
   const { queryClient, queryKey } = clientKeyCreator("activity", srchParams);

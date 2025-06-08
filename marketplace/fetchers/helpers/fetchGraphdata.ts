@@ -29,14 +29,12 @@ export default async function fetchGraphData<T>(
 
     //check data integrity and if not valid throw error for error fallback to act in components
     if (!graphResponse?.data?.data[keyName]) {
-      console.error(graphResponse?.data);
       throw new Error(`Failed to fetch basic NFT data. Response: ${JSON.stringify(graphResponse.data)}`);
     }
 
     return graphResponse.data.data;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`Error in fetchData: ${errorMessage}`, error);
     throw new Error(`Failed to fetch NFT data: ${errorMessage}`);
   }
 }

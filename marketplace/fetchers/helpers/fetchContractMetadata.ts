@@ -9,14 +9,12 @@ export default async function fetchContractMetadata(contractAddress: string): Pr
     });
 
     if (!metaData.data) {
-      console.error(metaData?.data);
       throw new Error("Failed to fetch NFT metadata batch. Invalid response structure.");
     }
 
     return metaData.data;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`Error in fetchData: ${errorMessage}`, error);
     throw new Error(`Failed to fetch NFT data: ${errorMessage}`);
   }
 }

@@ -7,7 +7,14 @@ import { formatEther } from "viem";
 import useDelistItem from "@/hooks/useDelistItem";
 
 const DelistItem = ({ listing }: { listing: ListingData }) => {
-  const { delistItem, error, isPending, isError, isSuccess, reset } = useDelistItem(listing.nftAddress, listing.tokenId);
+  const {
+    targetAction: delistItem,
+    error,
+    isPending,
+    isError,
+    isSuccess,
+    reset,
+  } = useDelistItem(listing.nftAddress, listing.tokenId);
   return (
     <ConfirmationPopupTemplate
       title="Delist This Item"

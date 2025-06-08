@@ -23,7 +23,6 @@ async function fetchData<G extends BasicNFTData>(
     return { ...graphResponse[keyName], metadata };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`Error in fetchData: ${errorMessage}`, error);
     throw new Error(`Failed to fetch NFT data: ${errorMessage}`);
   }
 }

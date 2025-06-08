@@ -50,7 +50,6 @@ function useContractInteraction({
       writeContract(simulationResult.request);
       if (queryKeysToInvalidate) invalidateQueries(queryKeysToInvalidate);
     } catch (err) {
-      console.error("Simulation failed:", err);
       setSimulationError(err instanceof Error ? err : new Error(String(err)));
     }
   };

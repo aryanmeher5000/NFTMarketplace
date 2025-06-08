@@ -54,7 +54,6 @@ function useGetPreviousBids(nftAddress: string, tokenId: string, txHash: string)
       return data.newBidMades;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      console.error(`Error in fetchPreviousBids: ${errorMessage}`, error);
       throw new Error(`Failed to fetch NFT data: ${errorMessage}`);
     }
   }

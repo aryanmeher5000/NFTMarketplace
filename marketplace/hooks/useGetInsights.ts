@@ -104,7 +104,6 @@ function useGetInsights(type: "listing" | "auction", nftAddress: string, tokenId
       else return data as AuctionInsightResponse;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      console.error(`Error in fetchInsights: ${errorMessage}`, error);
       throw new Error(`Failed to fetch NFT data: ${errorMessage}`);
     }
   }

@@ -73,7 +73,6 @@ async function fetchDataBulk<G extends BasicNFTData>(
     } as ReturnDataBulk<G>;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error("Error in fetchDataBulk:", message);
     throw new Error(`Failed to fetch NFT data: ${message}`);
   }
 }

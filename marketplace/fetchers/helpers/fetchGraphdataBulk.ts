@@ -40,20 +40,17 @@ export default async function fetchGraphDataBulk<T>(
         headers: { "Content-Type": "application/json" },
       }
     );
-    console.log(graphResponse.data);
 
     if (graphResponse?.data?.data?.[keyName] === null) return undefined;
 
     // Check data integrity with better error message
     if (!graphResponse?.data?.data) {
-      console.error(graphResponse?.data);
       throw new Error(`Failed to fetch basic NFT data in bulk. Response: ${graphResponse.data}`);
     }
 
     return graphResponse.data.data;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`Error in fetchDataBulk: ${errorMessage}`, error);
     throw new Error(`Failed to fetch NFT data: ${errorMessage}`);
   }
 }
