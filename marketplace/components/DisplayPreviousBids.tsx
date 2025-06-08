@@ -4,34 +4,17 @@ import useGetPreviousBids from "@/hooks/useGetPreviousBids";
 import LineGraph from "./LineGraph";
 import { ChartConfig } from "./ui/chart";
 import { formatEther } from "viem";
-import { Loader2 } from "lucide-react";
-import { Button } from "./ui/button";
+import LoadingSpinner from "./LoadingSpinner";
+import ErrorMessage from "./ErrorMessage";
 
 const DisplayPreviousBids = ({ nftAddress, tokenId, txHash }: { nftAddress: string; tokenId: string; txHash: string }) => {
   const { data, error, isLoading, refetch } = useGetPreviousBids(nftAddress, tokenId, txHash);
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center w-full h-[20vh] bg-card p-4 rounded-md">
-        <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex flex-col justify-center items-center bg-card text-red-500 text-center w-full h-[20vh] p-4 rounded-md">
-        Error loading previous bids.
-        <Button className="baseButton deleteButton mt-2" onClick={() => refetch()}>
-          Retry
-        </Button>
-      </div>
-    );
-  }
-
+  if (isLoading) return <LoadingSpinner />;
+  if (error) return <ErrorMessage refetch={refetch} message="Error loading previous bids!" />;
   if (!data || data.length === 0) {
     return (
-      <div className="flex justify-center items-center bg-card font-semibold text-sm text-muted-foreground text-center w-full h-[20vh] p-4 rounded-md">
+      <div className="flex justify-center items-center font-semibold text-sm text-muted-foreground text-center w-full h-[20vh] p-4 rounded-md">
         No previous bids found.
       </div>
     );

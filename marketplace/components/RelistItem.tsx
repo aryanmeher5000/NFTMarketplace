@@ -34,7 +34,7 @@ const RelistItem = ({
           <Separator className="my-4" />
 
           <Button className="sellButton w-full" onClick={relistItem} disabled={isPending || !!error}>
-            List This Item
+            Relist This Item
           </Button>
         </>
       }
