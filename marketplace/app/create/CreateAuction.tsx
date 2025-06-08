@@ -1,16 +1,16 @@
 "use client";
 
-import { useState, ChangeEvent, FormEvent } from "react";
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import AuctionItem from "@/components/AuctionItem";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AlertCircle } from "lucide-react";
-import { FaEthereum } from "react-icons/fa6";
-import ApprovalAlert from "./ApprovalAlert";
-import { Button } from "@/components/ui/button";
-import AuctionItem from "@/components/AuctionItem";
 import useGetNFTMetadata from "@/hooks/useGetNFTMetadata";
-import { isAddress } from "viem";
+import { FormEvent, useState } from "react";
+import AddressInput, { checkValidAddress } from "./AddressInput";
+import ApprovalAlert from "./ApprovalAlert";
+import ErrorAlert from "./ErrorAlert";
+import PriceInput, { checkValidPrice } from "./PriceInput";
+import TokenIdInput, { checkValidTokenId } from "./TokenIdInput";
 
 function CreateAuction() {
   const [err, setErr] = useState<string>("");
@@ -18,59 +18,31 @@ function CreateAuction() {
   const [address, setAddress] = useState<string>("");
   const [tokenId, setTokenId] = useState<string>("");
   const [price, setPrice] = useState<string>("");
-  const [endtime, setEndtime] = useState<Date | undefined>(undefined);
-
-  const { data } = useGetNFTMetadata(isAddress(address) ? address : "", tokenId && tokenId.trim() !== "" ? tokenId : "");
-
-  const resetPreviewAndError = () => {
-    if (err) setErr("");
-    if (showPreview) setShowPreview(false);
-  };
-
-  const handleAddressChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setAddress(e.currentTarget.value);
-    resetPreviewAndError();
-  };
-
-  const handleTokenIdChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const value = e.currentTarget.value;
-    // Only allow numeric input for token ID
-    if (value === "" || /^\d+$/.test(value)) {
-      setTokenId(value);
-      resetPreviewAndError();
-    }
-  };
-
-  const handlePriceChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setPrice(e.currentTarget.value);
-    resetPreviewAndError();
-  };
+  const [endtime, setEndtime] = useState<string>("");
+  const { data, isLoading } = useGetNFTMetadata(address, tokenId);
 
   function onSubmitHandler(e: FormEvent) {
     e.preventDefault();
 
-    // Validate NFT address
-    if (!address || !isAddress(address)) {
+    const now = new Date();
+    const parsedEndTime = new Date(endtime);
+    const minEndTime = new Date(now.getTime() + 5 * 60 * 60 * 1000); // 5 hours
+    const maxEndTime = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000); // ~3 months
+
+    if (!checkValidAddress(address)) {
       setErr("Provide a valid NFT address!");
       return;
-    }
-
-    // Validate token ID
-    if (!tokenId || tokenId.trim() === "" || !/^\d+$/.test(tokenId)) {
+    } else if (!checkValidTokenId(tokenId)) {
       setErr("Provide a valid numeric token ID!");
       return;
-    }
-
-    // Validate price
-    const priceValue = parseFloat(price);
-    if (!price || isNaN(priceValue) || priceValue <= 0) {
+    } else if (!checkValidPrice(price)) {
       setErr("Provide a valid starting price greater than 0!");
       return;
-    }
-
-    // Validate end time
-    if (!endtime || endtime <= new Date()) {
-      setErr("Please select a valid auction end time in the future!");
+    } else if (!endtime) {
+      setErr("Please select an auction end time!");
+      return;
+    } else if (parsedEndTime < minEndTime || parsedEndTime > maxEndTime) {
+      setErr("Auction end time must be at least 5 hours from now and no more than 3 months in the future!");
       return;
     }
 
@@ -78,70 +50,44 @@ function CreateAuction() {
     setShowPreview(true);
   }
 
+  const minDateTime = new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString().slice(0, 16);
+
   return (
     <form className="space-y-4" onSubmit={onSubmitHandler}>
-      <div className="space-y-1">
-        <Label htmlFor="nftAddress">NFT Address</Label>
-        <Input id="nftAddress" type="text" placeholder="ex: 0x000....000" value={address} onChange={handleAddressChange} />
-      </div>
+      <AddressInput setAddress={setAddress} />
 
-      <div className="space-y-1">
-        <Label htmlFor="tokenId">Token ID</Label>
-        <Input
-          id="tokenId"
-          type="text"
-          placeholder="ex: 69"
-          value={tokenId}
-          onChange={handleTokenIdChange}
-          pattern="[0-9]*"
-        />
-      </div>
+      <TokenIdInput setTokenId={setTokenId} />
 
-      <div className="space-y-1">
-        <Label htmlFor="startingPrice">Starting Price</Label>
-        <div className="flex items-center gap-2">
-          <Input
-            id="startingPrice"
-            className="w-[150px]"
-            type="number"
-            inputMode="decimal"
-            min="0"
-            step="0.01"
-            placeholder="ex: 1.0"
-            value={price}
-            onChange={handlePriceChange}
-          />
-          <FaEthereum />
-        </div>
-      </div>
+      <PriceInput setPrice={setPrice} />
 
       <div className="space-y-1">
         <Label htmlFor="endTime">Auction End Time</Label>
-        <Input type="datetime-local" className="w-fit" />
+        <Input
+          id="endTime"
+          type="datetime-local"
+          className="w-fit"
+          value={endtime}
+          min={minDateTime}
+          onChange={(e) => setEndtime(e.currentTarget.value)}
+        />
       </div>
 
-      {err && (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle>Error</AlertTitle>
-          <AlertDescription>{err}</AlertDescription>
-        </Alert>
-      )}
+      <ErrorAlert err={err} />
 
-      <Button type="submit" className="w-full">
-        Start Auction
-      </Button>
-
-      {showPreview && endtime && (
+      {showPreview && !isLoading ? (
         <AuctionItem
           data={{
             nftAddress: address,
-            tokenId: tokenId,
+            tokenId,
             startingPrice: parseFloat(price).toString(),
-            endTime: Math.floor(endtime.getTime() / 1000).toString(),
+            endTime: Math.floor(new Date(endtime).getTime() / 1000).toString(),
             metadata: data,
           }}
         />
+      ) : (
+        <Button type="submit" disabled={isLoading || !!err} className="w-full">
+          {isLoading ? "Loading Metadata..." : "Check Details"}
+        </Button>
       )}
 
       <ApprovalAlert />

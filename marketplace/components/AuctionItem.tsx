@@ -20,12 +20,13 @@ const AuctionItem = ({
     error,
     reset,
   } = useAuctionItem(nftAddress, tokenId, nftPrice, endTime);
+  const auctionEndDate = new Date(parseInt(endTime) * 1000);
 
   return (
     <ConfirmationPopupTemplate
       title="List Item on Marketplace"
       data={data}
-      buttonText="List Item"
+      buttonText="Auction Item"
       buttonStyle="sellButton"
       isSuccess={isSuccess}
       isLoading={isPending}
@@ -41,7 +42,7 @@ const AuctionItem = ({
 
           <Separator className="my-4" />
 
-          <p>Auction ends on: </p>
+          <p>Auction ends on: {auctionEndDate.toLocaleString()}</p>
 
           <Separator className="my-4" />
 

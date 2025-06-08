@@ -82,7 +82,7 @@ const MakeBid = ({ auction }: { auction: AuctionData }) => {
           <div className="flex flex-col items-center gap-2 w-full">
             <Input
               type="number"
-              step="0.0001"
+              step="0.1"
               placeholder="Bidding Amount in ETH"
               min={minBid}
               ref={bidInpRef}

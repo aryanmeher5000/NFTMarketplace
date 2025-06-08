@@ -18,7 +18,7 @@ const ApproveItem = ({
     <ConfirmationPopupTemplate
       title="List Item on Marketplace"
       data={data}
-      buttonText="List Item"
+      buttonText={contractToApprove === "listing" ? "Approve for Listing" : "Approve for Auction"}
       buttonStyle="sellButton"
       isSuccess={isSuccess}
       isLoading={isPending}
@@ -34,7 +34,7 @@ const ApproveItem = ({
           <Separator className="my-4" />
 
           <Button className="buyButton w-full" onClick={approveItem} disabled={isPending || !!error}>
-            Approve This Item
+            Approve This Item for {contractToApprove}
           </Button>
         </>
       }
