@@ -46,6 +46,7 @@ export async function POST(req: NextRequest) {
 
     return res;
   } catch (error) {
+    console.error("SIWE verification error:", error);
     return NextResponse.json({ error: "Verification failed" }, { status: 400 });
   }
 }
