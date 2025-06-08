@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SiweMessage } from "siwe";
 import { Connector, CreateConnectorFn, useConnect, useDisconnect, useSignMessage } from "wagmi";
@@ -27,6 +28,7 @@ export default function useConnectSignUser() {
   const { connectAsync } = useConnect();
   const { disconnect } = useDisconnect();
   const { signMessageAsync } = useSignMessage();
+  const { refresh } = useRouter();
 
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -63,8 +65,8 @@ export default function useConnectSignUser() {
       const res = await verifyMutation.mutateAsync({ signature, message: message.prepareMessage() });
       if (!res.ok) throw new Error("Signature verification failed");
 
-      console.log("User is connected and authenticated!");
       setIsLoading(false);
+      refresh();
     } catch (err) {
       disconnect();
       console.error("Connection error:", err);

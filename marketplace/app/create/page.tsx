@@ -1,16 +1,14 @@
-"use client";
-
 import ConnectWallet from "@/components/ConnectWallet";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useAccount } from "wagmi";
 import ApproveMarketplace from "./ApproveMarketplace";
 import CreateAuction from "./CreateAuction";
 import CreateListing from "./CreateListing";
+import getUserAddress from "@/lib/getUserAddress";
 
-export function Create() {
-  const { isConnected } = useAccount();
-  if (!isConnected) return <ConnectWallet isPopUp={false} />;
+export async function Create() {
+  const userAddress = await getUserAddress();
+  if (!userAddress) return <ConnectWallet isPopUp={false} />;
 
   return (
     <div className="grid place-items-center w-full h-full">
@@ -24,9 +22,9 @@ export function Create() {
         <TabsContent value="listing">
           <Card>
             <CardHeader>
-              <CardTitle>List NFT</CardTitle>
+              <CardTitle>List an NFT</CardTitle>
               <CardDescription>
-                Just fill the information below and your NFT will be listed on the marketplace, as easy as that!
+                Fill in the details below to list your NFT on the marketplace. It’s quick and easy!
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
@@ -38,8 +36,8 @@ export function Create() {
         <TabsContent value="auction">
           <Card>
             <CardHeader>
-              <CardTitle>Create Auction</CardTitle>
-              <CardDescription>Set up an auction for your NFT with a specified end time.</CardDescription>
+              <CardTitle>Start an Auction</CardTitle>
+              <CardDescription>Create an auction for your NFT and choose when it should end.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
               <CreateAuction />
@@ -51,7 +49,9 @@ export function Create() {
           <Card>
             <CardHeader>
               <CardTitle>Approve Marketplace</CardTitle>
-              <CardDescription>Approve Marketplace to handle your NFT.</CardDescription>
+              <CardDescription>
+                Grant the marketplace permission to manage your NFTs for listing or auctions.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
               <ApproveMarketplace />
