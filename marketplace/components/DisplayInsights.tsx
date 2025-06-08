@@ -1,18 +1,19 @@
 "use client";
 
-import { useState } from "react";
 import useGetInsights, {
   AuctionInsight,
   AuctionInsightResponse,
   ListingInsight,
   ListingInsightResponse,
 } from "@/hooks/useGetInsights";
+import { Loader2 } from "lucide-react";
+import { useState } from "react";
+import { FaEthereum } from "react-icons/fa6";
+import { formatEther } from "viem";
 import LineGraph from "./LineGraph";
+import { Button } from "./ui/button";
 import { ChartConfig } from "./ui/chart";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
-import { FaEthereum } from "react-icons/fa6";
-import { Button } from "./ui/button";
-import { Loader2 } from "lucide-react";
 
 type QueryType = "listing" | "auction";
 
@@ -20,7 +21,7 @@ interface CleanedDataItem {
   id: string;
   seller: string;
   buyer: string;
-  nftPrice: number;
+  price: string;
   date: string;
 }
 
@@ -54,8 +55,8 @@ const DisplayInsights = ({
         id: item.id,
         seller: item.seller,
         buyer: queryType === "listing" ? (item as ListingInsight).buyer : (item as AuctionInsight).highestBidder,
-        nftPrice: parseFloat(
-          queryType === "listing" ? (item as ListingInsight).nftPrice : (item as AuctionInsight).highestBid
+        price: formatEther(
+          BigInt(queryType === "listing" ? (item as ListingInsight).price : (item as AuctionInsight).highestBid)
         ),
         date,
       };
@@ -65,7 +66,7 @@ const DisplayInsights = ({
   const cleanedData = getCleanedData();
 
   const chartConfig: ChartConfig = {
-    nftPrice: {
+    price: {
       label: "Sold at (ETH)",
       color: "hsl(var(--chart-2))",
     },
@@ -81,32 +82,29 @@ const DisplayInsights = ({
 
   const trustRate = totalAttempts > 0 ? (((totalAttempts - totalFailures) / totalAttempts) * 100).toFixed(2) : "N/A";
 
-  if (isLoading) {
+  if (isLoading)
     return (
       <div className="flex justify-center items-center w-full h-[20vh] bg-card p-4 rounded-md">
         <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
       </div>
     );
-  }
 
-  if (error) {
+  if (error)
     return (
       <div className="flex flex-col justify-center items-center bg-card text-red-500 text-center w-full h-[20vh] p-4 rounded-md">
-        Error loading previous bids.
+        Error loading previous insights.
         <Button className="baseButton deleteButton mt-2" onClick={() => refetch()}>
           Retry
         </Button>
       </div>
     );
-  }
 
-  if (cleanedData.length === 0) {
+  if (cleanedData.length === 0)
     return (
-      <div className="flex justify-center items-center bg-card font-semibold text-sm text-muted-foreground text-center w-full h-[20vh] p-4 rounded-md">
+      <div className="flex justify-center items-center font-semibold text-sm text-muted-foreground text-center w-full h-[20vh]">
         This item hasnt been sold or auctioned yet on this marketplace.
       </div>
     );
-  }
 
   return (
     <div className="p-4 space-y-4">
@@ -115,7 +113,7 @@ const DisplayInsights = ({
           <button
             key={type}
             className={`text-sm px-2 py-1 rounded-md cursor-pointer font-bold transition-colors ${
-              queryType === type ? "bg-card border-2 border-primary" : "bg-secondary hover:bg-card"
+              queryType === type ? "bg-option-selected" : "bg-option hover:bg-option-selected"
             }`}
             onClick={() => setQueryType(type)}
           >
@@ -126,12 +124,11 @@ const DisplayInsights = ({
 
       <div className="bg-card p-4 rounded-md">
         <p className="mb-2 text-muted-foreground text-sm">Seller Trust Rate</p>
-
         <p className="text-lg font-bold">{trustRate}%</p>
       </div>
 
       {cleanedData.length > 0 && (
-        <LineGraph chartConfig={chartConfig} xAxisDataKey="date" linedataKey="nftPrice" chartData={cleanedData} />
+        <LineGraph chartConfig={chartConfig} xAxisDataKey="date" linedataKey="price" chartData={cleanedData} />
       )}
 
       <Table className="bg-card rounded-md">
@@ -146,7 +143,7 @@ const DisplayInsights = ({
         </TableHeader>
 
         <TableBody>
-          {cleanedData.map(({ id, seller, buyer, nftPrice, date }) => (
+          {cleanedData.map(({ id, seller, buyer, price, date }) => (
             <TableRow key={id} className="hover:bg-transparent">
               <TableCell className="text-xs text-left truncate font-bold" title={seller}>
                 {seller}
@@ -156,8 +153,7 @@ const DisplayInsights = ({
               </TableCell>
               <TableCell className="text-xs truncate">
                 <span className="flex items-center gap-1">
-                  {nftPrice.toFixed(4)}
-                  <FaEthereum className="inline-block" />
+                  {price} <FaEthereum className="inline-block" />
                 </span>
               </TableCell>
               <TableCell className="text-xs text-right truncate" title={date}>

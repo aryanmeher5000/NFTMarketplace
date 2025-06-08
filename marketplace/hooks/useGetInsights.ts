@@ -5,7 +5,7 @@ export interface ListingInsight {
   id: string;
   seller: string;
   buyer: string;
-  nftPrice: string;
+  price: string;
   blockTimestamp: string;
 }
 
@@ -35,7 +35,7 @@ export interface AuctionInsightResponse {
 }
 
 const listingGraphQuery = `
-  query GetListingInsights($nftAddress: String!, $tokenId: String!, sellerId: Bytes!) {
+  query GetListingInsights($nftAddress: String!, $tokenId: String!, $sellerId: Bytes!) {
     itemSolds(
       where: {
         nftAddress: $nftAddress,
@@ -46,7 +46,7 @@ const listingGraphQuery = `
       id
       seller
       buyer
-      nftPrice
+      price
       blockTimestamp
     }
     user(id: $sellerId){
@@ -59,7 +59,7 @@ const listingGraphQuery = `
 `;
 
 const auctionGraphQuery = `
-  query GetAuctionInsights($nftAddress: String!, $tokenId: String!, sellerId: Bytes!) { 
+  query GetAuctionInsights($nftAddress: String!, $tokenId: String!, $sellerId: Bytes!) { 
     auctionSettleds(
       where: {
         nftAddress: $nftAddress,

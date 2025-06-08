@@ -3,7 +3,7 @@ import { clientKeyCreator } from "@/lib/clientNKeyCreator";
 import HydrationProvider from "@/providers/HydrationProvider";
 import AuctionedInfoDisplay from "./AuctionedInfoDisplay";
 
-const page = async ({ params }: { params: Promise<{ id: string }> }) => {
+const Auctioned = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
   const { queryKey, queryClient } = clientKeyCreator("auctioned", {}, { id });
 
@@ -16,4 +16,4 @@ const page = async ({ params }: { params: Promise<{ id: string }> }) => {
   );
 };
 
-export default page;
+export default Auctioned;

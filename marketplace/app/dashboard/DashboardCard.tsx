@@ -27,7 +27,7 @@ const QUERY_CONFIGS = {
     isListing: true,
   },
   listingsFailed: {
-    route: (_: string, nftAddress: string, tokenId: string) => `/failedListing/${nftAddress}/${tokenId}`,
+    route: (_: string, nftAddress: string, tokenId: string) => `/token/${nftAddress}/${tokenId}`,
     queryKey: (_: string, nftAddress: string, tokenId: string) => ["token", nftAddress, tokenId],
     isListing: true,
   },
@@ -50,7 +50,7 @@ const QUERY_CONFIGS = {
     isListing: false,
   },
   auctionsFailed: {
-    route: (id: string) => `/failedAuction/${id}`,
+    route: (id: string) => `/token/${id}`,
     queryKey: (id: string) => ["failedAuction", id],
     isListing: false,
   },

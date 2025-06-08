@@ -1,3 +1,5 @@
+"use client";
+
 import { glowUp } from "@/components/animations";
 import ImgWithFallback from "@/components/ImgWithFallback";
 import { ContractInfoDisplay, ItemInfoDisplay } from "@/components/ItemBasicInfoDisplay";

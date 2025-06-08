@@ -11,7 +11,6 @@ const ListingsManager = ({ queryKey }: { queryKey: string[] }) => {
   const searchParams: InputParams = Object.fromEntries(queryParams.entries());
 
   const { data: listings, error, refetch } = useQuery({ queryKey, queryFn: () => fetchListingBulk(searchParams) });
-  console.log(listings);
 
   return (
     <CardGrid

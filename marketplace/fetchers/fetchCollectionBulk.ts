@@ -3,9 +3,12 @@ import fetchDataBulk from "./helpers/fetchDataBulk";
 
 interface InputParams {
   page?: string;
+  queryType?: string;
 }
 
-async function fetchCollectionBulk(collectionId: string, { page = "1" }: InputParams, queryType: string) {
+async function fetchCollectionBulk(collectionId: string, { page = "1", queryType = "listing" }: InputParams) {
+  if (!["listing", "auction"].includes(queryType)) return null;
+
   const PAGE_SIZE = 12;
   const skip = PAGE_SIZE * (Number(page) - 1);
   const keyName = queryType === "listing" ? "itemListeds" : "auctionStarteds";
@@ -27,9 +30,6 @@ async function fetchCollectionBulk(collectionId: string, { page = "1" }: InputPa
       collection(id: $collectionId) {
         totalActiveListings
         totalActiveAuctions
-        totalCollectionVolume
-        totalItemsSold
-        totalItemsAuctioned
       }
     }
   `;
@@ -46,7 +46,7 @@ async function prefetchCollectionBulk(
 ) {
   return await queryClient.prefetchQuery({
     queryKey,
-    queryFn: () => fetchCollectionBulk(collectionId, searchParams, queryType),
+    queryFn: () => fetchCollectionBulk(collectionId, searchParams),
   });
 }
 

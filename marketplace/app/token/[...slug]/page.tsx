@@ -5,10 +5,10 @@ import HydrationProvider from "@/providers/HydrationProvider";
 import { isAddress } from "viem";
 import TokenInfoDisplay from "./TokenInfoDisplay";
 
-const page = async ({ slug }: { slug: Promise<string[]> }) => {
-  const awaitedSlug = await slug;
-  const nftAddress = awaitedSlug?.[0];
-  const tokenId = awaitedSlug?.[1];
+const Token = async ({ params }: { params: Promise<{ slug: string[] }> }) => {
+  const { slug } = await params;
+  const nftAddress = slug?.[0];
+  const tokenId = slug?.[1];
 
   if (!isAddress(nftAddress) || !Number(tokenId)) return <DataNotFound />;
 
@@ -22,4 +22,4 @@ const page = async ({ slug }: { slug: Promise<string[]> }) => {
   );
 };
 
-export default page;
+export default Token;

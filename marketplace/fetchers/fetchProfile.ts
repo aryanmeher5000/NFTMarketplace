@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import fetchDataBulk from "./helpers/fetchDataBulk";
 import { BasicNFTData } from "./helpers/interfaces";
+import { isAddress } from "viem";
 
 interface InputParams {
   queryType?: "listing" | "auction" | "sold" | "auctioned";
@@ -26,8 +27,9 @@ export const CONFIGS = {
 } as const;
 
 async function fetchProfileBulk(profileId: string, { queryType = "listing", page = "1", sortBy, order }: InputParams = {}) {
-  const [keyName, countField, extraFields] = CONFIGS[queryType];
+  if (!Object.keys(CONFIGS).includes(queryType) || !profileId || !isAddress(profileId)) return null;
 
+  const [keyName, countField, extraFields] = CONFIGS[queryType];
   const sortField =
     sortBy === "price"
       ? queryType === "auction"
