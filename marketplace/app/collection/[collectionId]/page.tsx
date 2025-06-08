@@ -9,7 +9,7 @@ const Collection = async ({
   params,
   searchParams,
 }: {
-  params: Promise<{ collectionId: string }>;
+  params: Promise<{ collectionId?: string }>;
   searchParams: Promise<{ page?: string; queryType?: string }>;
 }) => {
   const { collectionId } = await params;

@@ -1,21 +1,20 @@
 "use client";
 
 import { glowUp } from "@/components/animations";
+import DataNotFound from "@/components/DataNotFound";
 import DisplayInsights from "@/components/DisplayInsights";
 import ItemBasicInfoDisplay from "@/components/ItemBasicInfoDisplay";
 import { fetchAuctioned } from "@/fetchers/fetchAuctioned";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { FaEthereum } from "react-icons/fa6";
 import { formatEther } from "viem";
 
-const AuctionedInfoDisplay = ({ queryKey }: { queryKey: string[] }) => {
-  const { id } = useParams<{ id: string }>();
-  const { data: auctioned } = useQuery({ queryKey, queryFn: () => fetchAuctioned(id) });
+const AuctionedInfoDisplay = ({ queryKey, auctionedId }: { queryKey: string[]; auctionedId: string }) => {
+  const { data: auctioned } = useQuery({ queryKey, queryFn: () => fetchAuctioned(auctionedId) });
 
-  if (!auctioned) return;
+  if (!auctioned) return <DataNotFound />;
 
   return (
     <ItemBasicInfoDisplay

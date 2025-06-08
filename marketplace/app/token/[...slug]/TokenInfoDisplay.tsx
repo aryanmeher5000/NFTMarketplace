@@ -1,6 +1,8 @@
 "use client";
 
 import { glowUp } from "@/components/animations";
+import DataNotFound from "@/components/DataNotFound";
+import DisplayInsights from "@/components/DisplayInsights";
 import ImgWithFallback from "@/components/ImgWithFallback";
 import { ContractInfoDisplay, ItemInfoDisplay } from "@/components/ItemBasicInfoDisplay";
 import fetchNFTMetadata from "@/fetchers/helpers/fetchNFTMetadata";
@@ -18,6 +20,8 @@ const TokenInfoDisplay = ({
   tokenId: string;
 }) => {
   const { data } = useQuery({ queryKey, queryFn: () => fetchNFTMetadata(nftAddress, tokenId) });
+  if (!data) return <DataNotFound />;
+
   return (
     <div className="md:h-[calc(100vh-98px)] md:grid md:gap-6 md:grid-cols-3 w-full">
       <motion.div
@@ -41,6 +45,8 @@ const TokenInfoDisplay = ({
         <Separator />
 
         <ItemInfoDisplay metadata={data} />
+
+        <DisplayInsights nftAddress={data?.contract.address} tokenId={data?.tokenId} />
       </div>
     </div>
   );

@@ -1,10 +1,10 @@
 import React from "react";
 import { Skeleton } from "./ui/skeleton";
 
-const NFTPageLoading = () => {
+const InformationPageSkeleton = () => {
   return (
     <div className="lg:grid lg:gap-6 lg:grid-cols-3">
-      <div className="col-span-1">
+      <div className="flex items-center justify-center col-span-1">
         <Skeleton className="w-full h-72 lg:h-full mb-4" />
       </div>
 
@@ -17,4 +17,4 @@ const NFTPageLoading = () => {
   );
 };
 
-export default NFTPageLoading;
+export default InformationPageSkeleton;

@@ -1,4 +1,4 @@
-import NFTPageLoading from "@/components/NFTPageLoading";
+import NFTPageLoading from "@/components/InformationPageSkeleton";
 import React from "react";
 
 const PageLoading = () => {

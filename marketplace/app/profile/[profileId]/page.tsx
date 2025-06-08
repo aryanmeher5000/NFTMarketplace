@@ -8,7 +8,7 @@ const Profile = async ({
   params,
   searchParams,
 }: {
-  params: Promise<{ profileId: string }>;
+  params: Promise<{ profileId?: string }>;
   searchParams: Promise<{ Profile: string; order: string; sortBy: string }>;
 }) => {
   const { profileId } = await params;

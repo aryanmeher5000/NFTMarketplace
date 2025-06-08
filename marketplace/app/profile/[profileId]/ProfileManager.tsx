@@ -68,7 +68,7 @@ function UserStatsDisplay({ profileId }: { profileId: string }) {
   const totalSold = totalItemsSold + totalItemsAuctioned;
   const totalFailures = totalFailedListings + totalFailedAuctions;
 
-  const trustRate = totalSold > 0 ? (((totalSold - totalFailures) / totalSold) * 100).toFixed(2) + "%" : "95%";
+  const trustRate = totalSold > 0 ? (((totalSold - totalFailures) / totalSold) * 100).toFixed(2) + "%" : "50%";
 
   const statBox = (label: string, value: string | number) => (
     <div className="flex flex-col items-center bg-muted px-4 py-2 rounded-lg text-center">

@@ -50,7 +50,7 @@ const QUERY_CONFIGS = {
     isListing: false,
   },
   auctionsFailed: {
-    route: (id: string) => `/token/${id}`,
+    route: (_: string, nftAddress: string, tokenId: string) => `/token/${nftAddress}/${tokenId}`,
     queryKey: (id: string) => ["failedAuction", id],
     isListing: false,
   },
@@ -67,9 +67,8 @@ const DashboardCard = ({ data }: { data: DashboardCardListingData | DashboardCar
   const queryType = searchParams.get("queryType");
   const { push } = useRouter();
 
-  if (!queryType || !(queryType in QUERY_CONFIGS)) {
+  if (!queryType || !(queryType in QUERY_CONFIGS))
     return <p className="w-full p-4 text-center text-lg">Please select a valid Query!</p>;
-  }
 
   const config = QUERY_CONFIGS[queryType as keyof typeof QUERY_CONFIGS];
   const queryClient = getQueryClient();

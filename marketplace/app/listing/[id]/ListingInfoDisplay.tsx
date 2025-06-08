@@ -3,7 +3,6 @@
 import ItemBasicInfoDisplay from "@/components/ItemBasicInfoDisplay";
 import { fetchListing } from "@/fetchers/fetchListing";
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "next/navigation";
 import { formatEther } from "viem";
 import BuyItem from "../../../components/BuyItem";
 import { FaEthereum } from "react-icons/fa6";
@@ -14,11 +13,10 @@ import DelistItem from "@/components/DelistItem";
 import DataNotFound from "@/components/DataNotFound";
 import DisplayInsights from "@/components/DisplayInsights";
 
-const ListingInfoDisplay = () => {
-  const { id } = useParams<{ id: string }>();
+const ListingInfoDisplay = ({ listingId }: { listingId: string }) => {
   const { data: listing } = useQuery({
-    queryKey: ["listing", id],
-    queryFn: () => fetchListing(id),
+    queryKey: ["listing", listingId],
+    queryFn: () => fetchListing(listingId),
   });
 
   if (!listing) return <DataNotFound />;

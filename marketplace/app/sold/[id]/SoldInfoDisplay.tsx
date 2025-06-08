@@ -2,17 +2,18 @@
 
 import { fetchSold } from "@/fetchers/fetchSold";
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "next/navigation";
 import { glowUp } from "@/components/animations";
 import { motion } from "framer-motion";
 import { FaEthereum } from "react-icons/fa";
 import ItemBasicInfoDisplay from "@/components/ItemBasicInfoDisplay";
 import DisplayInsights from "@/components/DisplayInsights";
 import Link from "next/link";
+import DataNotFound from "@/components/DataNotFound";
 
-const SoldInfoDisplay = ({ queryKey }: { queryKey: string[] }) => {
-  const { id } = useParams<{ id: string }>();
-  const { data: sold } = useQuery({ queryKey, queryFn: () => fetchSold(id) });
+const SoldInfoDisplay = ({ queryKey, soldId }: { queryKey: string[]; soldId: string }) => {
+  const { data: sold } = useQuery({ queryKey, queryFn: () => fetchSold(soldId) });
+
+  if (!sold) return <DataNotFound />;
 
   return (
     <ItemBasicInfoDisplay
@@ -32,7 +33,7 @@ const SoldInfoDisplay = ({ queryKey }: { queryKey: string[] }) => {
           </p>
         </motion.div>
       }
-      ExtraComponent={<DisplayInsights nftAddress={sold?.nftAddress} tokenId={sold?.tokenId} sellerId={sold?.seller} />}
+      ExtraComponent={<DisplayInsights nftAddress={sold.nftAddress} tokenId={sold.tokenId} sellerId={sold?.seller} />}
     />
   );
 };
