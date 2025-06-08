@@ -1,6 +1,7 @@
 import CancelAuction from "@/components/CancelAuction";
 import CardTemplate, { DisplayAuctionCardContent, DisplayListingCardContent } from "@/components/CardTemplate";
 import DelistItem from "@/components/DelistItem";
+import RelistItem from "@/components/RelistItem";
 import SettleAuctionImmediately from "@/components/SettleAuctionImmediately";
 import { Button } from "@/components/ui/button";
 import UpdateItemPrice from "@/components/UpdateItemPrice";
@@ -94,9 +95,17 @@ const DashboardCard = ({ data }: { data: DashboardCardListingData | DashboardCar
         );
       case "delistings":
         return (
-          <Button className={`${btnClass} sellButton`} onClick={() => push("/create")}>
-            Relist Item
-          </Button>
+          <div className={btnClass}>
+            <Button className="sellButton" onClick={() => push("/create")}>
+              Relist Item
+            </Button>
+          </div>
+        );
+      case "listingsFailed":
+        return (
+          <div className={btnClass}>
+            <RelistItem data={data as ListingData} />
+          </div>
         );
       case "activeAuctions":
         return (
@@ -107,16 +116,13 @@ const DashboardCard = ({ data }: { data: DashboardCardListingData | DashboardCar
         );
       case "auctionsCanceled":
       case "auctionsEnded":
+      case "auctionsFailed":
         return (
-          <Button className={`${btnClass} sellButton`} onClick={() => push("/create")}>
-            Reauction Item
-          </Button>
-        );
-      case "boughtAuctions":
-        return (
-          <Button className={`${btnClass} sellButton`} onClick={() => push("/create")}>
-            Auction Item
-          </Button>
+          <div className={btnClass}>
+            <Button className="sellButton" onClick={() => push("/create")}>
+              Reauction Item
+            </Button>
+          </div>
         );
       default:
         return null;
