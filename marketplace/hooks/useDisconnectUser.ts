@@ -1,3 +1,4 @@
+import invalidateQueries from "@/lib/invalidateQueries";
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 import { useAccount, useDisconnect } from "wagmi";
@@ -14,13 +15,14 @@ function useLogout() {
 export default function useDisconnectUser() {
   const { isConnected } = useAccount();
   const { disconnect } = useDisconnect();
-  const logoutMutation = useLogout();
+  const { mutate, isPending, error } = useLogout();
 
   async function disconnectUser() {
     if (!isConnected) return;
 
     try {
-      logoutMutation.mutate();
+      mutate();
+      invalidateQueries(["dashboard", "activity"]);
     } catch (err) {
       console.error("Logout failed:", err);
     } finally {
@@ -30,7 +32,7 @@ export default function useDisconnectUser() {
 
   return {
     disconnectUser,
-    isLoading: logoutMutation.isPending,
-    error: logoutMutation.error,
+    isLoading: isPending,
+    error: error,
   };
 }

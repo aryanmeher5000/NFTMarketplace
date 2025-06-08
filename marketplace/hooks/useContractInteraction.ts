@@ -4,13 +4,21 @@ import { simulateContract } from "viem/actions";
 import listingContractAbi from "@/lib/marketplaceListingAbi.json";
 import auctionContractAbi from "@/lib/marketplaceAuctionAbi.json";
 import { parseEther } from "viem";
+import invalidateQueries from "@/lib/invalidateQueries";
 
-function useContractInteraction(
-  contractType: "listing" | "auction",
-  args: (string | bigint)[],
-  functionName: string,
-  functionValue?: string
-) {
+function useContractInteraction({
+  contractType,
+  args,
+  functionName,
+  functionValue = undefined,
+  queryKeysToInvalidate = undefined,
+}: {
+  contractType: "listing" | "auction";
+  args: (string | bigint)[];
+  functionName: string;
+  functionValue?: string;
+  queryKeysToInvalidate?: (string | string[])[];
+}) {
   const publicClient = usePublicClient();
   const [simulationError, setSimulationError] = useState<Error | null>(null);
 
@@ -40,6 +48,7 @@ function useContractInteraction(
       const simulationResult = await simulateContract(publicClient, { address, abi, functionName, args, value });
 
       writeContract(simulationResult.request);
+      if (queryKeysToInvalidate) invalidateQueries(queryKeysToInvalidate);
     } catch (err) {
       console.error("Simulation failed:", err);
       setSimulationError(err instanceof Error ? err : new Error(String(err)));

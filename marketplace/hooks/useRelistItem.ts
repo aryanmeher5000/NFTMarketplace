@@ -1,6 +1,11 @@
 import useContractInteraction from "./useContractInteraction";
 
 const useRelistItem = (nftAddress: string, tokenId: string) =>
-  useContractInteraction("listing", [nftAddress, BigInt(tokenId)], "relistItem");
+  useContractInteraction({
+    contractType: "listing",
+    args: [nftAddress, BigInt(tokenId)],
+    functionName: "relistItem",
+    queryKeysToInvalidate: ["dashboard", "activity", "listing", "listingBulk"],
+  });
 
 export default useRelistItem;
