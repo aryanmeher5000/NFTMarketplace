@@ -58,4 +58,5 @@ export const metadata: Metadata = {
     "Art Ocean",
     "trusted NFT platform",
   ],
+  icons: { icon: "/artOceanLogo.svg" },
 };
