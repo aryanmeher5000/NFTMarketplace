@@ -25,6 +25,7 @@ async function fetchCollectionBulk(collectionId: string, { page = "1", queryType
         nftAddress
         tokenId
         seller
+        blockTimestamp
         ${typeSpecificFields}
       }
       collection(id: $collectionId) {
