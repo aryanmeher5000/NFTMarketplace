@@ -4,6 +4,7 @@ import AuctionCard from "@/app/auction/AuctionCard";
 import ListingCard from "@/app/listing/ListingCard";
 import CardGrid from "@/components/CardGrid";
 import DataUnavailableMessage from "@/components/DataUnavailableMessage";
+import DisplayStats from "@/components/DisplayStats";
 import ErrorMessage from "@/components/ErrorMessage";
 import ImgWithFallback from "@/components/ImgWithFallback";
 import LoadingSpinner from "@/components/LoadingSpinner";
@@ -66,7 +67,12 @@ const CollectionManager = ({ queryKey, collectionId }: { queryKey: string[]; col
 
 function DisplayCollectionMetadata({ collectionId }: { collectionId: `0x${string}` }) {
   const { data, error, isLoading, refetch } = useGetCollectionMetadata(collectionId);
-  const { data: collectionData } = useGetCollectionStats(collectionId);
+  const {
+    data: collectionData,
+    isLoading: statsLoading,
+    error: statsError,
+    refetch: refetchStats,
+  } = useGetCollectionStats(collectionId);
   const collectionStats = collectionData?.["collection"];
 
   if (error) return <ErrorMessage message="Error fetching collection metadata!" refetch={refetch} />;
@@ -75,26 +81,8 @@ function DisplayCollectionMetadata({ collectionId }: { collectionId: `0x${string
 
   const displayName = data.name || data.openseaMetadata?.collectionName || "Unnamed Collection";
 
-  const formatStatLabel = (key: string): string => {
-    const labelMap: Record<string, string> = {
-      totalItemSold: "Items Sold",
-      totalItemAuctioned: "Items Auctioned",
-      totalCollectionVolume: "Total Volume",
-      totalActiveListings: "Active Listings",
-      totalActiveAuctions: "Active Auctions",
-    };
-    return labelMap[key] || key.replace(/([A-Z])/g, " $1").trim();
-  };
-
-  const formatStatValue = (key: string, value: string): string => {
-    const number = Number(value);
-    if (key === "totalCollectionVolume") return `${number.toLocaleString()} ETH`;
-    return number.toLocaleString();
-  };
-
   return (
-    <section className="flex flex-col items-center bg-card rounded-lg p-4 mb-4">
-      {/* Collection Header */}
+    <div className="flex flex-col items-center bg-card rounded-lg p-4 mb-4">
       <div className="flex flex-col lg:flex-row gap-6 mb-6">
         <div className="flex items-center gap-4">
           <ImgWithFallback imgSrc={data.openseaMetadata?.imageUrl} style="w-16 h-16 rounded-lg object-cover border" />
@@ -110,7 +98,6 @@ function DisplayCollectionMetadata({ collectionId }: { collectionId: `0x${string
         </div>
       </div>
 
-      {/* Description */}
       {data.openseaMetadata?.description && (
         <p className="text-muted-foreground text-sm mb-6 leading-relaxed max-w-3xl">
           {data.openseaMetadata.description.length > 150
@@ -133,24 +120,10 @@ function DisplayCollectionMetadata({ collectionId }: { collectionId: `0x${string
 
       <Separator className="my-4" />
 
-      {/* Collection Stats */}
       {collectionStats && (
-        <div className="pt-6 w-full">
-          <h3 className="text-lg font-semibold mb-4 text-center">Collection Statistics</h3>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            {Object.entries(collectionStats).map(([key, value]) => (
-              <div key={key} className="bg-muted/30 rounded-lg p-4 text-center hover:bg-muted/50 transition-colors">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-1">
-                  {formatStatLabel(key)}
-                </p>
-                <p className="text-xl font-bold text-foreground">{formatStatValue(key, value)}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+        <DisplayStats stats={{ ...collectionStats }} isLoading={statsLoading} error={statsError} refetch={refetchStats} />
       )}
-    </section>
+    </div>
   );
 }
 

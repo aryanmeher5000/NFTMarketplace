@@ -1,16 +1,16 @@
 "use client";
 
+import PriceInput, { checkValidPrice } from "@/app/create/PriceInput";
 import { ListingData } from "@/fetchers/helpers/interfaces";
-import ConfirmationPopupTemplate from "./ConfirmationPopupTemplate";
-import { Input } from "./ui/input";
-import { Separator } from "./ui/separator";
-import { Button } from "./ui/button";
-import { formatEther } from "viem";
-import { useRef, useState } from "react";
 import useUpdateItemPrice from "@/hooks/useUpdateItemPrice";
+import { useState } from "react";
+import { formatEther } from "viem";
+import ConfirmationPopupTemplate from "./ConfirmationPopupTemplate";
+import { Button } from "./ui/button";
+import { Separator } from "./ui/separator";
 
 const UpdateItemPrice = ({ listing }: { listing: ListingData }) => {
-  const newPriceRef = useRef<HTMLInputElement>(null);
+  const [newPrice, setNewPrice] = useState<string>("");
   const [newPriceError, setNewPriceError] = useState<string | null>(null);
 
   const {
@@ -20,12 +20,10 @@ const UpdateItemPrice = ({ listing }: { listing: ListingData }) => {
     isSuccess,
     isPending,
     reset,
-  } = useUpdateItemPrice(listing.nftAddress, listing.tokenId, newPriceRef.current?.value || "");
+  } = useUpdateItemPrice(listing.nftAddress, listing.tokenId, newPrice);
 
   function onClickHandler() {
-    const value = newPriceRef.current?.value?.trim();
-
-    if (!value || value === "" || value === "0") {
+    if (!checkValidPrice(newPrice)) {
       setNewPriceError("Provide a valid new price!");
       return;
     }
@@ -47,12 +45,9 @@ const UpdateItemPrice = ({ listing }: { listing: ListingData }) => {
             <span className="text-muted-foreground">Current Price: </span>
             <span className="font-bold">{formatEther(BigInt(listing.price))} ETH</span>
           </p>
-
-          <Input placeholder="Enter New Price" type="number" ref={newPriceRef} onChange={() => setNewPriceError(null)} />
+          <PriceInput setPrice={setNewPrice} />{" "}
           {newPriceError && <p className="text-center text-xs text-red-500 mt-1">{newPriceError}</p>}
-
           <Separator className="my-4" />
-
           <Button
             className="w-full baseButton updateButton"
             onClick={onClickHandler}

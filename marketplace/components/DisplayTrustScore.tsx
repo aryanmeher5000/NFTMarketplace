@@ -30,11 +30,9 @@ export default function DisplayTrustScore({ data }: { data?: UserStats }) {
     trustRate !== "NA" ? trustColorClasses[Math.min(9, Math.floor(parseFloat(trustRate) / 10))] : "text-foreground";
 
   return (
-    <div className="bg-card p-4 rounded-md w-fit">
-      <p className="mb-2 text-muted-foreground text-sm">Seller Trust Rate</p>
-      <p className={`text-lg font-bold text-center ${trustColorClass}`}>
-        {trustRate === "NA" ? "No Sales Yet" : `${trustRate}%`}
-      </p>
+    <div className="bg-card p-4 rounded-md w-fit text-center">
+      <p className="mb-2 text-muted-foreground text-sm">SELLER TRUST RATE</p>
+      <p className={`text-lg font-bold ${trustColorClass}`}>{trustRate === "NA" ? "No Sales Yet" : `${trustRate}%`}</p>
     </div>
   );
 }
