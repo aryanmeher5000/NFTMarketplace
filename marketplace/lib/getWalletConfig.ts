@@ -20,6 +20,8 @@ const hardhat: Chain = {
   testnet: true,
 };
 
+const alcehmyApiKey = process.env.NEXT_PUBLIC_ALCHEMY_API_KEY;
+
 const projectId = process.env.NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID;
 if (!projectId) throw new Error("Provide Wallet Connect project_id!");
 
@@ -33,7 +35,7 @@ export const config = createConfig({
   ],
   transports: {
     [mainnet.id]: http(),
-    [sepolia.id]: http("https://eth-sepolia.g.alchemy.com/v2/..."),
+    [sepolia.id]: http(`https://eth-sepolia.g.alchemy.com/v2/${alcehmyApiKey}`),
     [hardhat.id]: http("http://127.0.0.1:8545"),
   },
   ssr: true,

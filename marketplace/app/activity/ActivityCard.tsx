@@ -3,10 +3,10 @@
 import { PopupContent } from "@/components/ConfirmationPopupTemplate";
 import ErrorMessage from "@/components/ErrorMessage";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { BasicTransactionData } from "@/fetchers/helpers/interfaces";
 import useGetNFTMetadata from "@/hooks/useGetNFTMetadata";
-import { useWaitForTransactionReceipt } from "wagmi";
+import { useTransactionReceipt } from "wagmi";
 
 const InformativeTrigger = ({ data }: { data: BasicTransactionData }) => {
   const date = new Date(Number(data.blockTimestamp) * 1000);
@@ -35,10 +35,7 @@ function ActivityCard({ data }: { data: BasicTransactionData }) {
     error,
     isLoading,
     refetch,
-  } = useWaitForTransactionReceipt({
-    hash: data.transactionHash as `0x${string}`,
-    timeout: 2 * 60 * 1000,
-  });
+  } = useTransactionReceipt({ hash: data.transactionHash as `0x${string}` });
 
   const { data: metadata } = useGetNFTMetadata(data.nftAddress, data.tokenId);
 
