@@ -1,0 +1,20 @@
+Localhost Testing 
+
+Listing Contract - 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+
+Auction Contract - 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
+
+ERC721 Contract - 0x5FbDB2315678afecb367f032d93F642f64180aa3
+
+-----+-----+-----+-----+-----
+
+Sepolia Testnet 
+
+Listing Contract - 0x7ddf7F103C1563a6C4a138D30EbcD6F775D93b2A
+Hash - 0x3bc1e596228ef61368a428c6a1745e9fca9637c9cea66a65df4f83377921b824
+
+Auction Contract - 0x2b1dFEFe93b8a0220c1aC9609Ae4ddbD32109b4E
+Hash - 0x5bbdcc2aa9365649386ddcb59e3c3e1a4916dde43374adaccf0e42730eaff08d
+
+ERC721 Contract -0x4B920EDfF56aAD93ED158BcFe105e075D53ec8fD
+Hash - 0x71bd4ac5af481c6b57564af9c5d7e892dfddcc28332d8f51ff0d0bf1eef449f4

@@ -114,8 +114,8 @@ function ConfirmationPopupTemplate<T extends InputData>({
           <Separator />
 
           <p className="text-center text-xs mt-2 text-muted-foreground">
-            This action is irreversible and requires a transaction fee in ETH. Please check the Activity tab for real-time
-            updates while the transaction is being processed.
+            This action is irreversible and requires a transaction fee in ETH. If you close this window, you can track the
+            transaction status via your wallet or the Activity tab.
           </p>
         </div>
       ),

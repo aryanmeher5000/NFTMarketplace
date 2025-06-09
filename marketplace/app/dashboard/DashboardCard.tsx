@@ -96,7 +96,7 @@ const DashboardCard = ({ data }: { data: DashboardCardListingData | DashboardCar
       case "delistings":
         return (
           <div className={btnClass}>
-            <Button className="sellButton" onClick={() => push("/create")}>
+            <Button className="sellButton w-full" onClick={() => push("/create")}>
               Relist Item
             </Button>
           </div>
@@ -119,7 +119,7 @@ const DashboardCard = ({ data }: { data: DashboardCardListingData | DashboardCar
       case "auctionsFailed":
         return (
           <div className={btnClass}>
-            <Button className="sellButton" onClick={() => push("/create")}>
+            <Button className="sellButton w-full" onClick={() => push("/create")}>
               Reauction Item
             </Button>
           </div>
