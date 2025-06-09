@@ -16,6 +16,7 @@ import {
 } from "../generated/Marketplace_Auction/Marketplace_Auction";
 import {
   AuctionCanceled,
+  ActiveAuction,
   AuctionEnded,
   AuctionIntervalsUpdated,
   AuctionSettled,
@@ -54,23 +55,35 @@ export function handleAuctionStarted(event: AuctionStartedEvent): void {
   }
   user.totalActiveAuctions = user.totalActiveAuctions.plus(ONE_BI);
 
-  let entity = new AuctionStarted(getItemId(event.params.nftAddress, event.params.tokenId));
-  entity.nftAddress = event.params.nftAddress;
-  entity.tokenId = event.params.tokenId;
-  entity.startingPrice = event.params.startingPrice;
-  entity.seller = event.params.seller;
-  entity.endTime = event.params.endTime;
-  entity.highestBid = BigInt.fromI32(0);
-  entity.highestBidder = Address.zero();
+  let newActiveAuction = new ActiveAuction(getItemId(event.params.nftAddress, event.params.tokenId));
+  newActiveAuction.nftAddress = event.params.nftAddress;
+  newActiveAuction.tokenId = event.params.tokenId;
+  newActiveAuction.startingPrice = event.params.startingPrice;
+  newActiveAuction.seller = event.params.seller;
+  newActiveAuction.endTime = event.params.endTime;
+  newActiveAuction.highestBid = BigInt.fromI32(0);
+  newActiveAuction.highestBidder = Address.zero();
 
-  entity.blockNumber = event.block.number;
-  entity.blockTimestamp = event.block.timestamp;
-  entity.transactionHash = event.transaction.hash;
+  newActiveAuction.blockNumber = event.block.number;
+  newActiveAuction.blockTimestamp = event.block.timestamp;
+  newActiveAuction.transactionHash = event.transaction.hash;
+
+  let newAuction = new AuctionStarted(event.transaction.hash.concatI32(event.logIndex.toI32()));
+  newAuction.nftAddress = event.params.nftAddress;
+  newAuction.tokenId = event.params.tokenId;
+  newAuction.startingPrice = event.params.startingPrice;
+  newAuction.seller = event.params.seller;
+  newAuction.endTime = event.params.endTime;
+
+  newAuction.blockNumber = event.block.number;
+  newAuction.blockTimestamp = event.block.timestamp;
+  newAuction.transactionHash = event.transaction.hash;
 
   marketplace.save();
   collection.save();
   user.save();
-  entity.save();
+  newActiveAuction.save();
+  newAuction.save();
 }
 
 export function handleNewBidMade(event: NewBidMadeEvent): void {
@@ -84,8 +97,10 @@ export function handleNewBidMade(event: NewBidMadeEvent): void {
   }
   user.totalBidsMade = user.totalBidsMade.plus(ONE_BI);
 
-  let auction = AuctionStarted.load(event.params.nftAddress.concat(Bytes.fromI32(event.params.tokenId.toI32())));
+  let auction = ActiveAuction.load(event.params.nftAddress.concat(Bytes.fromI32(event.params.tokenId.toI32())));
   if (!auction) return;
+  auction.highestBid = event.params.newHighestBid;
+  auction.highestBidder = event.params.newHighestBidder;
 
   let entity = new NewBidMade(event.transaction.hash.concatI32(event.logIndex.toI32()));
   entity.nftAddress = event.params.nftAddress;
@@ -99,6 +114,7 @@ export function handleNewBidMade(event: NewBidMadeEvent): void {
   entity.transactionHash = event.transaction.hash;
 
   marketplace.save();
+  auction.save();
   user.save();
   entity.save();
 }
@@ -131,9 +147,9 @@ export function handleAuctionSettled(event: AuctionSettledEvent): void {
   buyer.totalAuctionsWon = buyer.totalAuctionsWon.plus(ONE_BI);
   buyer.totalAmountSpent = buyer.totalAmountSpent.plus(event.params.highestBid);
 
-  let auction = AuctionStarted.load(event.params.nftAddress.concat(Bytes.fromI32(event.params.tokenId.toI32())));
+  let auction = ActiveAuction.load(event.params.nftAddress.concat(Bytes.fromI32(event.params.tokenId.toI32())));
   if (!auction) return;
-  store.remove("AuctionStarted", getItemId(event.params.nftAddress, event.params.tokenId).toHex());
+  store.remove("ActiveAuction", getItemId(event.params.nftAddress, event.params.tokenId).toHex());
 
   let entity = new AuctionSettled(event.transaction.hash.concatI32(event.logIndex.toI32()));
   entity.nftAddress = event.params.nftAddress;
@@ -169,9 +185,9 @@ export function handleAuctionCanceled(event: AuctionCanceledEvent): void {
   user.totalActiveAuctions = user.totalActiveAuctions.minus(ONE_BI);
 
   let auctionId = getItemId(event.params.nftAddress, event.params.tokenId);
-  let auction = AuctionStarted.load(auctionId);
+  let auction = ActiveAuction.load(auctionId);
   if (!auction) return;
-  store.remove("AuctionStarted", auctionId.toHex());
+  store.remove("ActiveAuction", auctionId.toHex());
 
   let entity = new AuctionCanceled(event.transaction.hash.concatI32(event.logIndex.toI32()));
   entity.nftAddress = event.params.nftAddress;
@@ -203,9 +219,9 @@ export function handleAuctionEnded(event: AuctionEndedEvent): void {
   user.totalActiveAuctions = user.totalActiveAuctions.minus(ONE_BI);
 
   let auctionId = getItemId(event.params.nftAddress, event.params.tokenId);
-  let auction = AuctionStarted.load(auctionId);
+  let auction = ActiveAuction.load(auctionId);
   if (!auction) return;
-  store.remove("AuctionStarted", auctionId.toHex());
+  store.remove("ActiveAuction", auctionId.toHex());
 
   let entity = new AuctionEnded(event.transaction.hash.concatI32(event.logIndex.toI32()));
   entity.nftAddress = event.params.nftAddress;
@@ -239,9 +255,9 @@ export function handleAuctionSettlementFailedMarketplaceApprovalRemoved(
   user.totalActiveAuctions = user.totalActiveAuctions.minus(ONE_BI);
   user.totalFailedAuctions = user.totalFailedAuctions.plus(ONE_BI);
 
-  let auction = AuctionStarted.load(getItemId(event.params.nftAddress, event.params.tokenId));
+  let auction = ActiveAuction.load(getItemId(event.params.nftAddress, event.params.tokenId));
   if (!auction) return;
-  store.remove("AuctionStarted", getItemId(event.params.nftAddress, event.params.tokenId).toHex());
+  store.remove("ActiveAuction", getItemId(event.params.nftAddress, event.params.tokenId).toHex());
 
   let entity = new AuctionSettlementFailedMarketplaceApprovalRemoved(
     event.transaction.hash.concatI32(event.logIndex.toI32())

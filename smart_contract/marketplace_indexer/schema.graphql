@@ -52,7 +52,19 @@ type Marketplace @entity {
 
 #----- Listing Related Schemas -----#
 
-type ItemListed @entity {
+type ItemListed @entity(immutable: true) {
+  id: Bytes!
+  nftAddress: Bytes!
+  tokenId: BigInt!
+  seller: Bytes!
+  price: BigInt!
+
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type ActiveListing @entity {
   id: Bytes!
   nftAddress: Bytes!
   tokenId: BigInt!
@@ -176,7 +188,20 @@ type BalanceWithdrawn @entity(immutable: true) {
 
 #----- Auction Related Schemas -----#
 
-type AuctionStarted @entity {
+type AuctionStarted @entity(immutable: true) {
+  id: Bytes!
+  nftAddress: Bytes!
+  tokenId: BigInt!
+  startingPrice: BigInt!
+  seller: Bytes!
+  endTime: BigInt!
+
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type ActiveAuction @entity {
   id: Bytes!
   nftAddress: Bytes!
   tokenId: BigInt!
