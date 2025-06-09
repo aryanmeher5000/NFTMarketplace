@@ -49,7 +49,6 @@ export default function useConnectSignUser() {
 
       // Create SIWE message
       const message = new SiweMessage({
-        domain: window.location.host,
         address: connectedAddress as `0x${string}`,
         statement: "Sign in with Ethereum",
         uri: window.location.origin,

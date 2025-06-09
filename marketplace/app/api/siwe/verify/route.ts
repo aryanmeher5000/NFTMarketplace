@@ -17,10 +17,6 @@ export async function POST(req: NextRequest) {
     // Check if nonce matches
     if (siweMessage.nonce !== nonce) return NextResponse.json({ error: "Invalid nonce" }, { status: 401 });
 
-    // Additional validations
-    const domain = process.env.NEXT_PUBLIC_DOMAIN || req.headers.get("host") || "";
-    if (siweMessage.domain !== domain) return NextResponse.json({ error: "Invalid domain" }, { status: 401 });
-
     const res = NextResponse.json({
       ok: true,
       address: siweMessage.address,
