@@ -18,7 +18,7 @@ const AuctionsManager = ({ queryKey }: { queryKey: string[] }) => {
   return (
     <CardGrid
       DisplayCard={AuctionCard}
-      displayData={auctions["auctionStarteds"]}
+      displayData={auctions["activeAuctions"]}
       totalActiveItems={auctions?.marketplace?.totalActiveAuctions}
       error={error}
       refetch={refetch}

@@ -26,12 +26,12 @@ const PAGE_SIZE = 12;
 const BASIC_FIELDS = "id nftAddress tokenId seller blockTimestamp";
 
 export const CONFIGS = {
-  activeListings: ["itemListeds", "seller", "totalActiveListings", "price"],
+  activeListings: ["activeListings", "seller", "totalActiveListings", "price"],
   delistings: ["itemDelisteds", "seller", "", "price"],
   listingsFailed: ["marketplaceApprovalRemoveds", "seller", "totalFailedListings", "price"],
   sold: ["itemSolds", "seller", "totalItemsSold", "price"],
   boughtListings: ["itemSolds", "buyer", "totalListingsBought", "price"],
-  activeAuctions: ["auctionStarteds", "seller", "totalActiveAuctions", "highestBid highestBidder startingPrice"],
+  activeAuctions: ["activeAuctions", "seller", "totalActiveAuctions", "highestBid highestBidder startingPrice"],
   auctionsSettled: ["auctionSettleds", "seller", "totalItemsAuctioned", "highestBid highestBidder startingPrice"],
   auctionsEnded: ["auctionEndeds", "seller", "", "startingPrice"],
   auctionsCanceled: ["auctionCanceleds", "seller", "", "startingPrice"],

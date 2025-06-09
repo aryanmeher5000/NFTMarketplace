@@ -11,7 +11,7 @@ interface InputParams {
 async function fetchAuctionBulk({ page = "1", sortBy, order = "asc" }: InputParams) {
   const PAGE_SIZE = 12;
   const skip = PAGE_SIZE * (Number(page) - 1);
-  const keyName = "auctionStarteds";
+  const keyName = "activeAuctions";
 
   const sortArgs = sortBy ? `orderBy: ${sortBy}, orderDirection: ${order}` : "";
 

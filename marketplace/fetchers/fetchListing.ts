@@ -3,7 +3,7 @@ import fetchData from "./helpers/fetchData";
 import { ListingGraphdata } from "./helpers/interfaces";
 
 async function fetchListing(id: string) {
-  const keyName = "itemListed";
+  const keyName = "activeListing";
   const graphQuery = `query GetListing($id: String!) {
              ${keyName}(id: $id) {
               id

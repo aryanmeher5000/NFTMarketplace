@@ -149,7 +149,7 @@ export function SearchFilters({ sortOptionsType = undefined, extraFilters = [], 
 
       {/* Extra Filters */}
       {extraFilters.length > 0 && (
-        <div className="flex gap-2 w-full">
+        <div className="flex gap-2 w-full customScrollbar">
           {extraFilters.map(({ label, value }) => (
             <button
               key={value}

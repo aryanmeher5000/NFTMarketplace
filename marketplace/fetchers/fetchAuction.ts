@@ -3,7 +3,7 @@ import fetchData from "./helpers/fetchData";
 import { AuctionGraphdata } from "./helpers/interfaces";
 
 async function fetchAuction(id: string) {
-  const keyName = "auctionStarted";
+  const keyName = "activeAuction";
   const graphQuery = `query GetAuctionAndBids($id: String!) {
         ${keyName}(id: $id) {
           id

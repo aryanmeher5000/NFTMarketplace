@@ -15,7 +15,7 @@ const ListingsManager = ({ queryKey }: { queryKey: string[] }) => {
   return (
     <CardGrid
       DisplayCard={ListingCard}
-      displayData={listings?.["itemListeds"]}
+      displayData={listings?.["activeListings"]}
       totalActiveItems={listings?.marketplace?.totalActiveListings}
       error={error}
       refetch={refetch}

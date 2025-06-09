@@ -9,7 +9,7 @@ interface InputParams {
 }
 
 const PAGE_SIZE = 12;
-const keyName = "itemListeds";
+const keyName = "activeListings";
 
 async function fetchListingBulk({ page = "1", sortBy, order = "asc" }: InputParams): Promise<ReturnDataBulk<ListingData>> {
   const skip = PAGE_SIZE * (Number(page) - 1);
@@ -17,7 +17,7 @@ async function fetchListingBulk({ page = "1", sortBy, order = "asc" }: InputPara
 
   const graphQuery = `
   query GetListingsBulk($skip: Int!) {
-    itemListeds(
+    ${keyName}(
       skip: $skip,
       first: ${PAGE_SIZE},
       orderBy: ${sortField ?? "blockTimestamp"},
