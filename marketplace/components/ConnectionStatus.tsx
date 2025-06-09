@@ -68,9 +68,7 @@ function ConnectionOptions({
 }) {
   const { connectors } = useConnect();
 
-  if (isLoading) {
-    return <LoadingSpinner loadingText="Connecting..." />;
-  }
+  if (isLoading) return <LoadingSpinner loadingText="Connecting..." />;
 
   return (
     <div className="grid grid-cols-2 gap-4">

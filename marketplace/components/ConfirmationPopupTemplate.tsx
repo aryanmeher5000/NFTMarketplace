@@ -74,50 +74,13 @@ function ConfirmationPopupTemplate<T extends InputData>({
     return {
       title,
       content: (
-        <div className="w-full space-y-4">
-          <div className="flex gap-4 w-full">
-            <ImgWithFallback imgSrc={metadata?.raw.metadata.image} style="rounded-md w-[140px] h-[140px]" />
-
-            <div className="flex flex-col justify-center gap-2 w-full">
-              <p className="text-lg font-bold">{metadata?.raw.metadata.name || "(Unnamed NFT)"}</p>
-              <Separator />
-
-              <div className="flex gap-2 items-center">
-                {metadata?.collection?.bannerImageUrl ? (
-                  <ImgWithFallback imgSrc={metadata.collection.bannerImageUrl} style="w-[32px] h-[32px] rounded-full" />
-                ) : (
-                  <div className="px-2 py-1 bg-blue-400/20 text-blue-400 font-bold rounded-md text-xs">
-                    {metadata?.contract.symbol}
-                  </div>
-                )}
-
-                <p className="text-sm">{metadata?.collection?.name || metadata?.contract.name || "(Unnamed Collection)"}</p>
-              </div>
-
-              <Separator />
-
-              <p className="text-xs bg-blue-500/10 px-2 py-1 rounded text-blue-300 truncate">{nftAddress}</p>
-
-              <Separator />
-
-              <p className="text-xs max-w-full truncate">
-                Token ID:{" "}
-                <span className="font-bold bg-purple-500/10 px-2 py-1 rounded text-purple-300 truncate">{tokenId}</span>
-              </p>
-            </div>
-          </div>
-
-          <Separator className="my-4" />
-
-          {MainComponent}
-
-          <Separator />
-
-          <p className="text-center text-xs mt-2 text-muted-foreground">
-            This action is irreversible and requires a transaction fee in ETH. If you close this window, you can track the
-            transaction status via your wallet or the Activity tab.
-          </p>
-        </div>
+        <PopupContent
+          metadata={metadata}
+          MainComponent={MainComponent}
+          nftAddress={nftAddress}
+          tokenId={tokenId}
+          inclWarning
+        />
       ),
     };
   };
@@ -138,6 +101,73 @@ function ConfirmationPopupTemplate<T extends InputData>({
         {dialogContent.content}
       </DialogContent>
     </Dialog>
+  );
+}
+
+export function PopupContent({
+  nftAddress,
+  tokenId,
+  metadata,
+  MainComponent,
+  inclWarning = true,
+}: {
+  nftAddress: string;
+  tokenId: string;
+  metadata?: BasicMetadata;
+  MainComponent: React.ReactNode;
+  inclWarning?: boolean;
+}) {
+  return (
+    <div className="w-full space-y-4">
+      <div className="flex gap-4 w-full">
+        <ImgWithFallback imgSrc={metadata?.raw.metadata.image} style="rounded-md w-[140px] h-[140px]" />
+
+        <div className="flex flex-col justify-center gap-2">
+          <p className="text-lg font-bold">{metadata?.raw.metadata.name || "(Unnamed NFT)"}</p>
+          <Separator />
+
+          <div className="flex gap-2 items-center">
+            {metadata?.collection?.bannerImageUrl ? (
+              <ImgWithFallback imgSrc={metadata.collection.bannerImageUrl} style="w-[32px] h-[32px] rounded-full" />
+            ) : (
+              <div className="px-2 py-1 bg-blue-400/20 text-blue-400 font-bold rounded-md text-xs">
+                {metadata?.contract.symbol}
+              </div>
+            )}
+
+            <p className="text-sm">{metadata?.collection?.name || metadata?.contract.name || "(Unnamed Collection)"}</p>
+          </div>
+
+          <Separator />
+
+          <p className="text-xs bg-blue-500/10 px-2 py-1 rounded text-blue-300 max-w-44 md:max-w-full truncate">
+            {nftAddress}
+          </p>
+
+          <Separator />
+
+          <p className="text-xs max-w-full truncate">
+            Token ID:{" "}
+            <span className="font-bold bg-purple-500/10 px-2 py-1 rounded text-purple-300 truncate">{tokenId}</span>
+          </p>
+        </div>
+      </div>
+
+      <Separator className="my-4" />
+
+      {MainComponent}
+
+      {inclWarning && (
+        <>
+          <Separator />(
+          <p className="text-center text-xs mt-2 text-muted-foreground">
+            This action is irreversible and requires a transaction fee in ETH. If you close this window, you can track the
+            transaction status via your wallet or the Activity tab.
+          </p>
+          )
+        </>
+      )}
+    </div>
   );
 }
 

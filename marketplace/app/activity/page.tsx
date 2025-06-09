@@ -5,6 +5,7 @@ import getUserAddress from "@/lib/getUserAddress";
 import HydrationProvider from "@/providers/HydrationProvider";
 import ActivityManager from "./ActivityManager";
 import { isAddress } from "viem";
+import { Metadata } from "next";
 
 const page = async ({ searchParams }: { searchParams: Promise<InputParams> }) => {
   const userAddress = await getUserAddress();
@@ -23,3 +24,17 @@ const page = async ({ searchParams }: { searchParams: Promise<InputParams> }) =>
 };
 
 export default page;
+
+export const metadata: Metadata = {
+  title: "Activity | Your NFT Marketplace",
+  description:
+    "View your complete transaction history including auctions, listings, and other on-chain activities. Stay up to date with your recent interactions.",
+  keywords: [
+    "NFT activity",
+    "transaction history",
+    "blockchain history",
+    "NFT marketplace",
+    "wallet activity",
+    "auction history",
+  ],
+};
