@@ -159,12 +159,11 @@ export function PopupContent({
 
       {inclWarning && (
         <>
-          <Separator />(
+          <Separator />
           <p className="text-center text-xs mt-2 text-muted-foreground">
             This action is irreversible and requires a transaction fee in ETH. If you close this window, you can track the
             transaction status via your wallet or the Activity tab.
           </p>
-          )
         </>
       )}
     </div>

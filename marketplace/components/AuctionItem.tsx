@@ -24,7 +24,7 @@ const AuctionItem = ({
 
   return (
     <ConfirmationPopupTemplate
-      title="List Item on Marketplace"
+      title="Auction Item on Marketplace"
       data={data}
       buttonText="Auction Item"
       buttonStyle="sellButton"
@@ -35,19 +35,19 @@ const AuctionItem = ({
       MainComponent={
         <>
           <p className="text-lg text-center font-bold">
-            <span className="text-muted-foreground text-sm">Listing Price</span>
+            <span className="text-muted-foreground text-sm">Listing Price: </span>
             {startingPrice}
             <FaEthereum className="inline-block" />
           </p>
 
           <Separator className="my-4" />
 
-          <p>Auction ends on: {auctionEndDate.toLocaleString()}</p>
+          <p className="text-center text-sm font-semibold">Auction ends on: {auctionEndDate.toLocaleString()}</p>
 
           <Separator className="my-4" />
 
           <Button className="sellButton w-full" onClick={auctionItem} disabled={isPending || !!error}>
-            List This Item
+            Auction This Item
           </Button>
         </>
       }
