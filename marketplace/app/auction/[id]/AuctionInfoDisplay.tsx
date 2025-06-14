@@ -14,6 +14,7 @@ import { AuctionData } from "@/fetchers/helpers/interfaces";
 import { useQuery } from "@tanstack/react-query";
 import { FaEthereum } from "react-icons/fa";
 import { formatEther, zeroAddress } from "viem";
+import { useAccount } from "wagmi";
 
 const AuctionInfoDisplay = ({ auctionId }: { auctionId: string }) => {
   const { data: auction } = useQuery({
@@ -40,6 +41,7 @@ const AuctionInfoDisplay = ({ auctionId }: { auctionId: string }) => {
 export function DisplayAuctionInfo({ auction }: { auction: AuctionData }) {
   const { highestBid, highestBidder, startingPrice, endTime } = auction;
   const hasBid = auction?.highestBidder !== zeroAddress;
+  const { address } = useAccount();
 
   return (
     <div className="space-y-4">
@@ -86,13 +88,15 @@ export function DisplayAuctionInfo({ auction }: { auction: AuctionData }) {
         <MakeBid auction={auction} />
       </div>
       <Separator />
-      <div>
-        <p className="text-muted-foreground mb-4">Admin Actions</p>
+      {address && address === auction.seller && (
+        <div>
+          <p className="text-muted-foreground mb-4">Admin Actions</p>
 
-        <div className="flex gap-2">
-          <CancelAuction auction={auction} /> <SettleAuctionImmediately auction={auction} />
+          <div className="flex gap-2">
+            <CancelAuction auction={auction} /> <SettleAuctionImmediately auction={auction} />
+          </div>
         </div>
-      </div>
+      )}
 
       {hasBid && (
         <>

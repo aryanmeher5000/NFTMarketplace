@@ -12,6 +12,7 @@ import { ListingData } from "@/fetchers/helpers/interfaces";
 import DelistItem from "@/components/DelistItem";
 import DataNotFound from "@/components/DataNotFound";
 import DisplayInsights from "@/components/DisplayInsights";
+import { useAccount } from "wagmi";
 
 const ListingInfoDisplay = ({ listingId }: { listingId: string }) => {
   const { data: listing } = useQuery({
@@ -36,6 +37,8 @@ const ListingInfoDisplay = ({ listingId }: { listingId: string }) => {
 };
 
 function BuyItemAdminActions({ listing }: { listing: ListingData }) {
+  const { address } = useAccount();
+
   return (
     <div>
       <div>
@@ -51,15 +54,17 @@ function BuyItemAdminActions({ listing }: { listing: ListingData }) {
 
       <Separator className="my-4" />
 
-      <div>
-        <p className="text-muted-foreground text-sm mb-4">Admin Actions</p>
+      {address && address === listing.seller && (
+        <div>
+          <p className="text-muted-foreground text-sm mb-4">Admin Actions</p>
 
-        <div className="flex items-center gap-4 w-full">
-          <UpdateItemPrice listing={listing} />
+          <div className="flex items-center gap-4 w-full">
+            <UpdateItemPrice listing={listing} />
 
-          <DelistItem listing={listing} />
+            <DelistItem listing={listing} />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
