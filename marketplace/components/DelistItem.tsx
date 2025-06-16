@@ -11,6 +11,7 @@ const DelistItem = ({ listing }: { listing: ListingData }) => {
     targetAction: delistItem,
     error,
     isPending,
+    isSimulating,
     isError,
     isSuccess,
     reset,
@@ -23,6 +24,7 @@ const DelistItem = ({ listing }: { listing: ListingData }) => {
       data={listing}
       isSuccess={isSuccess}
       isLoading={isPending}
+      isSimulating={isSimulating}
       error={error}
       retryFn={reset}
       MainComponent={

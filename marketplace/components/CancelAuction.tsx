@@ -13,7 +13,15 @@ const CancelAuction = ({ auction }: { auction: AuctionData }) => {
 
   const hasABid: boolean = highestBidder !== zeroAddress;
 
-  const { targetAction: cancelAuction, error, isError, isPending, isSuccess, reset } = useCancelAuction(nftAddress, tokenId);
+  const {
+    targetAction: cancelAuction,
+    error,
+    isError,
+    isPending,
+    isSimulating,
+    isSuccess,
+    reset,
+  } = useCancelAuction(nftAddress, tokenId);
 
   return (
     <ConfirmationPopupTemplate
@@ -21,6 +29,11 @@ const CancelAuction = ({ auction }: { auction: AuctionData }) => {
       buttonStyle="deleteButton"
       buttonText="Cancel Auction"
       data={auction}
+      retryFn={reset}
+      isSuccess={isSuccess}
+      error={error}
+      isLoading={isPending}
+      isSimulating={isSimulating}
       MainComponent={
         <>
           <div className="text-center">
@@ -47,10 +60,6 @@ const CancelAuction = ({ auction }: { auction: AuctionData }) => {
           </Button>
         </>
       }
-      retryFn={reset}
-      isSuccess={isSuccess}
-      error={error}
-      isLoading={isPending}
     />
   );
 };

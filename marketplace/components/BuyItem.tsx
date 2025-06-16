@@ -14,6 +14,7 @@ const BuyItem = ({ listing }: { listing: ListingData }) => {
     error,
     isError,
     isSuccess,
+    isSimulating,
     isPending,
     reset,
   } = useBuyItem(listing.nftAddress, listing.tokenId, listing.price);
@@ -26,6 +27,7 @@ const BuyItem = ({ listing }: { listing: ListingData }) => {
       buttonStyle="buyButton"
       isSuccess={isSuccess}
       isLoading={isPending}
+      isSimulating={isSimulating}
       error={error}
       retryFn={reset}
       MainComponent={

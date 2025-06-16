@@ -60,7 +60,7 @@ function useContractInteraction({
     targetAction,
     hash,
     error: simulationError || writeError,
-    isPending: isPending || isSimulating,
+    isPending: isPending,
     isSuccess,
     isError: isError || !!simulationError,
     reset: resetAll,

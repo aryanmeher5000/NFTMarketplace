@@ -11,7 +11,7 @@ const RelistItem = ({
   data: { nftAddress: string; tokenId: string; price: string; metadata?: BasicMetadata };
 }) => {
   const { nftAddress, tokenId, price } = data;
-  const { targetAction: relistItem, isPending, isSuccess, error, reset } = useRelistItem(nftAddress, tokenId);
+  const { targetAction: relistItem, isPending, isSimulating, isSuccess, error, reset } = useRelistItem(nftAddress, tokenId);
 
   return (
     <ConfirmationPopupTemplate
@@ -21,6 +21,7 @@ const RelistItem = ({
       buttonStyle="sellButton"
       isSuccess={isSuccess}
       isLoading={isPending}
+      isSimulating={isSimulating}
       error={error}
       retryFn={reset}
       MainComponent={

@@ -3,6 +3,7 @@ import { BasicMetadata } from "@/fetchers/helpers/interfaces";
 import errorIndicator from "@/public/errorIndicator.png";
 import successIndicator from "@/public/successTickMark.png";
 import processingIndicator from "@/public/processing.png";
+import simulatingIndicator from "@/public/simulatingTransaction.png";
 import Image from "next/image";
 import React from "react";
 import { useAccount } from "wagmi";
@@ -27,6 +28,7 @@ interface InputProps<T extends InputData> {
   isSuccess: boolean;
   error: Error | null;
   isLoading?: boolean;
+  isSimulating?: boolean;
 }
 
 function ConfirmationPopupTemplate<T extends InputData>({
@@ -39,6 +41,7 @@ function ConfirmationPopupTemplate<T extends InputData>({
   isSuccess,
   error,
   isLoading = false,
+  isSimulating = false,
 }: InputProps<T>) {
   const { isConnected } = useAccount();
 
@@ -68,6 +71,13 @@ function ConfirmationPopupTemplate<T extends InputData>({
       return {
         title: "Transaction Processing",
         content: <LoadingIndicator />,
+      };
+    }
+
+    if (isSimulating) {
+      return {
+        title: "Simulating Contract",
+        content: <SimulationIndicator />,
       };
     }
 
@@ -183,7 +193,7 @@ function SuccessIndicator() {
   );
 }
 
-const LoadingIndicator = () => {
+function LoadingIndicator() {
   return (
     <div className="w-full flex flex-col justify-center items-center text-center gap-4 py-8">
       <Image
@@ -191,14 +201,30 @@ const LoadingIndicator = () => {
         alt="Processing animation"
         width={150}
         height={150}
-        className="animate-pulse"
+        className="animate-spin duration-[2s] ease-in-out"
         priority
       />
       <h1 className="font-semibold text-2xl text-green-600">Your Transaction is being Processed</h1>
       <p className="text-muted-foreground text-sm">Please wait, this may take a few seconds...</p>
     </div>
   );
-};
+}
+
+function SimulationIndicator() {
+  return (
+    <div
+      className="w-full flex flex-col items-center justify-center text-center gap-6 py-12 px-4"
+      role="status"
+      aria-live="polite"
+    >
+      <Image src={simulatingIndicator} alt="Simulating Contract" width={150} height={150} />
+      <h1 className="text-2xl font-bold text-green-600">Simulating Your Transaction...</h1>
+      <p className="text-sm text-muted-foreground">
+        Simulating smart contract execution to detect any errors or potential reverts. This may take a few seconds...
+      </p>
+    </div>
+  );
+}
 
 function ErrorIndicator({ error, retryFn }: { error: Error; retryFn: () => void }) {
   return (

@@ -19,6 +19,7 @@ const SettleAuctionImmediately = ({ auction }: { auction: AuctionData }) => {
     error,
     isError,
     isPending,
+    isSimulating,
     isSuccess,
     reset,
   } = useSettleAuctionImmediately(nftAddress, tokenId);
@@ -61,6 +62,7 @@ const SettleAuctionImmediately = ({ auction }: { auction: AuctionData }) => {
       }
       retryFn={reset}
       isSuccess={isSuccess}
+      isSimulating={isSimulating}
       error={error}
       isLoading={isPending}
     />

@@ -19,6 +19,7 @@ const UpdateItemPrice = ({ listing }: { listing: ListingData }) => {
     isError,
     isSuccess,
     isPending,
+    isSimulating,
     reset,
   } = useUpdateItemPrice(listing.nftAddress, listing.tokenId, newPrice);
 
@@ -38,6 +39,7 @@ const UpdateItemPrice = ({ listing }: { listing: ListingData }) => {
       error={error}
       isSuccess={isSuccess}
       isLoading={isPending}
+      isSimulating={isSimulating}
       retryFn={reset}
       MainComponent={
         <div>

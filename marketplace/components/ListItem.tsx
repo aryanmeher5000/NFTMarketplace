@@ -9,7 +9,14 @@ import { Button } from "./ui/button";
 const ListItem = ({ data }: { data: { nftAddress: string; tokenId: string; price: number; metadata?: BasicMetadata } }) => {
   const { nftAddress, tokenId, price } = data;
   const nftPrice = parseEther(price.toString()).toString();
-  const { targetAction: listItem, isPending, isSuccess, error, reset } = useListItem(nftAddress, tokenId, nftPrice);
+  const {
+    targetAction: listItem,
+    isPending,
+    isSimulating,
+    isSuccess,
+    error,
+    reset,
+  } = useListItem(nftAddress, tokenId, nftPrice);
 
   return (
     <ConfirmationPopupTemplate
@@ -19,6 +26,7 @@ const ListItem = ({ data }: { data: { nftAddress: string; tokenId: string; price
       buttonStyle="sellButton"
       isSuccess={isSuccess}
       isLoading={isPending}
+      isSimulating={isSimulating}
       error={error}
       retryFn={reset}
       MainComponent={

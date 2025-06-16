@@ -16,6 +16,7 @@ const AuctionItem = ({
   const {
     targetAction: auctionItem,
     isPending,
+    isSimulating,
     isSuccess,
     error,
     reset,
@@ -29,6 +30,7 @@ const AuctionItem = ({
       buttonText="Auction Item"
       buttonStyle="sellButton"
       isSuccess={isSuccess}
+      isSimulating={isSimulating}
       isLoading={isPending}
       error={error}
       retryFn={reset}

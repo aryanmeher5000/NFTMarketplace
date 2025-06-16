@@ -31,6 +31,7 @@ const MakeBid = ({ auction }: { auction: AuctionData }) => {
     error,
     isError,
     isPending,
+    isSimulating,
     isSuccess,
     reset,
   } = useBidOnAuction(nftAddress, tokenId, bidAmount);
@@ -107,6 +108,7 @@ const MakeBid = ({ auction }: { auction: AuctionData }) => {
       }
       retryFn={reset}
       isSuccess={isSuccess}
+      isSimulating={isSimulating}
       error={error}
       isLoading={isPending}
     />
