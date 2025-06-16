@@ -3,19 +3,22 @@ import { useState } from "react";
 import { simulateContract } from "viem/actions";
 import { usePublicClient, useWriteContract } from "wagmi";
 
+const CONFIG = {
+  listing: {
+    dev: process.env.NEXT_PUBLIC_LISTING_CONTRACT_ADDRESS_DEV as `0x${string}`,
+    prod: process.env.NEXT_PUBLIC_LISTING_CONTRACT_ADDRESS_PROD as `0x${string}`,
+  },
+  auction: {
+    dev: process.env.NEXT_PUBLIC_AUCTION_CONTRACT_ADDRESS_DEV as `0x${string}`,
+    prod: process.env.NEXT_PUBLIC_AUCTION_CONTRACT_ADDRESS_PROD as `0x${string}`,
+  },
+};
+
 function useApproveItem(nftAddress: string, tokenId: string, approveContract: "listing" | "auction") {
   const publicClient = usePublicClient();
   const [simulationError, setSimulationError] = useState<Error | null>(null);
-
-  const isDev = process.env.NODE_ENV === "development";
-  const listingAddress = isDev
-    ? process.env.NEXT_PUBLIC_LISTING_CONTRACT_ADDRESS_DEV
-    : process.env.NEXT_PUBLIC_LISTING_CONTRACT_ADDRESS_PROD;
-  const auctionAddress = isDev
-    ? process.env.NEXT_PUBLIC_AUCTION_CONTRACT_ADDRESS_DEV
-    : process.env.NEXT_PUBLIC_AUCTION_CONTRACT_ADDRESS_PROD;
-
-  const approvalAddress = approveContract === "listing" ? listingAddress : auctionAddress;
+  const env = process.env.NODE_ENV === "development" ? "dev" : "prod";
+  const approvalAddress = CONFIG[approveContract][env];
 
   const { writeContract, data: hash, error: writeError, isPending, isSuccess, isError, reset } = useWriteContract();
 

@@ -15,6 +15,10 @@ const config: HardhatUserConfig = {
     localhost: {
       chainId: 31337,
       url: localhostRpcUrl,
+      mining: {
+        auto: true,
+        interval: 1000,
+      },
       accounts: {
         mnemonic: "test test test test test test test test test test test junk",
       },

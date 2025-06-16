@@ -58,9 +58,9 @@ dataSources:
     name: Marketplace_Auction
     network: sepolia
     source:
-      address: "0x2b1dFEFe93b8a0220c1aC9609Ae4ddbD32109b4E"
+      address: "0x115752936a1E4cE3E6A98eE31f5668791971a367"
       abi: Marketplace_Auction
-      startBlock: 8105048
+      startBlock: 8562916
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7

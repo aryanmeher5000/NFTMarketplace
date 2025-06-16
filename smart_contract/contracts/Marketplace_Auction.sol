@@ -201,7 +201,9 @@ contract Marketplace_Auction is
         s_minAuctionInterval = minAuctionInterval;
         s_maxAuctionInterval = maxAuctionInterval;
         s_automationInterval = automationInterval;
-        s_lastCleanup = _getNearestTimeBucket();
+        s_lastCleanup =
+            block.timestamp -
+            (block.timestamp % s_automationInterval);
         s_minContractBalance = minContractBalance;
     }
 
@@ -275,8 +277,10 @@ contract Marketplace_Auction is
             );
     }
 
-    function _getNearestTimeBucket() internal view returns (uint256) {
-        return block.timestamp - (block.timestamp % s_automationInterval);
+    function _getNearestTimeBucket(
+        uint256 endTime
+    ) internal view returns (uint256) {
+        return endTime - (endTime % s_automationInterval);
     }
 
     function _distributePayments(uint256 highestBid, address seller) internal {
@@ -287,8 +291,6 @@ contract Marketplace_Auction is
             payable(seller).sendValue(highestBid - platformFee);
     }
 
-    function _settleAuctionHelper() internal {}
-
     /* Contract Core Functions */
     function auctionItem(
         address nftAddress,
@@ -297,7 +299,6 @@ contract Marketplace_Auction is
         uint256 endTime
     ) external nonReentrant checkValidItem(nftAddress, tokenId) {
         bytes32 uniqueId = _generateUniqueId(nftAddress, tokenId);
-        uint256 nearestTimeBucket = _getNearestTimeBucket();
         Auction memory item = auctions[uniqueId];
 
         //Check if auction already exists
@@ -328,6 +329,7 @@ contract Marketplace_Auction is
             );
 
         //Create new auction
+        uint256 nearestTimeBucket = _getNearestTimeBucket(endTime);
         timeBuckets[nearestTimeBucket].push(uniqueId);
 
         auctions[uniqueId] = Auction(
