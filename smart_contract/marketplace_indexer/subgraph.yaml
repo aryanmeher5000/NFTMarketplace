@@ -10,7 +10,7 @@ dataSources:
     source:
       address: "0x7ddf7F103C1563a6C4a138D30EbcD6F775D93b2A"
       abi: Marketplace_Listing
-      startBlock: 8110566
+      startBlock: 8110500
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -60,7 +60,7 @@ dataSources:
     source:
       address: "0x115752936a1E4cE3E6A98eE31f5668791971a367"
       abi: Marketplace_Auction
-      startBlock: 8562916
+      startBlock: 8562900
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
