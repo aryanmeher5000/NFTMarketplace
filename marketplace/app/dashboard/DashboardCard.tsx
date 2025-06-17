@@ -109,7 +109,7 @@ const DashboardCard = ({ data }: { data: DashboardCardListingData | DashboardCar
         );
       case "activeAuctions":
         return (
-          <div className={`${btnClass} flex gap-2`}>
+          <div className={`${btnClass} flex gap-2 max-w-full overflow-hidden`}>
             <CancelAuction auction={data as AuctionData} />
             <SettleAuctionImmediately auction={data as AuctionData} />
           </div>

@@ -31,7 +31,7 @@ export const CONFIGS = {
   listingsFailed: ["marketplaceApprovalRemoveds", "seller", "totalFailedListings", "price"],
   sold: ["itemSolds", "seller", "totalItemsSold", "price"],
   boughtListings: ["itemSolds", "buyer", "totalListingsBought", "price"],
-  activeAuctions: ["activeAuctions", "seller", "totalActiveAuctions", "highestBid highestBidder startingPrice"],
+  activeAuctions: ["activeAuctions", "seller", "totalActiveAuctions", "highestBid highestBidder startingPrice endTime"],
   auctionsSettled: ["auctionSettleds", "seller", "totalItemsAuctioned", "highestBid highestBidder startingPrice"],
   auctionsEnded: ["auctionEndeds", "seller", "", "startingPrice"],
   auctionsCanceled: ["auctionCanceleds", "seller", "", "startingPrice"],

@@ -11,7 +11,7 @@ async function fetchCollectionBulk(collectionId: string, { page = "1", queryType
 
   const PAGE_SIZE = 12;
   const skip = PAGE_SIZE * (Number(page) - 1);
-  const keyName = queryType === "listing" ? "itemListeds" : "auctionStarteds";
+  const keyName = queryType === "listing" ? "activeListings" : "activeAuctions";
   const typeSpecificFields = queryType === "listing" ? "price" : "startingPrice highestBid";
 
   const graphQuery = `
