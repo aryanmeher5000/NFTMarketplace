@@ -1,34 +1,77 @@
-# Art Ocean
+# 🎨 Art Ocean
 
-**A decentralized NFT marketplace powered by Ethereum.**
+**A decentralized NFT marketplace powered by Ethereum**
 
 ---
 
 ## 📝 Project Overview
 
-I used to believe digital art was a scam—until I explored blockchain technology and truly understood the power of tokens, especially NFTs. That realization inspired me to create **Art Ocean** — a decentralized platform where artists can showcase and monetize their digital creations as NFTs.
+I used to think digital art was a scam — until I dove into blockchain technology and truly grasped the value of NFTs. That realization inspired me to build **Art Ocean**: a decentralized platform that empowers artists to showcase and monetize their digital creations through blockchain technology.
 
-**Art Ocean** blends modern web technologies with blockchain infrastructure to deliver a seamless and secure experience for NFT buying, selling, and auctioning. It offers a clean and responsive interface to interact with a set of secure, Ethereum-based smart contracts.
+**Art Ocean** seamlessly blends modern web technologies with Ethereum smart contracts to deliver a secure and intuitive NFT marketplace. It supports fixed-price sales and on-chain auctions, all accessible through a sleek and responsive user interface.
 
-The application leverages **Next.js (TypeScript)** for both server-rendered and client-side logic, **Shadcn UI** for modern and accessible design, and **Wagmi** for Web3 wallet connectivity. Authentication is handled using **Sign-In With Ethereum (SIWE)**, ensuring secure, decentralized login sessions. Smart contracts are developed with **Hardhat** and written in **Solidity**, while **The Graph** indexes on-chain events for real-time data access. **Alchemy APIs** support metadata fetching and robust blockchain connectivity. Also **Chainlink Automation** has been utilized to automate auctions on-chain.
+---
+
+## ⚙️ Features
+
+- 🖼️ Mint, buy, and auction NFTs
+- 🔐 Wallet-based login using **Sign-In With Ethereum (SIWE)**
+- 📡 Real-time on-chain data via **The Graph**
+- 🔁 Automated auction finalization using **Chainlink Automation**
+- 💡 Server-rendered pages with smart caching using **React Query**
+- 🔧 Developer-friendly architecture with clear separation of concerns
 
 ---
 
 ## 🚀 Tech Stack
 
-A full-stack dApp combining modern Web2 and Web3 technologies:
+A full-stack dApp built with cutting-edge Web2 and Web3 tools:
 
-- **Next.js** (with **TypeScript**) – App framework handling both client and server logic
-- **Shadcn UI** – Accessible and beautiful component library
-- **React Query** – Data fetching, caching, and synchronization
-- **Wagmi** – Web3 wallet integration and contract interaction
-- **SIWE (Sign-In With Ethereum)** – Secure, wallet-based authentication
-- **Solidity** – Smart contract development
-- **Hardhat** – Development, testing, and local simulation of Ethereum contracts
-- **Ethers.js** – Ethereum interaction layer
-- **The Graph** – Blockchain indexing and real-time data querying
-- **Alchemy** – Enhanced Ethereum API support and NFT metadata services
-- **Chainlink** - Automate Auctions and Contract Cleanups
+### 🔧 Frontend
+
+- **Next.js** (TypeScript) – App framework (SSR + CSR)
+- **Shadcn UI** – Accessible, modern UI components
+- **React Query** – Data fetching, caching, and revalidation
+- **Wagmi** – Web3 wallet integration and contract hooks
+
+### 🔐 Authentication
+
+- **SIWE** – Sign-In With Ethereum (secure, decentralized login)
+
+### ⚙️ Smart Contracts
+
+- **Solidity** – Ethereum smart contract language
+- **Hardhat** – Contract development and testing framework
+- **Ethers.js** – Ethereum JavaScript SDK
+
+### 📊 Data Layer
+
+- **The Graph** – Blockchain event indexing and querying
+- **Alchemy** – Ethereum node provider and NFT metadata API
+
+### 🔁 Automation
+
+- **Chainlink Automation** – Finalize auctions automatically and efficiently
+
+---
+
+## 💪 Challenges I Overcame
+
+- Started with zero knowledge of Next.js and SSR concepts
+- Learned and integrated React Query for performant caching
+- Understood Ethereum, NFTs, and how blockchain contracts work
+- Created secure and optimized Solidity contracts
+- Indexed events using The Graph
+- Designed an efficient auction system with Chainlink to avoid gas overflows
+
+---
+
+## 📚 What I Learned
+
+- **Efficient Smart Contract Design**: Optimized for gas limits, stack constraints, and readability
+- **On-Chain Automation**: Used Chainlink to schedule and finalize auctions in a decentralized way
+- **GraphQL & The Graph**: Built subgraphs to listen to and query on-chain data efficiently
+- **Server-Side Rendering & Hydration**: Deep dive into SSR, static generation, and client hydration in Next.js
 
 ---
 
