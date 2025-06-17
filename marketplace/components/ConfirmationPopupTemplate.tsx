@@ -201,7 +201,8 @@ function LoadingIndicator() {
         alt="Processing animation"
         width={150}
         height={150}
-        className="animate-spin duration-[2s] ease-in-out"
+        className="animate-spin ease-in-out"
+        style={{ animationDuration: "2s" }}
         priority
       />
       <h1 className="font-semibold text-2xl text-green-600">Your Transaction is being Processed</h1>

@@ -61,7 +61,7 @@ function CreateListing() {
           data={{
             nftAddress: address,
             tokenId,
-            price: parseFloat(price),
+            price: price,
             metadata: data,
           }}
         />

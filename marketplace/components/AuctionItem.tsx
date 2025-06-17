@@ -1,6 +1,5 @@
 import { BasicMetadata } from "@/fetchers/helpers/interfaces";
 import ConfirmationPopupTemplate from "./ConfirmationPopupTemplate";
-import { parseEther } from "viem";
 import { FaEthereum } from "react-icons/fa6";
 import { Separator } from "./ui/separator";
 import { Button } from "./ui/button";
@@ -12,7 +11,6 @@ const AuctionItem = ({
   data: { nftAddress: string; tokenId: string; startingPrice: string; endTime: string; metadata?: BasicMetadata };
 }) => {
   const { nftAddress, tokenId, startingPrice, endTime } = data;
-  const nftPrice = parseEther(startingPrice.toString()).toString();
   const {
     targetAction: auctionItem,
     isPending,
@@ -20,7 +18,7 @@ const AuctionItem = ({
     isSuccess,
     error,
     reset,
-  } = useAuctionItem(nftAddress, tokenId, nftPrice, endTime);
+  } = useAuctionItem(nftAddress, tokenId, startingPrice, endTime);
   const auctionEndDate = new Date(parseInt(endTime) * 1000);
 
   return (

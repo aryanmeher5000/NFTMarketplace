@@ -1,14 +1,12 @@
 import { BasicMetadata } from "@/fetchers/helpers/interfaces";
 import ConfirmationPopupTemplate from "./ConfirmationPopupTemplate";
 import useListItem from "@/hooks/useListItem";
-import { parseEther } from "viem";
 import { FaEthereum } from "react-icons/fa6";
 import { Separator } from "./ui/separator";
 import { Button } from "./ui/button";
 
-const ListItem = ({ data }: { data: { nftAddress: string; tokenId: string; price: number; metadata?: BasicMetadata } }) => {
+const ListItem = ({ data }: { data: { nftAddress: string; tokenId: string; price: string; metadata?: BasicMetadata } }) => {
   const { nftAddress, tokenId, price } = data;
-  const nftPrice = parseEther(price.toString()).toString();
   const {
     targetAction: listItem,
     isPending,
@@ -16,7 +14,7 @@ const ListItem = ({ data }: { data: { nftAddress: string; tokenId: string; price
     isSuccess,
     error,
     reset,
-  } = useListItem(nftAddress, tokenId, nftPrice);
+  } = useListItem(nftAddress, tokenId, price);
 
   return (
     <ConfirmationPopupTemplate

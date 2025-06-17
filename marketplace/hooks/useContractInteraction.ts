@@ -1,5 +1,7 @@
+import invalidateQueries from "@/lib/invalidateQueries";
 import auctionContractAbi from "@/lib/marketplaceAuctionAbi.json";
 import listingContractAbi from "@/lib/marketplaceListingAbi.json";
+import { useEffect } from "react";
 import { parseEther } from "viem";
 import { useSimulateContract, useWriteContract } from "wagmi";
 
@@ -39,6 +41,10 @@ function useContractInteraction({
   } = useSimulateContract({ address, abi, functionName, args, value, query: { enabled: !!address && args.length > 0 } });
 
   const { writeContract, data: hash, error: writeError, isPending, isSuccess, isError, reset } = useWriteContract();
+
+  useEffect(() => {
+    if (isSuccess && queryKeysToInvalidate) invalidateQueries(queryKeysToInvalidate);
+  }, [isSuccess, queryKeysToInvalidate]);
 
   const targetAction = async () => {
     if (simulationData?.request) {
