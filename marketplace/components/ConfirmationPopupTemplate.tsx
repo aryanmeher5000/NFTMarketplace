@@ -236,7 +236,11 @@ function ErrorIndicator({ error, retryFn }: { error: Error; retryFn: () => void 
       <div className="text-muted-foreground max-w-md space-y-2">
         <p>Unfortunately, your transaction could not be completed!</p>
 
-        {error.message && <p className="text-xs text-red-600 mt-1 break-words text-center">{error.message}</p>}
+        {error.message && (
+          <p className="text-xs text-red-600 mt-1 break-words text-center">
+            {error.message.length > 121 ? error.message.slice(0, 120) : error.message}
+          </p>
+        )}
       </div>
 
       <Button onClick={retryFn} className="baseButton sellButton">
