@@ -2,6 +2,7 @@ import { UserStats } from "@/hooks/useGetInsights";
 import LoadingSpinner from "./LoadingSpinner";
 import ErrorMessage from "./ErrorMessage";
 import DisplayTrustScore from "./DisplayTrustScore";
+import { formatEther } from "viem";
 
 const formattedLabel = (label: string) =>
   label
@@ -44,7 +45,13 @@ const DisplayStats = ({
           className="flex flex-col items-center justify-center p-4 bg-card rounded-md space-y-2 text-center w-[150px] h-[80px]"
         >
           <p className="text-xs text-muted-foreground">{formattedLabel(label)}</p>
-          <p className="text-lg font-bold">{formattedValue(value)}</p>
+          <p className="text-lg font-bold">
+            {formattedValue(
+              ["totalCollectionVolume", "totalVolume", "totalAmountSpent", "totalAmountEarned"].includes(label)
+                ? formatEther(BigInt(value))
+                : value
+            )}
+          </p>
         </div>
       ))}
 

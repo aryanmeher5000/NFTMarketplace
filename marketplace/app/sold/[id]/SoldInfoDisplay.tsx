@@ -9,6 +9,7 @@ import ItemBasicInfoDisplay from "@/components/ItemBasicInfoDisplay";
 import DisplayInsights from "@/components/DisplayInsights";
 import Link from "next/link";
 import DataNotFound from "@/components/DataNotFound";
+import { formatEther } from "viem";
 
 const SoldInfoDisplay = ({ queryKey, soldId }: { queryKey: string[]; soldId: string }) => {
   const { data: sold } = useQuery({ queryKey, queryFn: () => fetchSold(soldId) });
@@ -29,7 +30,7 @@ const SoldInfoDisplay = ({ queryKey, soldId }: { queryKey: string[]; soldId: str
 
           <p className="font-bold text-lg">
             <span className="text-muted-foreground text-sm font-normal">Sold For: </span>
-            {sold?.price} <FaEthereum className="inline-block" />
+            {formatEther(BigInt(sold.price))} <FaEthereum className="inline-block" />
           </p>
         </motion.div>
       }
