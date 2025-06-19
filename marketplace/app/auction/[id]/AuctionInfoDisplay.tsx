@@ -21,6 +21,7 @@ const AuctionInfoDisplay = ({ auctionId }: { auctionId: string }) => {
     queryKey: ["auction", auctionId],
     queryFn: () => fetchAuction(auctionId),
   });
+  const hasBid = auction?.highestBidder !== zeroAddress;
 
   if (!auction) return <DataNotFound />;
 
@@ -31,6 +32,20 @@ const AuctionInfoDisplay = ({ auctionId }: { auctionId: string }) => {
       ExtraComponent={
         <div>
           <p className="text-sm text-muted-foreground mb-4"></p>
+          {hasBid && (
+            <>
+              <Separator />
+              <div>
+                <p className="text-muted-foreground mb-4">Previous Bids</p>
+                <DisplayPreviousBids
+                  nftAddress={auction.nftAddress}
+                  tokenId={auction.tokenId}
+                  txHash={auction.transactionHash}
+                />
+              </div>
+            </>
+          )}
+
           <DisplayInsights nftAddress={auction.nftAddress} tokenId={auction.tokenId} sellerId={auction.seller} />
         </div>
       }
@@ -87,27 +102,16 @@ export function DisplayAuctionInfo({ auction }: { auction: AuctionData }) {
 
         <MakeBid auction={auction} />
       </div>
-      <Separator />
       {address && address.toLowerCase() === auction.seller.toLowerCase() && (
-        <div>
-          <p className="text-muted-foreground mb-4">Admin Actions</p>
-
-          <div className="flex gap-2">
-            <CancelAuction auction={auction} /> <SettleAuctionImmediately auction={auction} />
-          </div>
-        </div>
-      )}
-
-      {hasBid && (
         <>
           <Separator />
+
           <div>
-            <p className="text-muted-foreground mb-4">Previous Bids</p>
-            <DisplayPreviousBids
-              nftAddress={auction.nftAddress}
-              tokenId={auction.tokenId}
-              txHash={auction.transactionHash}
-            />
+            <p className="text-muted-foreground mb-4">Admin Actions</p>
+
+            <div className="flex gap-2">
+              <CancelAuction auction={auction} /> <SettleAuctionImmediately auction={auction} />
+            </div>
           </div>
         </>
       )}

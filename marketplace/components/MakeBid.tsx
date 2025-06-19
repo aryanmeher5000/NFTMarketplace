@@ -1,17 +1,17 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState, useEffect } from "react";
 import useBidOnAuction from "@/hooks/useBidOnAuction";
 import ConfirmationPopupTemplate from "./ConfirmationPopupTemplate";
 import { AuctionData } from "@/fetchers/helpers/interfaces";
 import { Button } from "./ui/button";
 import { Separator } from "./ui/separator";
 import { FaEthereum } from "react-icons/fa6";
-import { formatEther, parseEther, zeroAddress } from "viem";
+import { formatEther, zeroAddress } from "viem";
 import { Input } from "./ui/input";
 
 const MakeBid = ({ auction }: { auction: AuctionData }) => {
-  const bidInpRef = useRef<HTMLInputElement>(null);
+  const [bidInputValue, setBidInputValue] = useState<string>("");
   const [bidError, setBidError] = useState<string>("");
 
   const { highestBidder, highestBid, startingPrice, seller, nftAddress, tokenId } = auction;
@@ -20,30 +20,55 @@ const MakeBid = ({ auction }: { auction: AuctionData }) => {
 
   const basePriceInEth = hasABid ? Number(formatEther(BigInt(highestBid))) : Number(formatEther(BigInt(startingPrice)));
 
-  const minBid = hasABid
-    ? basePriceInEth + basePriceInEth * 0.005 // 0.5% increase
-    : basePriceInEth;
+  const minBid = hasABid ? basePriceInEth + basePriceInEth * 0.005 : basePriceInEth;
 
-  const [bidAmount, setBidAmount] = useState<string>(minBid.toString());
+  useEffect(() => {
+    if (!bidInputValue) {
+      setBidInputValue(minBid.toString());
+    }
+  }, [minBid, bidInputValue]);
+
+  const bidAmountForHook =
+    bidInputValue && !isNaN(Number(bidInputValue)) && Number(bidInputValue) >= minBid ? bidInputValue : minBid.toString(); // Use minBid as safe default
 
   const {
     targetAction: makeBid,
     error,
-    isError,
     isPending,
     isSimulating,
     isSuccess,
     reset,
-  } = useBidOnAuction(nftAddress, tokenId, bidAmount);
+  } = useBidOnAuction(nftAddress, tokenId, bidAmountForHook);
 
-  const onClickHandler = () => {
-    const currentVal = bidInpRef.current?.value.trim();
-    if (!currentVal || isNaN(Number(currentVal)) || Number(currentVal) < minBid) {
-      setBidError("Enter valid bid amount!");
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setBidInputValue(value);
+
+    // Clear error when user starts typing
+    if (bidError) {
+      setBidError("");
+    }
+  };
+
+  const validateAndMakeBid = () => {
+    const currentVal = bidInputValue.trim();
+
+    if (!currentVal) {
+      setBidError("Please enter a bid amount!");
       return;
     }
 
-    setBidAmount(parseEther(currentVal).toString());
+    if (isNaN(Number(currentVal))) {
+      setBidError("Please enter a valid number!");
+      return;
+    }
+
+    if (Number(currentVal) < minBid) {
+      setBidError(`Bid must be at least ${minBid.toFixed(6)} ETH!`);
+      return;
+    }
+
+    setBidError("");
     makeBid();
   };
 
@@ -55,7 +80,7 @@ const MakeBid = ({ auction }: { auction: AuctionData }) => {
       data={auction}
       MainComponent={
         <>
-          <div className="flex flex-wrap justify-between items-center font-bold text-lg w-full gap-2">
+          <div className="flex flex-wrap justify-evenly items-center font-bold text-lg w-full gap-2">
             <div className="flex-1 min-w-[40%] overflow-hidden">
               <p className="truncate" title={formatEther(BigInt(startingPrice)) + " ETH"}>
                 <span className="text-xs text-muted-foreground font-normal">Start Price: </span>
@@ -83,11 +108,11 @@ const MakeBid = ({ auction }: { auction: AuctionData }) => {
           <div className="flex flex-col items-center gap-2 w-full">
             <Input
               type="number"
-              step="0.1"
+              step="0.001"
               placeholder="Bidding Amount in ETH"
               min={minBid}
-              ref={bidInpRef}
-              onChange={() => bidError && setBidError("")}
+              value={bidInputValue}
+              onChange={handleInputChange}
               className="w-full"
             />
             <p className="text-sm text-muted-foreground text-center">
@@ -99,10 +124,10 @@ const MakeBid = ({ auction }: { auction: AuctionData }) => {
 
           <Button
             className="w-full baseButton buyButton"
-            disabled={isPending || isError || !!bidError}
-            onClick={onClickHandler}
+            disabled={isPending || isSimulating || !!bidError || !bidInputValue || Number(bidInputValue) < minBid}
+            onClick={validateAndMakeBid}
           >
-            Make a Bid
+            {isPending || isSimulating ? "Processing..." : "Make a Bid"}
           </Button>
         </>
       }

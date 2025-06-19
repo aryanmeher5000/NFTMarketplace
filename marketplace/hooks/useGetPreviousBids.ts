@@ -3,8 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 
 export interface PreviousBids {
   id: string;
-  highestBid: string;
-  highestBidder: string;
+  newHighestBid: string;
+  newHighestBidder: string;
   blockTimestamp: string;
 }
 interface ResponseData {
@@ -46,10 +46,7 @@ function useGetPreviousBids(nftAddress: string, tokenId: string, txHash: string)
       );
 
       const data = res?.data?.data;
-
-      if (!data) {
-        throw new Error(`No insights received from ${endpoint}`);
-      }
+      if (!data) throw new Error(`No insights received from ${endpoint}`);
 
       return data.newBidMades;
     } catch (error) {

@@ -97,7 +97,7 @@ export function handleNewBidMade(event: NewBidMadeEvent): void {
   }
   user.totalBidsMade = user.totalBidsMade.plus(ONE_BI);
 
-  let auction = ActiveAuction.load(event.params.nftAddress.concat(Bytes.fromI32(event.params.tokenId.toI32())));
+  let auction = ActiveAuction.load(getItemId(event.params.nftAddress, event.params.tokenId));
   if (!auction) return;
   auction.highestBid = event.params.newHighestBid;
   auction.highestBidder = event.params.newHighestBidder;
@@ -147,9 +147,10 @@ export function handleAuctionSettled(event: AuctionSettledEvent): void {
   buyer.totalAuctionsWon = buyer.totalAuctionsWon.plus(ONE_BI);
   buyer.totalAmountSpent = buyer.totalAmountSpent.plus(event.params.highestBid);
 
-  let auction = ActiveAuction.load(event.params.nftAddress.concat(Bytes.fromI32(event.params.tokenId.toI32())));
+  let auctionId = getItemId(event.params.nftAddress, event.params.tokenId);
+  let auction = ActiveAuction.load(auctionId);
   if (!auction) return;
-  store.remove("ActiveAuction", getItemId(event.params.nftAddress, event.params.tokenId).toHex());
+  store.remove("ActiveAuction", auctionId.toHex());
 
   let entity = new AuctionSettled(event.transaction.hash.concatI32(event.logIndex.toI32()));
   entity.nftAddress = event.params.nftAddress;
@@ -255,9 +256,10 @@ export function handleAuctionSettlementFailedMarketplaceApprovalRemoved(
   user.totalActiveAuctions = user.totalActiveAuctions.minus(ONE_BI);
   user.totalFailedAuctions = user.totalFailedAuctions.plus(ONE_BI);
 
-  let auction = ActiveAuction.load(getItemId(event.params.nftAddress, event.params.tokenId));
+  let auctionId = getItemId(event.params.nftAddress, event.params.tokenId);
+  let auction = ActiveAuction.load(auctionId);
   if (!auction) return;
-  store.remove("ActiveAuction", getItemId(event.params.nftAddress, event.params.tokenId).toHex());
+  store.remove("ActiveAuction", auctionId.toHex());
 
   let entity = new AuctionSettlementFailedMarketplaceApprovalRemoved(
     event.transaction.hash.concatI32(event.logIndex.toI32())

@@ -22,7 +22,7 @@ const DisplayPreviousBids = ({ nftAddress, tokenId, txHash }: { nftAddress: stri
 
   const cleanedData = data.map((bid) => ({
     ...bid,
-    highestBid: Number(formatEther(BigInt(bid.highestBid))),
+    highestBid: Number(formatEther(BigInt(bid.newHighestBid))),
     blockTimestamp: new Date(Number(bid.blockTimestamp) * 1000).toLocaleDateString(),
   }));
 
