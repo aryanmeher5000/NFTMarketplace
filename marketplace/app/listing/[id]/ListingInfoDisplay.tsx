@@ -54,7 +54,7 @@ function BuyItemAdminActions({ listing }: { listing: ListingData }) {
 
       <Separator className="my-4" />
 
-      {address && address === listing.seller && (
+      {address && address.toLowerCase() === listing.seller.toLowerCase() && (
         <div>
           <p className="text-muted-foreground text-sm mb-4">Admin Actions</p>
 

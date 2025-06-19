@@ -41,7 +41,7 @@ const CollectionManager = ({ queryKey, collectionId }: { queryKey: string[]; col
       {queryType === "listing" ? (
         <CardGrid
           DisplayCard={ListingCard}
-          displayData={data?.["itemListeds"] as ListingData[]}
+          displayData={data?.["activeListings"] as ListingData[]}
           totalActiveItems={data?.collection?.totalActiveListings}
           error={error}
           refetch={refetch}
@@ -52,7 +52,7 @@ const CollectionManager = ({ queryKey, collectionId }: { queryKey: string[]; col
       ) : (
         <CardGrid
           DisplayCard={AuctionCard}
-          displayData={data?.["auctionStarteds"] as AuctionData[]}
+          displayData={data?.["activeAuctions"] as AuctionData[]}
           totalActiveItems={data?.collection?.totalActiveAuctions}
           error={error}
           refetch={refetch}

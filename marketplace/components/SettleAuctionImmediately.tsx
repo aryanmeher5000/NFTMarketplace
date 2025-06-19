@@ -28,7 +28,7 @@ const SettleAuctionImmediately = ({ auction }: { auction: AuctionData }) => {
     <ConfirmationPopupTemplate
       title="Settle Immediately"
       buttonStyle="updateButton"
-      buttonText="Settle Immediately"
+      buttonText="Settle"
       data={auction}
       MainComponent={
         <>

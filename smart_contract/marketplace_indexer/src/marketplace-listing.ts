@@ -179,7 +179,6 @@ export function handleItemDelisted(event: ItemDelistedEvent): void {
   marketplace.save();
   collection.save();
   user.save();
-  listing.save();
   entity.save();
 }
 

@@ -88,7 +88,7 @@ export function DisplayAuctionInfo({ auction }: { auction: AuctionData }) {
         <MakeBid auction={auction} />
       </div>
       <Separator />
-      {address && address === auction.seller && (
+      {address && address.toLowerCase() === auction.seller.toLowerCase() && (
         <div>
           <p className="text-muted-foreground mb-4">Admin Actions</p>
 
