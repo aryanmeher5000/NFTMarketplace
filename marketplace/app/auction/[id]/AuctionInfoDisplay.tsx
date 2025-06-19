@@ -30,20 +30,19 @@ const AuctionInfoDisplay = ({ auctionId }: { auctionId: string }) => {
       data={auction}
       MainComponent={<DisplayAuctionInfo auction={auction} />}
       ExtraComponent={
-        <div>
+        <div className="space-y-4">
           <p className="text-sm text-muted-foreground mb-4"></p>
           {hasBid && (
-            <>
+            <div>
+              <p className="text-muted-foreground text-sm mb-4">Previous Bids</p>
+              <DisplayPreviousBids
+                nftAddress={auction.nftAddress}
+                tokenId={auction.tokenId}
+                txHash={auction.transactionHash}
+              />
+
               <Separator />
-              <div>
-                <p className="text-muted-foreground mb-4">Previous Bids</p>
-                <DisplayPreviousBids
-                  nftAddress={auction.nftAddress}
-                  tokenId={auction.tokenId}
-                  txHash={auction.transactionHash}
-                />
-              </div>
-            </>
+            </div>
           )}
 
           <DisplayInsights nftAddress={auction.nftAddress} tokenId={auction.tokenId} sellerId={auction.seller} />
