@@ -65,29 +65,33 @@ const DisplayInsights = ({ nftAddress, tokenId, sellerId }: { nftAddress: string
 
   const cleanedData = getCleanedData(data, queryType);
 
-  if (isLoading) <LoadingSpinner loadingText="Fetching Insights..." />;
+  if (isLoading) return <LoadingSpinner loadingText="Fetching Insights..." />;
   if (error) return <ErrorMessage message="Error fetching insights, please try again later!" refetch={refetch} />;
 
   return (
     <div className="space-y-4">
+      <p className="text-muted-foreground text-sm">Insights</p>
+
       {sellerId && <DisplayTrustScore data={data?.user} />}
 
-      {cleanedData.length > 0 && (
-        <>
-          <div className="flex gap-2 items-center">
-            {(["listing", "auction"] as QueryType[]).map((type) => (
-              <button
-                key={type}
-                className={`text-sm px-2 py-1 rounded-md cursor-pointer font-bold transition-colors ${
-                  queryType === type ? "bg-option-selected" : "bg-option hover:bg-option-selected"
-                }`}
-                onClick={() => setQueryType(type)}
-              >
-                {type.charAt(0).toUpperCase() + type.slice(1)}
-              </button>
-            ))}
-          </div>
+      {/* Always show the toggle buttons */}
+      <div className="flex gap-2 items-center">
+        {(["listing", "auction"] as QueryType[]).map((type) => (
+          <button
+            key={type}
+            className={`text-sm px-2 py-1 rounded-md cursor-pointer font-bold transition-colors ${
+              queryType === type ? "bg-option-selected" : "bg-option hover:bg-option-selected"
+            }`}
+            onClick={() => setQueryType(type)}
+          >
+            {type.charAt(0).toUpperCase() + type.slice(1)}
+          </button>
+        ))}
+      </div>
 
+      {/* Show content or empty state message */}
+      {cleanedData.length > 0 ? (
+        <>
           <LineGraph chartConfig={chartConfig} xAxisDataKey="date" linedataKey="price" chartData={cleanedData} />
 
           <Table className="bg-card rounded-md">
@@ -123,6 +127,8 @@ const DisplayInsights = ({ nftAddress, tokenId, sellerId }: { nftAddress: string
             </TableBody>
           </Table>
         </>
+      ) : (
+        <div className="text-center py-8 text-muted-foreground">No {queryType}s found for this NFT.</div>
       )}
     </div>
   );

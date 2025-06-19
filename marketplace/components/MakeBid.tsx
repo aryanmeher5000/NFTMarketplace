@@ -24,7 +24,7 @@ const MakeBid = ({ auction }: { auction: AuctionData }) => {
     ? basePriceInEth + basePriceInEth * 0.005 // 0.5% increase
     : basePriceInEth;
 
-  const [bidAmount, setBidAmount] = useState<string>("0");
+  const [bidAmount, setBidAmount] = useState<string>(minBid.toString());
 
   const {
     targetAction: makeBid,
