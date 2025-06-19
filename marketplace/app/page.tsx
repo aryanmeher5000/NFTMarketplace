@@ -17,6 +17,7 @@ import useGetHomepageInsights from "@/hooks/useGetHomepageInsights";
 import { motion, HTMLMotionProps, Variants } from "framer-motion";
 import { ReactNode } from "react";
 import { fadeInUp } from "@/components/animations";
+import { formatEther } from "viem";
 
 type MotionDivProps = HTMLMotionProps<"div"> & {
   children: ReactNode;
@@ -189,7 +190,7 @@ const MarketplaceStats = () => {
         {Object.entries(data.marketplace).map(([key, value]) => (
           <div key={key} className="bg-card p-6 rounded-xl shadow-md text-center w-[250px]">
             <p className="text-md text-muted-foreground capitalize">{key.replace(/([A-Z])/g, " $1")}</p>
-            <p className="text-3xl font-bold">{value}</p>
+            <p className="text-3xl font-bold">{key === "totalVolume" ? formatEther(BigInt(value)) : value}</p>
           </div>
         ))}
       </div>
