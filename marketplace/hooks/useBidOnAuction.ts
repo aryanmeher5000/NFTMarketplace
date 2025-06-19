@@ -1,3 +1,4 @@
+import { parseEther } from "viem";
 import useContractInteraction from "./useContractInteraction";
 
 const useBidOnAuction = (nftAddress: string, tokenId: string, bidAmount: string) =>
@@ -5,7 +6,7 @@ const useBidOnAuction = (nftAddress: string, tokenId: string, bidAmount: string)
     contractType: "auction",
     args: [nftAddress, BigInt(tokenId)],
     functionName: "makeBid",
-    functionValue: bidAmount,
+    functionValue: parseEther(bidAmount).toString(),
     queryKeysToInvalidate: ["activity", "auction", "auctionBulk"],
   });
 

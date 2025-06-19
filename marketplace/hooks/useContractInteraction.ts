@@ -2,7 +2,6 @@ import invalidateQueries from "@/lib/invalidateQueries";
 import auctionContractAbi from "@/lib/marketplaceAuctionAbi.json";
 import listingContractAbi from "@/lib/marketplaceListingAbi.json";
 import { useEffect } from "react";
-import { parseEther } from "viem";
 import { useSimulateContract, useWriteContract } from "wagmi";
 
 const CONFIG = {
@@ -30,7 +29,7 @@ function useContractInteraction({
   queryKeysToInvalidate?: (string | string[])[];
 }) {
   const env = process.env.NODE_ENV === "development" ? "dev" : "prod";
-  const value = functionValue ? parseEther(functionValue) : undefined;
+  const value = functionValue ? BigInt(functionValue) : undefined;
   const { address, abi } = CONFIG[contractType][env];
 
   const {
