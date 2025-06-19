@@ -18,6 +18,7 @@ import { motion, HTMLMotionProps, Variants } from "framer-motion";
 import { ReactNode } from "react";
 import { fadeInUp } from "@/components/animations";
 import { formatEther } from "viem";
+import { formattedLabel, formattedValue } from "@/components/DisplayStats";
 
 type MotionDivProps = HTMLMotionProps<"div"> & {
   children: ReactNode;
@@ -189,8 +190,10 @@ const MarketplaceStats = () => {
       <div className="flex flex-wrap gap-6 w-full max-w-5xl px-4 justify-center items-center">
         {Object.entries(data.marketplace).map(([key, value]) => (
           <div key={key} className="bg-card p-6 rounded-xl shadow-md text-center w-[250px]">
-            <p className="text-md text-muted-foreground capitalize">{key.replace(/([A-Z])/g, " $1")}</p>
-            <p className="text-3xl font-bold">{key === "totalVolume" ? formatEther(BigInt(value)) : value}</p>
+            <p className="text-md text-muted-foreground capitalize">{formattedLabel(key)}</p>
+            <p className="text-3xl font-bold">
+              {formattedValue(key === "totalVolume" ? formatEther(BigInt(value)) : value)}
+            </p>
           </div>
         ))}
       </div>

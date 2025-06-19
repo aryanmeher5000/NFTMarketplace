@@ -4,14 +4,14 @@ import ErrorMessage from "./ErrorMessage";
 import DisplayTrustScore from "./DisplayTrustScore";
 import { formatEther } from "viem";
 
-const formattedLabel = (label: string) =>
+export const formattedLabel = (label: string) =>
   label
     .replace(/^total/i, "")
     .replace(/([A-Z])/g, " $1")
     .trim()
     .toUpperCase();
 
-const formattedValue = (value: string | number): string => {
+export const formattedValue = (value: string | number): string => {
   const numVal = typeof value === "number" ? value : Number(value);
 
   if (numVal >= 1_000_000_000) return `${(numVal / 1_000_000_000).toFixed(1)} B`;
