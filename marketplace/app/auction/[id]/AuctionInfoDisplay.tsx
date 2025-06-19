@@ -41,7 +41,7 @@ const AuctionInfoDisplay = ({ auctionId }: { auctionId: string }) => {
                 txHash={auction.transactionHash}
               />
 
-              <Separator />
+              <Separator className="mt-4" />
             </div>
           )}
 
