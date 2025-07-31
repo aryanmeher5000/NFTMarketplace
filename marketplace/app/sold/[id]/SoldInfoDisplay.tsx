@@ -30,7 +30,7 @@ const SoldInfoDisplay = ({ queryKey, soldId }: { queryKey: string[]; soldId: str
 
           <p className="font-bold text-lg">
             <span className="text-muted-foreground text-sm font-normal">Sold For: </span>
-            {formatEther(BigInt(sold.price))} <FaEthereum className="inline-block" />
+            {formatEther(BigInt(sold?.price))} <FaEthereum className="inline-block" />
           </p>
         </motion.div>
       }

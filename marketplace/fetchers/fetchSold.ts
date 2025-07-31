@@ -12,6 +12,7 @@ async function fetchSold(id: string) {
             seller
             buyer
             price
+            blockTimestamp
         }
     }`;
 

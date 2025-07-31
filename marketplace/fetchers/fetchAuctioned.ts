@@ -12,6 +12,7 @@ async function fetchAuctioned(id: string) {
             seller
             highestBid
             highestBidder
+            startingPrice
             blockTimestamp
         }
     }`;

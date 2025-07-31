@@ -78,7 +78,9 @@ const DashboardCard = ({ data }: { data: DashboardCardListingData | DashboardCar
   const queryKey = config.queryKey(id, nftAddress, tokenId);
 
   const onClick = () => {
-    queryClient.setQueryData(queryKey, data);
+    if (queryKey[0] === "token") queryClient.setQueryData(queryKey, data.metadata);
+    else queryClient.setQueryData(queryKey, data);
+
     push(route);
   };
 
