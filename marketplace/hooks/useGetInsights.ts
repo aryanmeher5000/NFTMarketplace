@@ -64,7 +64,7 @@ function useGetInsights(type: "listing" | "auction", nftAddress: string, tokenId
 `;
 
   const auctionGraphQuery = `
-  query GetAuctionInsights($nftAddress: String!, $tokenId: String!, $sellerId: Bytes!) { 
+  query GetAuctionInsights($nftAddress: String!, $tokenId: String! ${sellerId ? ", $sellerId: Bytes!" : ""}) { 
     auctionSettleds(
       where: {
         nftAddress: $nftAddress,
